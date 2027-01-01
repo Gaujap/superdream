@@ -26,6 +26,9 @@ void *sd_mmap(size_t length, int protection, int flags, int fd, int64_t offset);
 int sd_munmap(void *base);
 int sd_read_ahead(int fd, int64_t offset, int64_t count);
 int sd_page_size(void);
+// Extended attributes as NTFS streams. They move with the file, and a copy to another file system loses them.
+int64_t sd_getxattr(const char *path, const char *name, void *value, size_t size);
+int sd_setxattr(const char *path, const char *name, const void *value, size_t size);
 
 #ifdef __cplusplus
 }

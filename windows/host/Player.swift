@@ -1,5 +1,6 @@
 // The running title: window, clock, input and the few keys that belong to the host.
 import CartridgeUI
+import CoreText
 import Emerald
 import Foundation
 import HostNative
@@ -19,6 +20,7 @@ import UIKit
   private var focused = true, shown = true, resigned = false, menu = false, automatic: Bool
   private var turboToggle = false
   private var turnOver = false, settling = false
+  private var quality = Quality.load(), opened = 0
   private var realLast = 0.0, virtualClock = 0.0
   private var scale = 1.0
   private var size = (width: Int32(0), height: Int32(0))
@@ -49,6 +51,8 @@ import UIKit
       guard tapeLoad(&tape, keys) else { throw Problem("Cannot read the tape \(keys)") }
       HostInput.script = { frame in withUnsafePointer(to: &tape) { t in tapeKeys(t, Int32(frame)) } }
     }
+    opened = quality.shadows
+    quality.apply(opening: true)
     scale = options.scale > 0 ? options.scale : Self.scale(for: size.height)
     var shelf: (() -> Void)?
     controller = EmeraldPackage.makeController(for: game, content: content) { shelf?() }
@@ -96,6 +100,7 @@ import UIKit
     while hostPoll(&event) { handle(event) }
     readDevices()
     if menu { menu = false; showMenu() }
+    steer()
     if let file = Self.pace { measure(file) }
     if shown && !resigned { step() } else {
       drain()
@@ -134,7 +139,7 @@ import UIKit
         let dt = max(0, min(now - realLast, 0.1))
         realLast = now
         let turbo = focused && (hostTurbo() || turboToggle)
-        virtualClock += dt * (turbo ? 4.0 : 1.0)
+        virtualClock += dt * (turbo ? Double(quality.turbo) : 1.0)
       }
       _caMediaTimeOverride = virtualClock
       stage.frame(time: virtualClock)
@@ -154,8 +159,8 @@ import UIKit
   }
 
   private func readDevices() {
-    guard HostInput.script == nil else { return }
-    guard focused else { return HostInput.release() }
+    guard HostInput.script == nil || panel != nil else { return }
+    guard focused, panel == nil else { return HostInput.release() }
     var x: Float = 0, y: Float = 0
     let keys = hostKeys(settings.letters, &x, &y)
     if settling {
@@ -202,6 +207,7 @@ import UIKit
   private func key(_ code: Int32, shift: Bool, control: Bool, alt: Bool) {
     enum Code { static let f1: Int32 = 0x4000_003a, enter: Int32 = 13, escape: Int32 = 27, o: Int32 = 111 }
     switch code {
+    case Code.f1 where panel != nil: break
     case Code.f1: (controller as? HostGame)?.hostFlip()
     case Code.f1 + 1: settings.letters.toggle()
     case Code.f1 + 2: turboToggle.toggle()
@@ -209,8 +215,8 @@ import UIKit
     case Code.f1 + 10: fullscreen(!hostFullscreen())
     case Code.f1 + 11: picture()
     case Code.enter where alt: fullscreen(!hostFullscreen())
-    case Code.enter: stage.confirm()
-    case Code.escape: if stage.cancel() { break } else if hostFullscreen() { fullscreen(false) } else { menu = true }
+    case Code.enter: if panel == nil { stage.confirm() }
+    case Code.escape: if panel != nil || stage.cancel() { break } else if hostFullscreen(), !options.fullscreen { fullscreen(false) } else { menu = true }
     case Code.o where control: menu = false; chooseGame()
     default: break
     }
@@ -235,29 +241,101 @@ import UIKit
     paused { if let path = pick(from: game.url.deletingLastPathComponent().path) { open(path) } }
   }
 
+  // MARK: Pause menu
+
+  private var panel: PausePanel?
+  private var held = 0, repeatAt = 0.0
+  private enum Row: CaseIterable { case go, look, detail, shadows, rate, volume, turbo, other, leave }
+  private var rows: [Row] { Row.allCases.filter { $0 != .other || !options.fullscreen } }
+
   private func showMenu() {
-    paused {
-      let keys = """
-        Arrows or WASD walk. X is A, Z is B, Q and E are L and R, Enter is Start, Backspace is Select.
-        Tab (hold) or F3 (toggle) for 4x fast forward. F1 original or 3D picture, F11 full screen, F12 screenshot, F2 uses A and S as L and R, F8 keeps running in the background.
-        """
-      if options.fullscreen {
-        // From the couch: no file dialog, and the words of the pad.
-        let pad = "R3: original or 3D picture. L3: 4x speed. L1+R1+Select+Start: leave the game."
-        switch ask("Paused", pad, ["Continue", "Original or 3D picture", "Quit"]) {
-        case 1: turnOver = true
-        case 2: next = .quit
-        default: break
-        }
-        return
-      }
-      switch ask("Paused", keys, ["Continue", "Open another game…", "Quit"]) {
-      case 1: if let path = pick(from: game.url.deletingLastPathComponent().path) { open(path) }
-      case 2: next = .quit
-      default: break
-      }
+    guard panel == nil else { return closeMenu() }
+    HostInput.release()
+    (controller as? HostGame)?.hostPause()
+    let hint = options.fullscreen
+      ? "A: choose    Left and right: change    B: back to the game\nR3: original or 3D picture    L3: fast forward"
+      : "Enter: choose    Left and right: change    Esc: back to the game\nF1: original or 3D picture    F3: fast forward    F11: full screen    F12: screenshot"
+    let p = PausePanel(InterfaceText.translate("Paused"), hint.split(separator: "\n").map { InterfaceText.translate(String($0)) }.joined(separator: "\n"))
+    p.frame = controller.view.bounds
+    p.pressed = { [weak self] i, back in
+      guard let self, let p = self.panel, self.rows.indices.contains(i) else { return }
+      self.draw(p, i)
+      p.items[i].value == nil ? self.choose(self.rows[i]) : self.change(self.rows[i], back ? -1 : 1)
     }
+    controller.view.addSubview(p)
+    panel = p
+    held = Int(hostMenuKeys())
+    draw(p, 0)
+  }
+
+  private func closeMenu() {
+    guard let p = panel else { return }
+    p.removeFromSuperview()
+    panel = nil
+    settings.save()
+    quality.save()
+    settling = true  // The button that closed the menu is not meant for the game.
+    if next != nil { return }
+    // Shadow maps are made while a game opens.
+    if quality.shadows != opened { return open(game.url.path) }
+    controller.resume()
     if turnOver { turnOver = false; (controller as? HostGame)?.hostFlip() }
+  }
+
+  private func draw(_ p: PausePanel, _ cursor: Int) {
+    func t(_ s: String) -> String { InterfaceText.translate(s) }
+    p.show(rows.map { row in
+      switch row {
+      case .go: PauseItem(t("Continue"))
+      case .look: PauseItem(t("Picture"), t((controller as? HostGame)?.hostShowsOriginal == true ? "Original" : "3D"))
+      case .detail: PauseItem(t("Sharpness"), t(Quality.details[quality.detail].name))
+      case .shadows: PauseItem(t("Shadows"), t(Quality.shades[quality.shadows].name))
+      case .rate: PauseItem(t("Smoothness"), t(Quality.rates[quality.rate].name))
+      case .volume: PauseItem(t("Volume"), "\(quality.volume) %")
+      case .turbo: PauseItem(t("Fast forward"), "×\(quality.turbo)")
+      case .other: PauseItem(t("Open another game…"))
+      case .leave: PauseItem(t("Leave the game"))
+      }
+    }, cursor: cursor)
+  }
+
+  private func choose(_ row: Row) {
+    switch row {
+    case .go: closeMenu()
+    case .leave: next = .quit; closeMenu()
+    case .other:
+      if let path = pick(from: game.url.deletingLastPathComponent().path) { open(path) }
+      closeMenu()
+    default: change(row, 1)
+    }
+  }
+
+  private func change(_ row: Row, _ by: Int) {
+    func step(_ now: Int, _ count: Int) -> Int { (now + by + count) % count }
+    switch row {
+    case .look: turnOver = true; return closeMenu()
+    case .detail: quality.detail = step(quality.detail, Quality.details.count)
+    case .shadows: quality.shadows = step(quality.shadows, Quality.shades.count)
+    case .rate: quality.rate = step(quality.rate, Quality.rates.count)
+    case .volume: quality.volume = max(0, min(100, quality.volume + 10 * by))
+    case .turbo: quality.turbo = quality.turbo == 2 ? 4 : 2
+    default: return
+    }
+    quality.apply(opening: false)
+    if let panel { draw(panel, panel.cursor) }
+  }
+
+  /// One step at a press, then again and again while it is held.
+  private func steer() {
+    guard let p = panel, focused else { return }
+    let now = hostTime(), keys = Int(hostMenuKeys())
+    var fresh = keys & ~held
+    if fresh != 0 { repeatAt = now + 0.4 } else if keys & 15 != 0, keys == held, now >= repeatAt { (fresh, repeatAt) = (keys & 15, now + 0.11) }
+    held = keys
+    if fresh & 32 != 0 { return closeMenu() }
+    if fresh & 16 != 0 { return choose(rows[p.cursor]) }
+    if fresh & 3 != 0 { draw(p, (p.cursor + (fresh & 2 != 0 ? 1 : rows.count - 1)) % rows.count) }
+    if fresh & 12 != 0 { change(rows[p.cursor], fresh & 8 != 0 ? 1 : -1) }
   }
 
   private func picture() {

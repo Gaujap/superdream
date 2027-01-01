@@ -283,6 +283,30 @@ bool hostRelaunch(void) {
   return good;
 }
 void hostSetEnvironment(const char *name, const char *value) { _putenv_s(name, value); }
+int hostMenuKeys(void) {
+  int now = 0;
+  const bool *key = SDL_GetKeyboardState(NULL);
+  if (key[SDL_SCANCODE_UP] || key[SDL_SCANCODE_W]) now |= 1;
+  if (key[SDL_SCANCODE_DOWN] || key[SDL_SCANCODE_S]) now |= 2;
+  if (key[SDL_SCANCODE_LEFT] || key[SDL_SCANCODE_A]) now |= 4;
+  if (key[SDL_SCANCODE_RIGHT] || key[SDL_SCANCODE_D]) now |= 8;
+  if (key[SDL_SCANCODE_RETURN] || key[SDL_SCANCODE_X]) now |= 16;
+  if (key[SDL_SCANCODE_ESCAPE] || key[SDL_SCANCODE_Z]) now |= 32;
+  for (int i = 0; i < Pads; i++) {
+    SDL_Gamepad *p = pads[i];
+    if (!p) continue;
+    float x = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTX) / 32767.f, y = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTY) / 32767.f;
+#define ON(button) SDL_GetGamepadButton(p, SDL_GAMEPAD_BUTTON_##button)
+    if (ON(DPAD_UP) || y < -.6f) now |= 1;
+    if (ON(DPAD_DOWN) || y > .6f) now |= 2;
+    if (ON(DPAD_LEFT) || x < -.6f) now |= 4;
+    if (ON(DPAD_RIGHT) || x > .6f) now |= 8;
+    if (ON(SOUTH)) now |= 16;
+    if (ON(EAST) || ON(TOUCHPAD)) now |= 32;
+#undef ON
+  }
+  return now;
+}
 // What a pad says to a dialog: 1 next, 2 previous, 3 accept, 4 cancel, once for each press.
 int hostPadChoice(bool begin) {
   static int before;

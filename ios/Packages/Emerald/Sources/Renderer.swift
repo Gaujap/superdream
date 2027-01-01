@@ -2729,7 +2729,7 @@ extension Renderer {
 
 private final class TownAssets {
   // Two bytes a texel are ample over 72 units. More texels fit in the same space.
-  static let shadowSize = 3200
+  static var shadowSize: Int { Int(3200 * RenderQuality.shadows) / 32 * 32 }
   static let shadowFormat = MTLPixelFormat.depth16Unorm
   let scene: Scene
   let strand: SurfaceMesh?

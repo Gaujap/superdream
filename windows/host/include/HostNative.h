@@ -43,6 +43,8 @@ int hostKeys(bool letters, float *_Nonnull x, float *_Nonnull y);
 bool hostTurbo(void);
 double hostTime(void);
 int hostPadChoice(bool begin);
+/// What is held for a menu of the host: 1 up, 2 down, 4 left, 8 right, 16 accept, 32 cancel. Pads and keyboard.
+int hostMenuKeys(void);
 bool hostRelaunch(void);
 /// Brings the window of a copy that already runs to the front.
 bool hostShowOther(void);

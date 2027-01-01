@@ -32,7 +32,7 @@ public final class RenderCanvas {
   }
   public func pass(width: Int, height: Int, deep: Bool) -> MTLRenderPassDescriptor {
     lock.lock()
-    let density = wanted, tiled = self.tiled
+    let density = wanted * RenderQuality.detail, tiled = self.tiled
     lock.unlock()
     if width != self.width || height != self.height || density != self.density || tiled == retained {
       (self.width, self.height, self.density, retained) = (width, height, density, !tiled)

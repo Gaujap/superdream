@@ -4,7 +4,9 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <io.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/stat.h>
 #include "DarwinNative.h"
 
@@ -93,6 +95,41 @@ int sd_rename(const char *from, const char *to) {
   int status = b ? (MoveFileExW(a, b, MOVEFILE_REPLACE_EXISTING) ? 0 : fail()) : -1;
   free(a); free(b);
   return status;
+}
+
+static HANDLE stream(const char *path, const char *name, DWORD access, DWORD how) {
+  size_t n = strlen(path) + strlen(name) + 2;
+  char *both = malloc(n);
+  if (!both) return INVALID_HANDLE_VALUE;
+  snprintf(both, n, "%s:%s", path, name);
+  wchar_t *w = wide(both);
+  free(both);
+  HANDLE f = w ? CreateFileW(w, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, how, 0, NULL) : INVALID_HANDLE_VALUE;
+  free(w);
+  return f;
+}
+int64_t sd_getxattr(const char *path, const char *name, void *value, size_t size) {
+  HANDLE f = stream(path, name, GENERIC_READ, OPEN_EXISTING);
+  LARGE_INTEGER length;
+  DWORD n = 0;
+  if (f == INVALID_HANDLE_VALUE) return fail();
+  BOOL good = GetFileSizeEx(f, &length);
+  if (good && value) good = length.QuadPart <= (LONGLONG)size && ReadFile(f, value, (DWORD)length.QuadPart, &n, NULL);
+  CloseHandle(f);
+  return good ? length.QuadPart : fail();
+}
+int sd_setxattr(const char *path, const char *name, const void *value, size_t size) {
+  // Creating a stream of a file that does not exist would make an empty file.
+  wchar_t *w = wide(path);
+  BOOL there = w && GetFileAttributesW(w) != INVALID_FILE_ATTRIBUTES;
+  free(w);
+  if (!there) { errno = ENOENT; return -1; }
+  HANDLE f = stream(path, name, GENERIC_WRITE, CREATE_ALWAYS);
+  DWORD n = 0;
+  if (f == INVALID_HANDLE_VALUE) return fail();
+  BOOL good = WriteFile(f, value, (DWORD)size, &n, NULL) && n == size;
+  CloseHandle(f);
+  return good ? 0 : fail();
 }
 
 int sd_unlink(const char *path) {

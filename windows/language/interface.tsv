@@ -421,3 +421,258 @@ superdream is already running with the same saves.	superdream est déjà ouvert 
 Species	Espèce
 Met at Lv *	Reçu au N. *
 №* · Lv * · * HP	№* · N. * · * PV
+Picture	Image
+Original	Origine (2D)
+Sharpness	Netteté
+Shadows	Ombres
+Smoothness	Fluidité
+Fast forward	Avance rapide
+Leave the game	Quitter le jeu
+Highest	Maximale
+Fine	Fines
+Finest	Très fines
+60 pictures/s	60 images/s
+120 pictures/s	120 images/s
+All the screen can show	Maximum de l’écran
+A: choose    Left and right: change    B: back to the game	A : choisir    Gauche et droite : changer    B : retour au jeu
+R3: original or 3D picture    L3: fast forward	R3 : image 2D ou 3D    L3 : avance rapide
+Enter: choose    Left and right: change    Esc: back to the game	Entrée : choisir    Gauche et droite : changer    Échap : retour au jeu
+F1: original or 3D picture    F3: fast forward    F11: full screen    F12: screenshot	F1 : image 2D ou 3D    F3 : avance rapide    F11 : plein écran    F12 : capture
+High	Haute
+Volume	Volume
+Open another game…	Ouvrir un autre jeu…
+@metric	yes
+CREDIT	CRÉDIT
+PAYOUT	GAIN
+BET 1	MISE 1
+MAX BET	MISE MAX
+SPIN	LANCER
+BALLS	BILLES
+Draw	Égalité
+STEVEN  ·  *	PIERRE  ·  *
+* / * HP	* / * PV
+MOVE STACK	DÉPLACER
+PYRAMID BAG	SAC PYRAMIDE
+Place last	Mettre à la fin
+Insert before this item	Insérer avant cet objet
+Walk	Marcher
+Check Tag	Étiquette
+CNF	CONF
+BIDE	PATIENCE
+FOCUS	PUISS.
+Perfect	Parfait
+Good	Bien
+Miss	Raté
+GO	GO
+A   •   HIT	A   •   FRAPPER
+A   •   Match the mint mark	A   •   Vise la marque verte
+* players	* joueurs
+Peak *	Max. *
+RANKING	CLASSEMENT
+RESULTS   *	RÉSULTATS   *
+SAFARI CASE	BOÎTE SAFARI
+FEEDER CASE	BOÎTE MANGEOIRE
+Lv*    FEEL  *	N.*    LISSÉ  *
+Throw *?	Lancer * ?
+Place * in the feeder?	Mettre * dans la mangeoire ?
+Stow CASE.	Ranger la boîte.
+Lv*	N.*
+FEEL  *	LISSÉ  *
+YIELD   *–* berries	RÉCOLTE   *–* baies
+SMOOTHNESS   *	LISSÉ   *
+RIPE IN   * h	MÛRE DANS   * h
+Now	Maintenant
+COMBO	COMBO
+REPEAT	RÉPÉTÉ
+* pt	* pt
+ENTRIES	PARTICIPANTS
+APPEAL  * / 5	CHARME  * / 5
+CROWD	PUBLIC
+*     APPEAL  *     JAM  *	*     CHARME  *     BLOCAGE  *
+STANDINGS	CLASSEMENT
+YOU  ·  *	TOI  ·  *
+PRELIMINARY     /     APPEAL	PREMIER TOUR     /     CHARME
+PRELIMINARY	PREMIER TOUR
+PRELIMINARY   +   APPEAL   =   TOTAL	PREMIER TOUR   +   CHARME   =   TOTAL
+* STEPS IN CARE	* PAS EN PENSION
+BATTLE	COMBAT
+TYPE 1	TYPE 1
+TYPE 2	TYPE 2
+View entry  ›	Voir la fiche  ›
+View entry	Voir la fiche
+MATCH	RÉSULTAT
+MATCHES	RÉSULTATS
+* MATCH	* RÉSULTAT
+* MATCHES	* RÉSULTATS
+*   /   * OF *	*   /   * SUR *
+List top	Haut de liste
+List bottom	Bas de liste
+Close Pokédex	Fermer le Pokédex
+View results	Voir les résultats
+* POKÉMON	POKéMON *
+*  /  SIZE	*  /  TAILLE
+*  /  CRY	*  /  CRI
+*  /  AREA	*  /  ZONE
+HOENN  ·  KNOWN HABITAT	HOENN  ·  HABITAT CONNU
+*   /   TRAINER	*   /   DRESSEUR
+HT  *	TAILLE  *
+WT  *	POIDS  *
+BATTLE DOME	DÔME DE COMBAT
+*  ·  Winner	*  ·  Vainqueur
+* teams advance	* équipes qualifiées
+*  ·  You	*  ·  Toi
+Final	Finale
+Round *  ·  Match *	Tour *  ·  Match *
+Round * results	Résultats du tour *
+Match	Match
+Round *	Tour *
+GO!	GO !
+*   /   RENTALS	*   /   LOCATION
+*   /   SWAP	*   /   ÉCHANGE
+Rent these three?	Louer ces trois-là ?
+Accept *?	Accepter * ?
+RENT	LOUER
+RECHOOSE	REFAIRE
+Trading   *	Échange   *
+Select three in battle order	Choisis-en trois dans l’ordre du combat
+SP. ATK *     SP. DEF *     SPEED *	ATQ. SPÉ. *     DÉF. SPÉ. *     VITESSE *
+*   Lv*	*   N.*
+IN FLIGHT	EN VOL
+LANDING	ATTERRISSAGE
+HOENN   /   * OPEN	HOENN   /   * LIEUX
+*   •   * BP	*   •   * PCo
+Returning to *	Retour à *
+Pass	Passe
+No Record	Aucun record
+Ash  *	Cendres  *
+1 hit	1 coup
+* hits	* coups
+ABLE!	POSSIBLE !
+LEARNED	DÉJÀ APPRIS
+NOT ABLE!	IMPOSSIBLE !
+Tutor	Maître
+HM	CS
+HM*	CS*
+TM*	CT*
+APPEAL   *	CHARME   *
+JAM   *	BLOCAGE   *
+Battle	Combat
+Choose *	Choisir *
+Select a move	Choisis une capacité
+POKéMON    /    LOTO TICKET	POKéMON    /    LOTERIE
+REMATCH  /  *	REVANCHE  /  *
+The tutorial requires Match Call.	Le didacticiel demande le Match Call.
+Bard	Barde
+Storyteller	Conteur
+Trader	Troqueur
+*   · In use	*   · Utilisé
+*   (hold)	*   (maintenir)
+Condition search	Recherche par condition
+*  /  Ranking	*  /  Classement
+Gym	Arène
+Mart	Boutique
+*   /   1 ribbon	*   /   1 ruban
+Mono	Mono
+Stereo	Stéréo
+Time  *     Badges  *	Durée  *     Badges  *
+Tossed ×*	Jeté ×*
+In PC  ·  *     Stack limit  ·  *	Dans le PC  ·  *     Limite  ·  *
+Space in *  ·  * more	Place dans *  ·  encore *
+PC  *    Bag  *    *stack  ≤ *	PC  *    Sac  *    *pile  ≤ *
+MOVE TO END	METTRE À LA FIN
+BAG   →   PC	SAC   →   PC
+0 / * SLOTS	0 / * PLACES
+* / * SLOTS	* / * PLACES
+Balls	Balls
+Key	Rares
+Back to *	Retour à *
+INSERT HERE	INSÉRER ICI
+REVIEW  ×*	CONTINUER  ×*
+* ITEM	* OBJET
+* ITEMS	* OBJETS
+With *’s *	Avec * de *
+*  Lv. *	*  N. *
+You & * vs. *	Toi et * contre *
+WITH *	AVEC *
+Battle order	Ordre de combat
+VS  *	VS  *
+You. *	Toi. *
+From   *	De   *
+* chooses their own Pokémon.	* choisit ses propres Pokémon.
+Steven chooses his own Pokémon.	Pierre choisit ses propres Pokémon.
+Partner	Partenaire
+Rental	Location
+Item	Objet
+Appeal  *   ·   Jam  *	Charme  *   ·   Blocage  *
+Ally · *	Allié · *
+Vitamins	Vitamines
+Frontier Guide	Guide de la Zone
+Powder Jar	Pot de Poudre
+Powder  *	Poudre  *
+* BP	* PCo
+*    Cost  *	*    Prix  *
+Battle Pyramid	Pyramide de Combat
+Occupied	Occupé
+×*    /    * COINS	×*    /    * JETONS
+ROULETTE	ROULETTE
+Bet *	Mise *
+Sold *	Vendu *
+Keep the items	Garder les objets
+Bet 1	Mise 1
+Max	Max
+Spin	Lancer
+Stop	Stop
+Collect	Récupérer
+Red seven	Sept rouge
+Blue seven	Sept bleu
+Spinning	En cours
+SLOTS	MACHINE À SOUS
+REEL TIME	TEMPS BONUS
+REEL TIME  ×*	TEMPS BONUS  ×*
+SLOTS   ·   POWER   */16	MACHINE À SOUS   ·   PUISSANCE   */16
+PAY TABLE	GAINS
+REEL TIME   ×*	TEMPS BONUS   ×*
+BET  *    /    REEL  *	MISE  *    /    ROULEAU  *
+BET  *    /    * LINES	MISE  *    /    * LIGNES
+Pyramid  /  Summit	Pyramide  /  Sommet
+Pyramid  /  Floor *	Pyramide  /  Étage *
+HM CHECK   ·   *	CONTRÔLE CS   ·   *
+Only * knows *.	Seul * connaît *.
+●   CIRCLE	●   CERCLE
+■   SQUARE	■   CARRÉ
+▲   TRIANGLE	▲   TRIANGLE
+♥   HEART	♥   CŒUR
+Quick move	Déplacement rapide
+QUICK	RAPIDE
+Elevator	Ascenseur
+Game library	Jeux
+Step *	Avancer *
+Check ahead	Examiner
+Watch	Regarder
+Play	Jouer
+Surface	Surface
+Hop	Sauter
+Stone	Roche
+Knuckle	Poing
+Dynamo	Dynamo
+Heat	Chaleur
+Balance	Balance
+Feather	Plume
+Mind	Esprit
+Rain	Pluie
+Contest wins with friends	Concours gagnés entre amis
+Circle	Cercle
+Square	Carré
+Triangle	Triangle
+Heart	Cœur
+Left	Gauche
+Right	Droite
+STEPS	PAS
+Enhanced screen unavailable	Écran 3D indisponible
+Your game is paused. You can return to the library or switch to Classic.	Le jeu est en pause. Tu peux passer à l’image d’origine.
+SWITCH OFF	ÉTEINDRE
+Switch off	Éteindre
+In party  /  *	Équipe  /  *
+In party / *	Équipe / *
+SHEEN	LUSTRE
+Sheen	Lustre

@@ -36,7 +36,23 @@ public enum InterfaceText {
     }
   }
 
-  private static func find(_ s: String) -> String {
+  /// "1′04″" and "5.5 lbs" in metres and kilograms, when the list has "@metric". The cartridge rounded them from those.
+  private static func metric(_ s: String) -> String {
+    guard table.exact["@metric"] != nil, s.contains("″") || s.contains(" lbs") else { return s }
+    var out = s
+    while let r = out.range(of: #"[0-9]+′[0-9]{2}″"#, options: .regularExpression) {
+      let p = out[r].split(whereSeparator: { "′″".contains($0) }).compactMap { Double($0) }
+      out.replaceSubrange(r, with: String(format: "%.1f m", ((p[0] * 12 + p[1]) * 0.254).rounded() / 10).replacingOccurrences(of: ".", with: ","))
+    }
+    while let r = out.range(of: #"[0-9]+\.[0-9] lbs\.?"#, options: .regularExpression) {
+      let pounds = Double(out[r].prefix { $0.isNumber || $0 == "." }) ?? 0
+      out.replaceSubrange(r, with: String(format: "%.1f kg", pounds * 0.45359237).replacingOccurrences(of: ".", with: ","))
+    }
+    return out.replacingOccurrences(of: "??′??″", with: "???,? m").replacingOccurrences(of: "????.? lbs", with: "????,? kg")
+  }
+
+  private static func find(_ original: String) -> String {
+    let s = metric(original)
     if let hit = table.exact[s] { return hit }
     let capitals = s == s.uppercased() && s != s.lowercased()
     if capitals, let hit = table.folded[s] { return hit }

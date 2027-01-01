@@ -121,7 +121,7 @@ private final class Pull {
         silence.pointee = false
         let status = source.block(silence, stamp, UInt32(count), list.unsafeMutablePointer)
         guard status == noErr, !silence.pointee.boolValue else { continue }
-        let gain = source.level.pointee * mixer.level.pointee
+        let gain = source.level.pointee * mixer.level.pointee * AVAudioEngine.hostVolume
         for channel in 0..<channels {
           guard let plane = list[channel].mData?.assumingMemoryBound(to: Float.self) else { continue }
           var at = output + done * channels + channel
@@ -146,6 +146,9 @@ public final class AVAudioEngine {
   private var connections: [(source: AVAudioSourceNode, format: AVAudioFormat)] = []
   private var stream: OpaquePointer?
   private var pull: Pull?
+
+  /// The player's own level, over whatever the program asks for. Not part of Apple's interface.
+  nonisolated(unsafe) public static var hostVolume: Float = 1
 
   public init() {
     mainMixerNode.engine = self

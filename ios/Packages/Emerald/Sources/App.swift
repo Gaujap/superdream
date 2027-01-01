@@ -1,3 +1,6 @@
+#if canImport(MetalCore)
+  import MetalCore
+#endif
 import MetalKit
 import SwiftUI
 
@@ -1065,14 +1068,14 @@ extension GameController: ShelfCamera {
 
   mutating func update(_ link: CADisplayLink, moving: Bool, display: UIScreen?) {
     let now = link.timestamp
-    if moving { until = now + 0.35 }
+    if moving || RenderQuality.steady { until = now + 0.35 }
     if !fast, now >= until || now < retry { return }
     if fast, now < until {
       frames += 1
       if now - measureFrom < 1 { return }
     }
     let process = ProcessInfo.processInfo
-    let maximum = min(120, display?.maximumFramesPerSecond ?? 60)
+    let maximum = min(RenderQuality.rate, display?.maximumFramesPerSecond ?? 60)
     let warm = process.thermalState != .nominal || process.isLowPowerModeEnabled
     var next = maximum
     if warm || maximum <= 60 {

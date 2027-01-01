@@ -1,5 +1,7 @@
 // Command line and remembered settings.
+import AVFAudio
 import CartridgeUI
+import Emerald
 import Foundation
 
 struct Options {
@@ -10,6 +12,7 @@ struct Options {
   var keys: String?
   var width = 0, height = 0
   var scale = 0.0
+  var layer: String?
   var original = false, windowed = false, fullscreen = false, install = false, english = false, every = 0
 
   static let usage = """
@@ -24,6 +27,7 @@ struct Options {
       --fullscreen        begin in full screen, and do not open the menu when a gamepad disconnects
       --english           ignore the language folder beside the program
       --install           download and verify the graphics without any dialog, then end
+      --layer PACK        install personal artwork, then end. See windows/avatar.py
       --windowed          run --frames in real time, in a window with sound
     Environment: SD_CONTENT (extracted graphics), SD_DATA (saves and settings), SD_SHADERS, SD_HARDWARE
 
@@ -56,6 +60,7 @@ struct Options {
       case "--windowed": windowed = true
       case "--fullscreen": fullscreen = true
       case "--install": install = true
+      case "--layer": layer = try value(a)
       case "--english": english = true
       // The title reads some options of the iOS app itself, such as -UITest and -Touch.
       case _ where a.hasPrefix("--"): throw Problem("Unknown option \(a)")
@@ -70,6 +75,30 @@ struct Problem: LocalizedError {
   let text: String
   init(_ text: String) { self.text = text }
   var errorDescription: String? { text }
+}
+
+/// What the pause menu changes. One file for every game, beside Emerald's saves.
+struct Quality: Codable {
+  var detail = 1, shadows = 1, rate = 2, volume = 100, turbo = 4
+  static let details: [(name: String, value: Double)] = [("Normal", 1), ("High", 1.5), ("Highest", 2)]
+  static let shades: [(name: String, value: Double)] = [("Normal", 1), ("Fine", 2), ("Finest", 2.56)]
+  static let rates: [(name: String, value: Int)] = [("60 pictures/s", 60), ("120 pictures/s", 120), ("All the screen can show", 1000)]
+
+  private static var file: URL {
+    let base = ProcessInfo.processInfo.environment["SD_BASE"].map(Launcher.url) ?? Library.directory
+    return base.appendingPathComponent("picture.json")
+  }
+  static func load() -> Quality {
+    var q = (try? JSONDecoder().decode(Quality.self, from: Data(contentsOf: file))) ?? Quality()
+    (q.detail, q.shadows, q.rate) = (min(max(q.detail, 0), 2), min(max(q.shadows, 0), 2), min(max(q.rate, 0), 2))
+    (q.volume, q.turbo) = (min(max(q.volume, 0), 100), q.turbo == 2 ? 2 : 4)
+    return q
+  }
+  func save() { try? JSONEncoder().encode(self).write(to: Self.file, options: .atomic) }
+  @MainActor func apply(opening: Bool) {
+    hostQuality(detail: Self.details[detail].value, shadows: opening ? Self.shades[shadows].value : nil, rate: Self.rates[rate].value)
+    AVAudioEngine.hostVolume = Float(volume * volume) / 10000
+  }
 }
 
 struct Settings: Codable {

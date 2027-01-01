@@ -13,7 +13,7 @@ import HostNative
     var automatic = false
     do {
       let options = try Options(arguments)
-      automatic = options.frames > 0 || options.install
+      automatic = options.frames > 0 || options.install || options.layer != nil
       try run(options)
     } catch {
       print("superdream: \(error.localizedDescription)")
@@ -107,6 +107,10 @@ import HostNative
     if !claimed, !automatic, hostShowOther() { return }
     guard claimed else { throw Problem("superdream is already running with the same saves.") }
     if options.install { return try install() }
+    if let layer = options.layer {
+      _ = try GraphicsPack(for: EmeraldPackage.self).install(file: Launcher.url(layer))
+      return print("installed \(layer)")
+    }
     var launcher = Launcher(settings: .load(), automatic: automatic)
     var path = options.rom
     while let game = try launcher.cartridge(path), let content = try launcher.graphics(for: game) {

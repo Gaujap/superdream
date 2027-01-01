@@ -33,6 +33,12 @@ public func open(_ path: String, _ flags: Int32, _ mode: mode_t) -> Int32 { sd_o
 public func read(_ fd: Int32, _ bytes: UnsafeMutableRawPointer!, _ count: Int) -> Int { Int(sd_read(fd, bytes, count)) }
 public func write(_ fd: Int32, _ bytes: UnsafeRawPointer!, _ count: Int) -> Int { Int(sd_write(fd, bytes, count)) }
 @discardableResult public func rename(_ from: String, _ to: String) -> Int32 { sd_rename(from, to) }
+public func getxattr(_ path: String, _ name: String, _ value: UnsafeMutableRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int {
+  Int(sd_getxattr(path, name, value, size))
+}
+@discardableResult public func setxattr(_ path: String, _ name: String, _ value: UnsafeRawPointer?, _ size: Int, _ position: UInt32, _ options: Int32) -> Int32 {
+  sd_setxattr(path, name, value, size)
+}
 @discardableResult public func unlink(_ path: String) -> Int32 { sd_unlink(path) }
 
 /// Nil is the present time. Otherwise two values follow: access, which is ignored, and modification.

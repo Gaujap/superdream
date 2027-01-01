@@ -1289,7 +1289,7 @@
     },
     "ios/Packages/Emerald/Sources/App.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "225e567053cec6d16612b801578f403a2837318c0309acdf7acf4a166c12f213",
+      "sha256": "c737ea61f0780dce8a401879e533dfaa0f981a418d02a7059f5e1598cf54780d",
       "source": "ios/Packages/Emerald/Sources/App.swift"
     },
     "ios/Packages/Emerald/Sources/Apprentice.h": {
@@ -4344,7 +4344,7 @@
     },
     "ios/Packages/Emerald/Sources/Renderer.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4eb87420f574953690f1c669209792fb8e466addd8d8da63f6f905db6c2d6faf",
+      "sha256": "c4c413b4a3689223e4ebbe3fdfe34d3c900b5acefa061582851a447c8ba64554",
       "source": "ios/Packages/Emerald/Sources/Renderer.swift"
     },
     "ios/Packages/Emerald/Sources/RescueRig.swift": {
@@ -5404,13 +5404,18 @@
     },
     "ios/Rendering/MetalCore/RenderCanvas.swift": {
       "license": "MIT",
-      "sha256": "7e1129ac6730c98042d87a30b91e50eb046f1c50cb6bb7390b137f7b23eecd65",
+      "sha256": "83ce38c3910ee5238aed4fd5fc01c27f4822f5289eecb7ab284bd1ce45badac1",
       "source": "ios/Rendering/MetalCore/RenderCanvas.swift"
     },
     "ios/Rendering/MetalCore/RenderDevice.swift": {
       "license": "MIT",
       "sha256": "5e2b8f44819eccbc6e3a73590e7670c01ffb33715414b31337962e539bc94084",
       "source": "ios/Rendering/MetalCore/RenderDevice.swift"
+    },
+    "ios/Rendering/MetalCore/RenderQuality.swift": {
+      "license": "MIT",
+      "sha256": "e510dd1b4340052792fe9cb1d0e27178bb500bd6f2cba72b8efb542ab61f39af",
+      "source": "ios/Rendering/MetalCore/RenderQuality.swift"
     },
     "ios/Rendering/MetalCore/RenderStyle.swift": {
       "license": "MIT",
@@ -5677,6 +5682,11 @@
       "sha256": "ac6caf4381afb1700ba8e94dd2b071d4b4b382a562349f47b4b2a82c3c59245a",
       "source": "windows/Emerald/Packs.c"
     },
+    "windows/Emerald/PausePanel.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "cf53ae31bf44cb25488bca2c261c59f1fbdeb6397a8b03b8a6aba063b2f66ccd",
+      "source": "windows/Emerald/PausePanel.swift"
+    },
     "windows/Emerald/Windows.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
       "sha256": "51fbb9ff23eaa531fcd2ca4b11e4470050d0aad31bbd4e0131a26485074483d9",
@@ -5699,12 +5709,12 @@
     },
     "windows/README.md": {
       "license": "MIT",
-      "sha256": "bb86bf02bbdd77dbf56d51dac3d960df806dd3ae8e5efe5f4eb866aea89a0184",
+      "sha256": "a71225b18fbdde4fd29e88817619b708e0f4e82fea6c48014c342a98b5e268a9",
       "source": "windows/README.md"
     },
     "windows/Shims/AVFAudio/AVAudioEngine.swift": {
       "license": "MIT",
-      "sha256": "b55eb531532c37eb06855d3db4cd8b5a4b3a53bfa3f1e0d1facf327ac184e44b",
+      "sha256": "4e384b83f547c0b9402a89f64a393e4a3c83657ef2eb18fdf61208f3a188a6b0",
       "source": "windows/Shims/AVFAudio/AVAudioEngine.swift"
     },
     "windows/Shims/AVFAudio/AVAudioSession.swift": {
@@ -5869,7 +5879,7 @@
     },
     "windows/Shims/CoreText/Translation.swift": {
       "license": "MIT",
-      "sha256": "8f8e5cdccfc2b4b1e90e8c97dfa1eda447e45f53783625fea8e5bdc53538d0cb",
+      "sha256": "08b2150a643fd3644da11c4e24644befe92c5b0e245333ed4ec1a3002c3ed0ca",
       "source": "windows/Shims/CoreText/Translation.swift"
     },
     "windows/Shims/CoreText/deps.txt": {
@@ -5929,12 +5939,12 @@
     },
     "windows/Shims/Darwin/Darwin.swift": {
       "license": "MIT",
-      "sha256": "ae910a0208f3fcbdfec0639764a5c626b19b0a1bbd1452d076e0d807e407dd84",
+      "sha256": "5f89e24f323da4d2331aaa80da6cc641bfb434ecaaa1613f0381866217786829",
       "source": "windows/Shims/Darwin/Darwin.swift"
     },
     "windows/Shims/Darwin/include/DarwinNative.h": {
       "license": "MIT",
-      "sha256": "d6562d6b37dcaa9aa992bf3c13dada49873bbfe9f68f23180e50fb4ecd082c05",
+      "sha256": "a76ab71b9437d2836392f97e271fe28530dd1babba4de0b03273403bd53a70d9",
       "source": "windows/Shims/Darwin/include/DarwinNative.h"
     },
     "windows/Shims/Darwin/include/module.modulemap": {
@@ -5944,7 +5954,7 @@
     },
     "windows/Shims/Darwin/native/darwin.c": {
       "license": "MIT",
-      "sha256": "a8685e214c2b93b7cc2ac305cb1713a219dd102ebb1a8ef1567c07c7ff5570e0",
+      "sha256": "4e8d0b8266ee7122785a3ea62aab76d811a7d21e0b89bfdd56d068f71deca90d",
       "source": "windows/Shims/Darwin/native/darwin.c"
     },
     "windows/Shims/ImageIO/ImageIO.swift": {
@@ -6482,6 +6492,11 @@
       "sha256": "e64a50a1b793d090b05610ebdd48adc6fba8b997f40e03f2dde8f1e3ae469b9b",
       "source": "windows/Shims/simd/simd.swift"
     },
+    "windows/avatar.py": {
+      "license": "MIT",
+      "sha256": "5b31c2d75a60d6a6fd685fefdccdd8ee69291cea3a4c9516064ed9fdc15c8566",
+      "source": "windows/avatar.py"
+    },
     "windows/build.py": {
       "license": "MIT",
       "sha256": "7c2841ac72b733c32e00b031e6fb15999135822879630fe1c91a3537981f3014",
@@ -6504,17 +6519,17 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "0929cbdbe092f766d2512a5c1a534fe76f75d2c9e5e53aab0bf16b5c83055791",
+      "sha256": "e920fffddcee3cd75c3f63da2c40292af982e99d3c71558bba9cdb79db1941a5",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
       "license": "MIT",
-      "sha256": "96723f62ca6f8aa3d8bca572735c8fc3dc5ba5b539b74762f4824e582ea32e14",
+      "sha256": "bf903e123f0b5bc666765e45c951ce5a63db367db2aeeb154040536a2baeb030",
       "source": "windows/host/Options.swift"
     },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "55025986542e43d9bc3789027f7567dfd125eca932ed4e0ebafa8b360bd78b64",
+      "sha256": "091c93c6901b6a710819c30b59bf3d95ea84aeb2fd358969d6ca26250774b926",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -6559,7 +6574,7 @@
     },
     "windows/host/include/HostNative.h": {
       "license": "MIT",
-      "sha256": "976a6c63c088ccacb8d2cca9127647dceeb0a258803b3ea11769a40fc2acd7c1",
+      "sha256": "a127519a7a556b766a922bf2c486b42742e3e8092876f96eb38c531ade6618e5",
       "source": "windows/host/include/HostNative.h"
     },
     "windows/host/include/module.modulemap": {
@@ -6589,7 +6604,7 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "73f236bdfbf3a1e79fc32ea2f7c90e7de285d08aaa85cddfed43cd3289f40984",
+      "sha256": "3bae87267d07e56204c7390396b2ee92831b58a87377a26b82b38c6ead0b62d9",
       "source": "windows/host/window.c"
     },
     "windows/language/french.py": {
@@ -6604,7 +6619,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "52d83fa94e5f9ed4ca2e5a3e3e649d3849f11848b1a3588d08dd7a4a0f365aff",
+      "sha256": "eb70e4e36637ce036d32b8df8d5f71508bba0fc7dcff154c163185384511bcda",
       "source": "windows/language/interface.tsv"
     },
     "windows/package.py": {
