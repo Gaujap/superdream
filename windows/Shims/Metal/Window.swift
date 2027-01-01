@@ -31,6 +31,8 @@ public func metalCurrentTime() -> Double { mvk_now() }
 public func metalWaitUntilIdle() { mvk_wait_idle() }
 public func metalSavePipelineCache() { mvk_save_pipeline_cache() }
 /// Fills the smaller levels from the first. Takes effect in order with replace(region:), before the next commit.
+/// The driver reset the graphics card. Nothing that this process draws will appear again.
+public func metalLost() -> Bool { mvk_lost() != 0 }
 public func metalMakeMipmaps(_ texture: MTLTexture) { mvk_texture_make_mipmaps(raw(texture)) }
 
 /// A decoded picture: rows from the top, one byte a channel, alpha not multiplied.

@@ -21,11 +21,102 @@ void logLine(const char *format, ...) {
   fprintf(stderr, "[Metal] %s\n", text);
   fflush(stderr);
 }
+void markReport();
 bool check(VkResult r, const char *what) {
   if (r >= 0) return true;
-  if (r == VK_ERROR_DEVICE_LOST) device.lost = true;
+  if (r == VK_ERROR_DEVICE_LOST) { device.lost = true; markReport(); }
   logLine("%s failed with %d", what, r);
   return false;
+}
+// What lives, or lived, at an address.
+namespace {
+struct Seen { uint64_t from, size; bool gone; int type; };
+std::mutex seenLock;
+std::vector<Seen> seen;
+}
+void spanSeen(uint64_t from, uint64_t size, int type, bool gone) {
+  static const bool on = getenv("SD_MARK") != nullptr;
+  if (!on) return;
+  std::lock_guard hold(seenLock);
+  if (gone) { for (auto &s : seen) if (s.from == from && !s.gone) s.gone = true; } else seen.push_back({from, size, false, type});
+}
+static void spanReport(uint64_t at) {
+  std::lock_guard hold(seenLock);
+  for (auto &s : seen) logLine("  all %llx +%llx memory %d %s", s.from, s.size, s.type, s.gone ? "FREED" : "alive");
+  for (auto &s : seen) if (at + 65536 >= s.from && at < s.from + s.size + 65536) logLine("  block %llx size %llx memory %d %s, offset %lld", s.from, s.size, s.type, s.gone ? "FREED" : "alive", (long long)(at - s.from));
+}
+// With SD_MARK the card writes down each draw that it begins and ends. After a reset the last ones are printed.
+namespace {
+struct Mark { char what[120]; };
+Mark marks[65536];
+std::atomic<uint32_t> marked{0};
+VkBuffer markBuffer = VK_NULL_HANDLE;
+VkDeviceMemory markMemory = VK_NULL_HANDLE;
+volatile uint32_t *markWords = nullptr;
+PFN_vkCmdWriteBufferMarkerAMD writeMark = nullptr;
+std::once_flag markOnce;
+}
+static void faultReport() {
+  auto get = (PFN_vkGetDeviceFaultInfoEXT)vkGetDeviceProcAddr(device.handle, "vkGetDeviceFaultInfoEXT");
+  if (!get) { logLine("no fault report"); return; }
+  VkDeviceFaultCountsEXT n{VK_STRUCTURE_TYPE_DEVICE_FAULT_COUNTS_EXT};
+  VkResult r = get(device.handle, &n, nullptr);
+  logLine("fault: %d, %u addresses, %u vendor", r, n.addressInfoCount, n.vendorInfoCount);
+  std::vector<VkDeviceFaultAddressInfoEXT> a(n.addressInfoCount); std::vector<VkDeviceFaultVendorInfoEXT> v(n.vendorInfoCount);
+  n.vendorBinarySize = 0;
+  VkDeviceFaultInfoEXT i{VK_STRUCTURE_TYPE_DEVICE_FAULT_INFO_EXT, nullptr, "", a.data(), v.data(), nullptr};
+  get(device.handle, &n, &i);
+  logLine("fault: %s", i.description);
+  for (auto &x : a) { logLine("fault address type %d %llx precision %llx", x.addressType, x.reportedAddress, x.addressPrecision); spanReport(x.reportedAddress); }
+  for (auto &x : v) logLine("fault vendor %s %llx %llx", x.description, x.vendorFaultCode, x.vendorFaultData);
+}
+static void startMarks() {
+  writeMark = (PFN_vkCmdWriteBufferMarkerAMD)vkGetDeviceProcAddr(device.handle, "vkCmdWriteBufferMarkerAMD");
+  if (!writeMark) { logLine("no markers"); return; }
+  auto create = (PFN_vkCreateBuffer)vkGetDeviceProcAddr(device.handle, "vkCreateBuffer");
+  auto needs = (PFN_vkGetBufferMemoryRequirements)vkGetDeviceProcAddr(device.handle, "vkGetBufferMemoryRequirements");
+  auto give = (PFN_vkAllocateMemory)vkGetDeviceProcAddr(device.handle, "vkAllocateMemory");
+  auto bind = (PFN_vkBindBufferMemory)vkGetDeviceProcAddr(device.handle, "vkBindBufferMemory");
+  auto map = (PFN_vkMapMemory)vkGetDeviceProcAddr(device.handle, "vkMapMemory");
+  VkBufferCreateInfo c{VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, nullptr, 0, 65536 * 8, VK_BUFFER_USAGE_TRANSFER_DST_BIT};
+  create(device.handle, &c, nullptr, &markBuffer);
+  VkMemoryRequirements r; needs(device.handle, markBuffer, &r);
+  VkPhysicalDeviceMemoryProperties2 m{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2};
+  vkGetPhysicalDeviceMemoryProperties2(device.physical, &m);
+  for (uint32_t i = 0; i < m.memoryProperties.memoryTypeCount; i++) {
+    const auto f = m.memoryProperties.memoryTypes[i].propertyFlags;
+    const auto want = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    if (!(r.memoryTypeBits >> i & 1) || (f & want) != VkMemoryPropertyFlags(want) || (f & (VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_DEVICE_COHERENT_BIT_AMD))) continue;
+    VkMemoryAllocateInfo a{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, nullptr, r.size, i};
+    if (give(device.handle, &a, nullptr, &markMemory) != VK_SUCCESS) continue;
+    bind(device.handle, markBuffer, markMemory, 0);
+    map(device.handle, markMemory, 0, VK_WHOLE_SIZE, 0, (void **)&markWords);
+    break;
+  }
+  if (!markWords) writeMark = nullptr;
+}
+uint32_t markBegin(VkCommandBuffer cmd, const char *what) {
+  static const bool on = getenv("SD_MARK") != nullptr;
+  if (!on) return 0;
+  std::call_once(markOnce, startMarks);
+  if (!writeMark) return 0;
+  uint32_t n = ++marked, i = n & 65535;
+  snprintf(marks[i].what, sizeof marks[i].what, "%s", what);
+  writeMark(cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, markBuffer, i * 8, n);
+  return n;
+}
+void markEnd(VkCommandBuffer cmd, uint32_t n) { if (n) writeMark(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, markBuffer, (n & 65535) * 8 + 4, n); }
+void markReport() {
+  static std::atomic<bool> told{false};
+  if (told.exchange(true)) return;
+  faultReport();
+  if (!markWords) return;
+  uint32_t last = marked, shown = 0;
+  logLine("marks: %u draws recorded", last);
+  for (uint32_t n = last > 65000 ? last - 65000 : 1; n <= last && shown < 40; n++) {
+    uint32_t i = n & 65535;
+    if (markWords[2 * i] == n && markWords[2 * i + 1] != n) { logLine("begun, not ended: %u %s", n, marks[i].what); shown++; }
+  }
 }
 void nameObject(VkObjectType type, uint64_t handle, const char *name) {
   if (!vkSetDebugUtilsObjectNameEXT || !name || !handle) return;
@@ -80,6 +171,7 @@ Block *Heap::grow(uint64_t size, bool dedicated, VkImage dedicatedTo) {
     vkBindBufferMemory(device.handle, b->buffer, b->memory, 0);
     VkBufferDeviceAddressInfo at{VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, nullptr, b->buffer};
     b->address = vkGetBufferDeviceAddress(device.handle, &at);
+    spanSeen(b->address, b->size, int(type), false);
   }
   if (map) check(vkMapMemory(device.handle, b->memory, 0, VK_WHOLE_SIZE, 0, (void **)&b->mapped), "vkMapMemory");
   b->room[0] = b->size;
@@ -130,6 +222,7 @@ void Heap::give(Span &span) {
     return o.get() != b && !o->dedicated && o->room.size() == 1 && o->room.begin()->second == o->size;
   });
   if (!b->dedicated && !other) return;
+  if (b->buffer) spanSeen(b->address, 0, 0, true);
   if (b->buffer) vkDestroyBuffer(device.handle, b->buffer, nullptr);
   vkFreeMemory(device.handle, b->memory, nullptr);
   device.allocated -= b->size;
@@ -523,6 +616,8 @@ static std::string start() {
   if (!want(VK_KHR_SWAPCHAIN_EXTENSION_NAME) || !want(VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME)) return "The graphics driver lacks push descriptors.";
   bool import = want(VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME), robust = want(VK_EXT_ROBUSTNESS_2_EXTENSION_NAME);
   device.calibrated = want(VK_EXT_CALIBRATED_TIMESTAMPS_EXTENSION_NAME);
+  if (getenv("SD_MARK")) want(VK_AMD_BUFFER_MARKER_EXTENSION_NAME);
+  bool faults = getenv("SD_MARK") && want(VK_EXT_DEVICE_FAULT_EXTENSION_NAME);
   bool dynamic3 = want(VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME), general = want(VK_KHR_UNIFIED_IMAGE_LAYOUTS_EXTENSION_NAME);
 
   VkPhysicalDeviceVulkan13Properties p13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES};
@@ -583,6 +678,8 @@ static std::string start() {
   const VkQueueFlags both = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
   while (device.family < n && (families[device.family].queueFlags & both) != both) device.family++;
   if (device.family == n) return "No queue draws and computes.";
+  VkPhysicalDeviceFaultFeaturesEXT faultFeature{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT, nullptr, VK_TRUE, VK_FALSE};
+  if (faults) { faultFeature.pNext = use.pNext; use.pNext = &faultFeature; }
   float priority = 1;
   VkDeviceQueueCreateInfo qc{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, nullptr, 0, device.family, 1, &priority};
   VkDeviceCreateInfo dc{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &use};

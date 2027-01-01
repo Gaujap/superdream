@@ -325,6 +325,9 @@ void waitFor(uint64_t value);
 void memoryBarrier(VkCommandBuffer cmd);
 void mipmaps(VkCommandBuffer cmd, Texture *t);
 void nameObject(VkObjectType type, uint64_t handle, const char *name);
+void spanSeen(uint64_t from, uint64_t size, int type, bool gone);
+uint32_t markBegin(VkCommandBuffer cmd, const char *what);  // debugging, see device.cpp
+void markEnd(VkCommandBuffer cmd, uint32_t n);
 void decodeASTC(const uint8_t *from, size_t rowBytes, int block, int width, int height, bool srgb, uint8_t *to, size_t toRow);
 void parallel(int count, int grain, void (*body)(void *, int, int), void *context);
 inline uint64_t align(uint64_t v, uint64_t a) { return (v + a - 1) / a * a; }

@@ -158,7 +158,7 @@ final class TouchControls: UIView {
     pad.accessibilityHint = "Drag to walk. Push further to run."
     pad.accessibilityTraits = .allowsDirectInteraction
     addSubview(pad)
-    for view in [stick, deed, item, menu, shelf, original] { addSubview(view) }
+    for view in Couch.on ? [stick, deed] : [stick, deed, item, menu, shelf, original] { addSubview(view) }
     deed.accessibilityIdentifier = "Action"
     deed.isHidden = true
     deed.changed = { [weak self] in self?.act($0) }

@@ -99,6 +99,7 @@ class Emitter:
         if ea is eb: return code
         if eb is BOOL:
             return f"({code} != {a.glsl}(0))" if n == 1 else f"notEqual({code}, {a.glsl}(0))"
+        if ea.cls == "f" and eb.cls in "iu": return f"{b.glsl}(notNaN({code}))"  # Metal converts NaN to 0, SPIR-V leaves it undefined
         return f"{b.glsl}({code})"
 
     def convert(self, v, t, explicit=False):

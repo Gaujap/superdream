@@ -1,5 +1,10 @@
 import Foundation
 
+/// A screen across the room and a gamepad in the hand: no touch controls, and the original picture as large as it fits.
+enum Couch {
+  static let on = ProcessInfo.processInfo.environment["SD_COUCH"] != nil
+}
+
 /// The battle scenes recognise a few lines of the cartridge by their English words. A French text layer says them in another
 /// order, so they are put back into the English pattern for recognition only. What the player reads stays French.
 enum Speech {

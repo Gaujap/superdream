@@ -56,6 +56,7 @@ void mvk_texture_replace(MVKTexture *t, int x, int y, int z, int w, int h, int d
                          const void *bytes, uint64_t rowBytes, uint64_t imageBytes);
 int mvk_texture_read(MVKTexture *t, int x, int y, int z, int w, int h, int d, int level, int slice,
                      void *bytes, uint64_t rowBytes, uint64_t imageBytes);
+int mvk_lost(void);  // 1 after the driver reset the graphics card: nothing can be drawn any more
 void mvk_texture_make_mipmaps(MVKTexture *t);  // queued like replace, before the next commit
 uint64_t mvk_texture_allocated(MVKTexture *t);
 int mvk_format_supported(int format);

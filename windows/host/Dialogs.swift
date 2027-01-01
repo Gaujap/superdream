@@ -1,4 +1,5 @@
 // Swift side of the native dialogs, and work that runs while one is open.
+import CoreText
 import Foundation
 import HostNative
 
@@ -6,10 +7,10 @@ enum Icon: Int32 { case plain = 0, warning, error, shield }
 
 /// The index of the chosen button, or nil if the dialog was closed. "Title\nExplanation" makes a large button.
 @MainActor func ask(_ heading: String, _ text: String, icon: Icon = .plain, _ buttons: [String]) -> Int? {
-  let copies = buttons.map { strdup($0)! }
+  let copies = buttons.map { strdup(InterfaceText.translate($0))! }
   defer { copies.forEach { free($0) } }
   let list: [UnsafePointer<CChar>] = copies.map { UnsafePointer($0) }
-  let i = hostAsk(heading, text, icon.rawValue, list, Int32(list.count))
+  let i = hostAsk(InterfaceText.translate(heading), InterfaceText.translate(text), icon.rawValue, list, Int32(list.count))
   return i < 0 ? nil : Int(i)
 }
 

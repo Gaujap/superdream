@@ -32,17 +32,17 @@ static bool languageApply(struct mCore *core) {
   uint32_t crc = 0;
   if (!path || !*path || core->platform(core) != mPLATFORM_GBA) return false;
   core->checksum(core, &crc, mCHECKSUM_CRC32);
-  if (crc != 0x1f1c08fb) return false;
   FILE *f = fopen(path, "rb");
   if (!f) return false;
   fseek(f, 0, SEEK_END);
   long length = ftell(f);
   fseek(f, 0, SEEK_SET);
   uint8_t *data = length >= 36 && length < (16 << 20) ? malloc((size_t)length) : NULL;
-  bool good = data && fread(data, 1, (size_t)length, f) == (size_t)length && !memcmp(data, "SDLANG2", 8);
+  bool good = data && fread(data, 1, (size_t)length, f) == (size_t)length && (!memcmp(data, "SDLANG2", 8) ? crc == 0x1f1c08fb : !memcmp(data, "SDLANG3", 8) && languageWord(data + 8) == crc);
   fclose(f);
   const uint8_t *p = data + 28, *end = data + length;
-  // Check every range before the first write.
+  // Check every range before the first write. The second format is for a changed game, see windows/language/hack.py.
+  const uint32_t limit = crc == 0x1f1c08fb ? 0x1000000 : 0x2000000;
   uint32_t writes = good ? languageWord(p) : 0;
   p += 4;
   const uint8_t *first = p;
@@ -51,14 +51,14 @@ static bool languageApply(struct mCore *core) {
     if (!good) break;
     uint32_t at = languageWord(p), n = languageWord(p + 4);
     p += 8;
-    good = n <= (size_t)(end - p) && at < 0x1000000 && n <= 0x1000000 - at;
+    good = n <= (size_t)(end - p) && at < limit && n <= limit - at;
     p += good ? n : 0;
   }
   uint32_t moves = good && end - p >= 8 ? languageWord(p) : 0;
   good = good && end - p >= 8 && (size_t)(end - p - 8) == (size_t)moves * 12;
   size_t size = 0;
   const uint8_t *rom = good ? core->getMemoryBlock(core, 8, &size) : NULL;
-  good = good && rom && size >= 0x1000000;
+  good = good && rom && size >= limit;
   if (good) good = (language.english = malloc(size)) != NULL && (language.moves = malloc(moves * sizeof(TextMove) + 1)) != NULL;
   if (good) {
     memcpy(language.english, rom, size);

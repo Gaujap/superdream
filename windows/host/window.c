@@ -131,6 +131,11 @@ static bool translate(const SDL_Event *e, HostEvent *out) {
       return true;
     // Living-room use: the stick buttons do what F1 and F3 do, so no keyboard is needed.
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+      // The pad's touch surface, or the guide button with Select, opens the pause menu.
+      if (e->gbutton.button == SDL_GAMEPAD_BUTTON_TOUCHPAD || (e->gbutton.button == SDL_GAMEPAD_BUTTON_BACK && SDL_GetGamepadButton(SDL_GetGamepadFromID(e->gbutton.which), SDL_GAMEPAD_BUTTON_GUIDE))) {
+        out->kind = HostMenu;
+        return true;
+      }
       if (e->gbutton.button != SDL_GAMEPAD_BUTTON_RIGHT_STICK && e->gbutton.button != SDL_GAMEPAD_BUTTON_LEFT_STICK) return false;
       out->kind = HostKey;
       out->code = e->gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK ? SDLK_F1 : SDLK_F3;
@@ -224,5 +229,37 @@ bool hostTurbo(void) {
   return !(SDL_GetModState() & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) && SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB];
 }
 
+// The same command again, in a process of its own that waits for this one to end.
+bool hostRelaunch(void) {
+  wchar_t path[4096];
+  if (!GetModuleFileNameW(NULL, path, 4096)) return false;
+  wchar_t *line = _wcsdup(GetCommandLineW());
+  STARTUPINFOW s = {.cb = sizeof s};
+  PROCESS_INFORMATION i;
+  BOOL good = CreateProcessW(path, line, NULL, NULL, FALSE, 0, NULL, NULL, &s, &i);
+  if (good) { AllowSetForegroundWindow(i.dwProcessId); CloseHandle(i.hThread); CloseHandle(i.hProcess); }
+  free(line);
+  return good;
+}
 void hostSetEnvironment(const char *name, const char *value) { _putenv_s(name, value); }
+// What a pad says to a dialog: 1 next, 2 previous, 3 accept, 4 cancel, once for each press.
+int hostPadChoice(bool begin) {
+  static int before;
+  int now = 0;
+  SDL_UpdateGamepads();
+  for (int i = 0; i < Pads; i++) {
+    SDL_Gamepad *p = pads[i];
+    if (!p) continue;
+    float x = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTX) / 32767.f, y = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFTY) / 32767.f;
+#define ON(button) SDL_GetGamepadButton(p, SDL_GAMEPAD_BUTTON_##button)
+    if (ON(DPAD_DOWN) || ON(DPAD_RIGHT) || x > .6f || y > .6f) now |= 2;
+    if (ON(DPAD_UP) || ON(DPAD_LEFT) || x < -.6f || y < -.6f) now |= 4;
+    if (ON(SOUTH)) now |= 8;
+    if (ON(EAST)) now |= 16;
+#undef ON
+  }
+  int fresh = begin ? 0 : now & ~before;
+  before = now;
+  return fresh & 2 ? 1 : fresh & 4 ? 2 : fresh & 8 ? 3 : fresh & 16 ? 4 : 0;
+}
 double hostTime(void) { return (double)SDL_GetTicksNS() * 1e-9; }

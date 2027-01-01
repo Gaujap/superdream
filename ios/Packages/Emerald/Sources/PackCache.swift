@@ -99,15 +99,15 @@ extension Packs: Region.Unpacking {
       .compactMap { url in (try? url.resourceValues(forKeys: keys)).map { (url, $0.fileSize ?? 0, $0.contentModificationDate ?? .distantPast) } }
       .sorted { $0.2 > $1.2 }
     let mine = prefix(file)
-    for (url, size, _) in old {
+    for (url, size, date) in old {
       let name = url.lastPathComponent
       // Files in use stay readable: their pages belong to the mapping, not to the name.
-      if name.hasPrefix(mine) || url.pathExtension == "part" { try? fm.removeItem(at: url); continue }
+      if name.hasPrefix(mine) || url.pathExtension == "part" && Date().timeIntervalSince(date) > 600 { try? fm.removeItem(at: url); continue }
       if name.contains("scene.bin") { continue }  // needed at every launch, and outside the limit
       room -= size
       if room < 0 { try? fm.removeItem(at: url) }
     }
-    let part = folder.appendingPathComponent("new.part")
+    let part = folder.appendingPathComponent("new-\(ProcessInfo.processInfo.processIdentifier).part")
     let fd = open(part.path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0o600)
     guard fd >= 0 else { return false }
     var at = 0
@@ -116,7 +116,10 @@ extension Packs: Region.Unpacking {
       if n <= 0 { break }  // a full disk: the map stays in memory
       at += n
     }
-    guard close(fd) == 0, at == bytes, rename(part.path, place.path) == 0 else {
+    // Two copies of the program once wrote into one file. A damaged map sends indices past the end of its buffer, which resets
+    // the graphics card, so what lies on the disk is compared before it counts.
+    guard close(fd) == 0, at == bytes, let check = try? Data(contentsOf: part, options: .alwaysMapped), check.count == bytes,
+      check.withUnsafeBytes({ memcmp($0.baseAddress!, pages, bytes) }) == 0, rename(part.path, place.path) == 0 else {
       unlink(part.path)
       return false
     }

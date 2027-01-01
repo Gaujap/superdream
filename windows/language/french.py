@@ -90,6 +90,7 @@ def texts(root):
                         if not names: continue
                         name = names[-1][0] or names[-1][1]
                         entries = [(slot(body, x.start()), "".join(STRING.findall(x[1]))) for x in TEXT.finditer(body)]
+                        if not entries: continue
                         if "{" not in body.split("_(")[0]: found[name] = entries[0][1] + "$"
                         else: lists.append((name, [(k, v + "$") for k, v in entries]))
                 if found: named[rel] = found

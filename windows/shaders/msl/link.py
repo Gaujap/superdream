@@ -39,6 +39,15 @@ EXTENSIONS = """#version 460
 """
 TABLES = """layout(push_constant, scalar) uniform Push { uint64_t table0; uint64_t table1; } push;
 layout(buffer_reference, scalar, buffer_reference_align = 8) readonly buffer Table { uint64_t at[31]; };
+// Metal converts NaN to 0. Without this AMD makes the lowest integer of it, an index far outside of the buffer.
+float notNaN(float x) { return isnan(x) ? float(0) : x; }
+vec2 notNaN(vec2 x) { return mix(x, vec2(0), isnan(x)); }
+vec3 notNaN(vec3 x) { return mix(x, vec3(0), isnan(x)); }
+vec4 notNaN(vec4 x) { return mix(x, vec4(0), isnan(x)); }
+float16_t notNaN(float16_t x) { return isnan(x) ? float16_t(0) : x; }
+f16vec2 notNaN(f16vec2 x) { return mix(x, f16vec2(0), isnan(x)); }
+f16vec3 notNaN(f16vec3 x) { return mix(x, f16vec3(0), isnan(x)); }
+f16vec4 notNaN(f16vec4 x) { return mix(x, f16vec4(0), isnan(x)); }
 """
 # attribute: (GLSL expression, its type)
 INPUTS = {

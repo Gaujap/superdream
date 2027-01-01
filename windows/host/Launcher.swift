@@ -69,6 +69,28 @@ import HostNative
     }
   }
 
+  /// Installs what the player put into the Models folder since the last time. A failure leaves the graphics as they are.
+  private func models(_ pack: GraphicsPack, _ game: Cartridge, _ root: URL) -> URL {
+    guard !automatic || ProcessInfo.processInfo.environment["SD_MODELS"] != nil, GraphicsPack.modelsChanged(),
+      ProcessInfo.processInfo.environment["SD_HACK"] == nil else { return root }
+    do {
+      let result = try perform("Preparing your models") { work in
+        guard let adapter = try EmeraldPackage.personalArtwork(rom: game.url, root: root) else { return ModelImport() }
+        return try pack.importModels(adapter, root: root) { done, total, name in
+          work.report(Double(done) / Double(max(1, total)), name.isEmpty ? "Installing…" : name)
+        }
+      }
+      let text = ProcessInfo.processInfo.environment["SD_INTERFACE"] == nil
+        ? "\(result.installed.count) installed, \(result.left.count) not used. Details are in report.txt in the Models folder."
+        : "\(result.installed.count) installé(s), \(result.left.count) non utilisé(s). Le détail est dans report.txt, dans le dossier Models."
+      if automatic { print(text) } else { _ = ask("Your models", text, ["Continue"]) }
+      return try pack.installed() ?? root
+    } catch {
+      if automatic { print("models: \(error)") } else if !(error is CancellationError) { _ = ask("Your models were not installed", error.localizedDescription, icon: .error, ["Continue"]) }
+      return root
+    }
+  }
+
   /// The folder with the graphics. Installs them first if the user agrees. Nil: play in the classic player, or quit.
   func graphics(for game: Cartridge) throws -> URL? {
     if let custom = ProcessInfo.processInfo.environment["SD_CONTENT"], !custom.isEmpty {
@@ -83,7 +105,7 @@ import HostNative
       if let ready = try perform("Checking the graphics", { work in
         work.report(nil, "This takes longer after an update.")
         return try pack.installed()
-      }) { return ready }
+      }) { return models(pack, game, ready) }
     } catch is CancellationError {
       return nil
     } catch {

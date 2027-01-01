@@ -637,11 +637,12 @@ final class GameController: UIViewController, UIAdaptivePresentationControllerDe
     // Wherever the original picture is shown upright, it goes from edge to edge above its own hardware.
     let still = game.original || game.playingOpening || native && renderer?.transform.active == true
     let upright =
-      controls.deckAvailable
+      controls.deckAvailable && !Couch.on
       ? DeckPlan(view.bounds, safe: safe, division: still ? hinge : nil) : nil
     let plan = still || !game.field ? upright : nil
     if let upright, plan != nil || wide { available = upright.framed }
-    let sizeOnGlass = min(available.width / 240, available.height / 160) * 0.96
+    if Couch.on { available = view.bounds }
+    let sizeOnGlass = min(available.width / 240, available.height / 160) * (Couch.on ? 1 : 0.96)
     let picture = CGRect(
       x: available.midX - 120 * sizeOnGlass, y: available.midY - 80 * sizeOnGlass,
       width: 240 * sizeOnGlass, height: 160 * sizeOnGlass)
@@ -939,6 +940,7 @@ final class GameController: UIViewController, UIAdaptivePresentationControllerDe
     revealKeys(
       !living && !covered && pairHUD.isHidden && encounterHUD.isHidden
         && (game.original || emerald?.encounter.departing != true))
+    if Couch.on { controls.isHidden = true }
     let poison = !plain && game.field && !game.pair.active ? emerald?.poisonWalk : nil
     poisonWash.update(poison?.pulse ?? 0, on: screen.layer)
     if renderer?.transform.active != true {

@@ -15,6 +15,23 @@ static wchar_t *wide(const char *text) {
   return out;
 }
 
+// Arrow keys, Enter and Escape from the pad while the dialog is in front.
+static HRESULT CALLBACK asking(HWND h, UINT message, WPARAM w, LPARAM l, LONG_PTR data) {
+  if (message == TDN_CREATED) hostPadChoice(true);
+  if (message != TDN_TIMER) return S_OK;
+  static const WORD keys[] = {0, VK_TAB, VK_TAB, VK_RETURN, VK_ESCAPE};
+  int choice = hostPadChoice(false);
+  if (!choice || GetForegroundWindow() != h) return S_OK;
+  INPUT in[4] = {0};
+  int n = 0;
+  if (choice == 2) { in[n].type = INPUT_KEYBOARD; in[n++].ki.wVk = VK_SHIFT; }
+  in[n].type = INPUT_KEYBOARD; in[n++].ki.wVk = keys[choice];
+  in[n].type = INPUT_KEYBOARD; in[n].ki.dwFlags = KEYEVENTF_KEYUP; in[n++].ki.wVk = keys[choice];
+  if (choice == 2) { in[n].type = INPUT_KEYBOARD; in[n].ki.dwFlags = KEYEVENTF_KEYUP; in[n++].ki.wVk = VK_SHIFT; }
+  SendInput(n, in, sizeof *in);
+  return S_OK;
+}
+
 int hostAsk(const char *heading, const char *text, int icon, const char *const *buttons, int count) {
   TASKDIALOG_BUTTON list[8];
   count = count < 8 ? count : 8;
@@ -26,7 +43,7 @@ int hostAsk(const char *heading, const char *text, int icon, const char *const *
   wchar_t *h = wide(heading), *t = wide(text);
   TASKDIALOGCONFIG c = {
     .cbSize = sizeof c, .hwndParent = hostHandle(), .hInstance = hostInstance(), .pszWindowTitle = L"superdream",
-    .dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW | (links ? TDF_USE_COMMAND_LINKS : 0),
+    .dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | TDF_POSITION_RELATIVE_TO_WINDOW | TDF_CALLBACK_TIMER | (links ? TDF_USE_COMMAND_LINKS : 0), .pfCallback = asking,
     .pszMainInstruction = h, .pszContent = t, .cButtons = count, .pButtons = list,
     .pszMainIcon = icon == HostError ? TD_ERROR_ICON : icon == HostWarning ? TD_WARNING_ICON : icon == HostShield ? TD_SHIELD_ICON : NULL};
   int pressed = 0;
@@ -109,7 +126,8 @@ bool hostClaim(const char *name) {
   HANDLE h = CreateMutexW(NULL, TRUE, n);  // released when the program ends
   DWORD error = GetLastError();
   free(n);
-  return !h || error != ERROR_ALREADY_EXISTS;
+  if (h && error == ERROR_ALREADY_EXISTS) { CloseHandle(h); return false; }
+  return true;
 }
 
 bool hostLaunch(const char *program, const char *argument) {

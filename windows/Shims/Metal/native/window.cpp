@@ -1,5 +1,6 @@
 // The window: a swapchain that takes one finished picture per frame.
 #include "core.h"
+extern "C" int mvk_lost(void) { return mvk::device.lost; }
 #include <algorithm>
 
 namespace mvk {

@@ -61,7 +61,7 @@ public struct GraphicsPack: Sendable {
   public func install(file: URL) throws -> URL { try store.install(file, for: revision, validate: validate) }
 
   /// On the drive of the installation, so that publishing is a rename. Leftovers of a killed run are removed.
-  private func temporary() throws -> URL {
+  func temporary() throws -> URL {
     let url = store.storage.appendingPathComponent("Downloads", isDirectory: true)
     let fm = FileManager.default
     try fm.createDirectory(at: url, withIntermediateDirectories: true)

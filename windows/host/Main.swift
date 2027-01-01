@@ -32,17 +32,25 @@ import HostNative
       guard let handle = try? FileHandle(forReadingFrom: file), let head = try handle.read(upToCount: 28), head.count == 28,
         head.dropFirst(8).map({ String(format: "%02x", $0) }).joined() == digest else { continue }
       let environment = ProcessInfo.processInfo.environment
-      let base = environment["SD_DATA"].map(Launcher.url) ?? Launcher.url(environment["LOCALAPPDATA"] ?? "").appendingPathComponent("SuperdreamPort")
+      let base = (environment["SD_BASE"] ?? environment["SD_DATA"]).map(Launcher.url) ?? Launcher.url(environment["LOCALAPPDATA"] ?? "").appendingPathComponent("SuperdreamPort")
       if environment["SD_CONTENT"] == nil {
-        let packs = base.appendingPathComponent("Packs/\(EmeraldPackage.revision)/generations")
-        guard let pack = try fm.contentsOfDirectory(at: packs, includingPropertiesForKeys: nil).first(where: {
-          fm.fileExists(atPath: $0.appendingPathComponent("scene.json").path) }) else { throw Problem("Start Emerald once to install the graphics.") }
+        // The generation that Emerald plays, with the player's own models.
+        let store = base.appendingPathComponent("Packs/\(EmeraldPackage.revision)")
+        let active = (try? Data(contentsOf: store.appendingPathComponent("active.json"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+        guard let pack = (active?["generation"] as? String).map({ store.appendingPathComponent("generations/" + $0) }),
+          fm.fileExists(atPath: pack.appendingPathComponent("scene.json").path) else { throw Problem("Start Emerald once to install the graphics.") }
         hostSetEnvironment("SD_CONTENT", pack.path)
       }
       let own = base.appendingPathComponent("Hacks/" + file.deletingPathExtension().lastPathComponent)
       try fm.createDirectory(at: own, withIntermediateDirectories: true)
+      hostSetEnvironment("SD_BASE", base.path)
       hostSetEnvironment("SD_DATA", own.path)
       hostSetEnvironment("SD_HACK", file.path)
+      let text = file.deletingPathExtension().appendingPathExtension("text").path
+      if !options.english, environment["SD_LANGUAGE"] == nil, fm.fileExists(atPath: text) {
+        hostSetEnvironment("SD_LANGUAGE", text)
+        hostSetEnvironment("SD_INTERFACE", Bundle.main.bundleURL.appendingPathComponent("language/interface.tsv").path)
+      }
       return
     }
   }
@@ -68,8 +76,16 @@ import HostNative
     print("installed \(box.root?.path ?? "")")
   }
 
+  /// A line in "problems.txt" of the data folder.
+  private static func note(_ text: String) {
+    let file = Library.directory.appendingPathComponent("problems.txt"), line = "\(Date()) \(text)\n"
+    let old = (try? Data(contentsOf: file)) ?? Data()
+    try? (old.suffix(20000) + Data(line.utf8)).write(to: file)
+  }
+
   @MainActor private static func run(_ options: Options) throws {
     let automatic = options.frames > 0
+    if options.fullscreen { hostSetEnvironment("SD_COUCH", "1") }
     try hack(options)
     if !options.english, ProcessInfo.processInfo.environment["SD_HACK"] == nil {
       // Text in another language, when the player has made one. See windows/language.
@@ -82,7 +98,12 @@ import HostNative
     guard hostStart() else { throw Problem("Windows video is unavailable.") }
     defer { hostEnd() }
     let name = Library.identify(Data(Library.directory.path.lowercased().utf8))
-    guard hostClaim("Local\\superdream-" + name) else { throw Problem("superdream is already running with the same saves.") }
+    var claimed = hostClaim("Local\\superdream-" + name)
+    for _ in 0..<40 where !claimed && ProcessInfo.processInfo.environment["SD_RESET"] != nil {
+      Thread.sleep(forTimeInterval: 0.25)
+      claimed = hostClaim("Local\\superdream-" + name)
+    }
+    guard claimed else { throw Problem("superdream is already running with the same saves.") }
     if options.install { return try install() }
     var launcher = Launcher(settings: .load(), automatic: automatic)
     var path = options.rom
@@ -91,6 +112,15 @@ import HostNative
       let next = try player.run()
       launcher.settings = player.settings
       if !automatic { launcher.settings.save() }
+      if player.broken {
+        // Twice within two minutes: the scene itself is at fault. Come back in the original picture, which R3 changes again.
+        let now = Date().timeIntervalSince1970, last = Double(ProcessInfo.processInfo.environment["SD_RESET"] ?? "") ?? 0
+        hostSetEnvironment("SD_PLAIN", now - last < 120 ? "1" : "0")
+        hostSetEnvironment("SD_RESET", String(now))
+        note("graphics card reset at tick \(HostInput.ticks)")
+        _ = hostRelaunch()
+        return
+      }
       guard case .open(let other) = next else { return }
       path = other
     }

@@ -26,7 +26,7 @@ public enum InterfaceText {
   private static let lock = NSLock()
 
   public static func translate(_ s: String) -> String {
-    guard active, !s.isEmpty, s.utf16.count < 200 else { return s }
+    guard active, !s.isEmpty, s.utf16.count < 400 else { return s }
     return lock.withLock { () -> String in
       if let done = known[s] { return done }
       if known.count > 4000 { known.removeAll() }

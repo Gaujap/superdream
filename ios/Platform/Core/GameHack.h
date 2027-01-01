@@ -14,13 +14,14 @@ static struct {
   HackSpan *spans, *back;  // in order of from, and of to
   HackSpan blocks[3];      // original address, size and the pointer of the running game
   HackField *fields;
-  uint32_t *maps;
-  uint32_t count, blockCount, fieldCount, mapCount;
+  uint32_t *maps, *layouts;  // pairs: number in the running game, number in the original
+  uint8_t *fixed;            // bytes of tables whose map numbers were translated beforehand
+  uint32_t count, blockCount, fieldCount, mapCount, layoutCount, fixedCount;
   bool active;
 } hack;
 
 static void hackClose(void) {
-  free(hack.spans); free(hack.back); free(hack.fields); free(hack.maps);
+  free(hack.spans); free(hack.back); free(hack.fields); free(hack.maps); free(hack.layouts); free(hack.fixed);
   memset(&hack, 0, sizeof hack);
 }
 static int hackOrder(const void *a, const void *b) {
@@ -35,15 +36,17 @@ static bool hackApply(struct mCore *core) {
   core->checksum(core, &crc, mCHECKSUM_CRC32);
   FILE *f = fopen(path, "rb");
   if (!f) return false;
-  // magic 2 words, sha1 5, crc, four counts
-  bool good = fread(head, 4, 12, f) == 12 && !memcmp(head, "SDHACK1", 8) && head[7] == crc && head[8] < 1000000 && head[9] <= 3 && head[10] < 4000 && head[11] < 10000;
+  // magic 2 words, sha1 5, crc, six counts
+  bool good = fread(head, 4, 14, f) == 14 && !memcmp(head, "SDHACK2", 8) && head[7] == crc && head[8] < 1000000 && head[9] <= 3 && head[10] < 4000 && head[11] < 10000 && head[12] < 10000 && head[13] < 1000000;
   if (good) {
-    hack.count = head[8]; hack.blockCount = head[9]; hack.fieldCount = head[10]; hack.mapCount = head[11];
+    hack.count = head[8]; hack.blockCount = head[9]; hack.fieldCount = head[10]; hack.mapCount = head[11]; hack.layoutCount = head[12]; hack.fixedCount = head[13];
+    hack.layouts = malloc(hack.layoutCount * 8 + 1); hack.fixed = malloc(hack.fixedCount + 1);
     hack.spans = malloc(hack.count * sizeof(HackSpan)); hack.back = malloc(hack.count * sizeof(HackSpan));
     hack.fields = malloc(hack.fieldCount * sizeof(HackField)); hack.maps = malloc(hack.mapCount * 8);
-    good = hack.spans && hack.back && hack.fields && hack.maps && fread(hack.spans, sizeof(HackSpan), hack.count, f) == hack.count &&
+    good = hack.layouts && hack.fixed && hack.spans && hack.back && hack.fields && hack.maps && fread(hack.spans, sizeof(HackSpan), hack.count, f) == hack.count &&
       fread(hack.blocks, sizeof(HackSpan), hack.blockCount, f) == hack.blockCount && fread(hack.fields, sizeof(HackField), hack.fieldCount, f) == hack.fieldCount &&
-      fread(hack.maps, 8, hack.mapCount, f) == hack.mapCount;
+      fread(hack.maps, 8, hack.mapCount, f) == hack.mapCount && fread(hack.layouts, 8, hack.layoutCount, f) == hack.layoutCount &&
+      fread(hack.fixed, 1, hack.fixedCount, f) == hack.fixedCount;
   }
   fclose(f);
   if (!good) { hackClose(); return false; }
@@ -96,14 +99,29 @@ static unsigned hackMapID(unsigned id) {
     if (hack.maps[2 * i] == key) return (hack.maps[2 * i + 1] >> 8 & 255) | (hack.maps[2 * i + 1] & 255) << 8;
   return id;
 }
-static bool hackLocation(uint32_t a) { return hack.blockCount && (a == hack.blocks[0].from + 4 || a == hack.blocks[0].from + 5); }
+static unsigned hackLayoutID(unsigned id) {
+  for (uint32_t i = 0; i < hack.layoutCount; i++) if (hack.layouts[2 * i] == id) return hack.layouts[2 * i + 1];
+  return id;
+}
+// Where the game keeps a pair of map group and number: the place and the warps of the save, and the last, next and dive warps.
+static bool hackLocation(uint32_t a) {
+  if (!hack.blockCount) return false;
+  uint32_t at = a - hack.blocks[0].from;
+  return (at >= 4 && at < 0x2c && ((at - 4) & 7) < 2) || (a >= 0x020322dc && a < 0x020322f4 && ((a - 0x020322dc) & 7) < 2);
+}
+static bool hackLayout(uint32_t a) { return hack.blockCount && ((a & ~1u) == hack.blocks[0].from + 0x32 || (a & ~1u) == 0x0203732a); }
 static unsigned hackRead8(uint32_t a) {
   if (hackLocation(a)) {
-    unsigned id = hackMapID(core->busRead16(core, hackAddress(hack.blocks[0].from + 4)));
+    unsigned id = hackMapID(core->busRead16(core, hackAddress(a & ~1u)));
     return a & 1 ? id >> 8 : id & 255;
   }
   uint32_t at = hackAddress(a);
-  return at ? core->busRead8(core, at) : 0;
+  if (at >> 24 == 0x40) return at - 0x40000000 < hack.fixedCount ? hack.fixed[at - 0x40000000] : 0;
+  if (hackLayout(a)) { unsigned id = hackLayoutID(core->busRead16(core, hackAddress(a & ~1u))); return a & 1 ? id >> 8 : id & 255; }
+  if (!at) return 0;
+  unsigned b = core->busRead8(core, languageByte(at));
+  languageEnded(b);
+  return b;
 }
 // Fields can lie apart in the running game. Put a value together from its bytes then.
 static bool hackWhole(uint32_t a, uint32_t at, unsigned n) {
@@ -112,6 +130,7 @@ static bool hackWhole(uint32_t a, uint32_t at, unsigned n) {
 }
 static unsigned hackRead16(uint32_t a) {
   uint32_t at = hackAddress(a);
+  if (hackLayout(a) && !(a & 1)) return hackLayoutID(core->busRead16(core, at));
   if (hackLocation(a) && !(a & 1)) return hackMapID(core->busRead16(core, at));
   if (at >> 24 == 2 || at >> 24 == 3 || at >> 24 >= 8 || !at)
     if (!hackWhole(a, at, 2)) return hackRead8(a) | hackRead8(a + 1) << 8;
@@ -120,7 +139,7 @@ static unsigned hackRead16(uint32_t a) {
 static unsigned hackRead32(uint32_t a) {
   uint32_t at = hackAddress(a);
   if (at >> 24 == 2 || at >> 24 == 3 || at >> 24 >= 8 || !at)
-    if (hackLocation(a) || hackLocation(a + 3) || !hackWhole(a, at, 4))
+    if (hackLocation(a) || hackLocation(a + 3) || hackLayout(a) || hackLayout(a + 3) || !hackWhole(a, at, 4))
       return hackRead8(a) | hackRead8(a + 1) << 8 | hackRead8(a + 2) << 16 | hackRead8(a + 3) << 24;
-  return at ? hackPointer(core->busRead32(core, at)) : 0;
+  return at ? hackPointer(languagePointer(core->busRead32(core, at))) : 0;
 }

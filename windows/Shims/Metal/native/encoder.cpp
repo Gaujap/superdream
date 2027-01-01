@@ -1,5 +1,7 @@
 // Encoders: what Metal records in a command buffer, as Vulkan commands.
 #include "core.h"
+#include <map>
+#include <mutex>
 #include <algorithm>
 
 namespace mvk {
@@ -365,8 +367,18 @@ void mvk_set_blend_color(MVKCommands *c, float r, float g, float b, float a) {
   float v[4] = {r, g, b, a};
   vkCmdSetBlendConstants(c->cmd, v);
 }
+static uint32_t mark(MVKCommands *c, const char *kind, uint64_t a, uint64_t b, uint64_t x, uint64_t size) {
+  static const bool on = getenv("SD_MARK") != nullptr;
+  if (!on) return 0;
+  char text[120];
+  snprintf(text, sizeof text, "%s %s/%s %llu x%llu at %llu of %llu target %dx%d s%d", kind, c->pipeline->vertex ? c->pipeline->vertex->title.c_str() : "-", c->pipeline->fragment ? c->pipeline->fragment->title.c_str() : "-", a, b, x, size, c->width, c->height, c->targets.samples);
+  return markBegin(c->cmd, text);
+}
 void mvk_draw(MVKCommands *c, int type, uint32_t first, uint32_t count, uint32_t instances, uint32_t baseInstance) {
-  if (count && instances && c->ready(type)) vkCmdDraw(c->cmd, count, instances, first, baseInstance);
+  if (!count || !instances || !c->ready(type)) return;
+  uint32_t m = mark(c, "draw", count, instances, first, 0);
+  vkCmdDraw(c->cmd, count, instances, first, baseInstance);
+  markEnd(c->cmd, m);
 }
 void mvk_draw_indexed(MVKCommands *c, int type, uint32_t count, int index32, MVKBuffer *b, uint64_t offset, uint32_t instances, int32_t baseVertex, uint32_t baseInstance) {
   if (!count || !instances || !b || !c->ready(type)) return;
@@ -379,7 +391,23 @@ void mvk_draw_indexed(MVKCommands *c, int type, uint32_t count, int index32, MVK
     c->indexType = index32;
     vkCmdBindIndexBuffer(c->cmd, h, c->indexStart, index32 ? VK_INDEX_TYPE_UINT32 : VK_INDEX_TYPE_UINT16);
   }
+  static const bool inspect = getenv("SD_MARK") != nullptr;
+  if (inspect) {
+    // Each list once: the largest index, and the vertex buffer that it reaches into.
+    static std::mutex lock;
+    static std::map<std::pair<uint64_t, uint64_t>, uint32_t> seen;
+    std::lock_guard hold(lock);
+    auto &v = c->stages[0];
+    if (b->host && !seen[{b->address() + offset, count}]++) {
+      uint32_t most = 0;
+      for (uint32_t i = 0; i < count; i++) most = std::max(most, index32 ? ((uint32_t *)(b->host + offset))[i] : ((uint16_t *)(b->host + offset))[i]);
+      if (most > 3000000 || offset + uint64_t(count) * (index32 ? 4 : 2) > b->size)
+        logLine("odd indices: most %u, %u at %llu of %llu, base vertex %d, buffer %llx, %s", most, count, offset, b->size, baseVertex, b->address(), c->pipeline->vertex->title.c_str());
+    } else if (!b->host && !seen[{b->address(), 1}]++) logLine("indices without host copy: %s %u at %llu of %llu", c->pipeline->vertex->title.c_str(), count, offset, b->size);
+  }
+  uint32_t m = mark(c, "indexed", count, instances, offset, b->size);
   vkCmdDrawIndexed(c->cmd, count, instances, uint32_t(offset / (index32 ? 4 : 2)), baseVertex, baseInstance);
+  markEnd(c->cmd, m);
 }
 
 void mvk_dispatch(MVKCommands *c, const uint32_t size[3], const uint32_t threads[3], int exact) {
@@ -406,7 +434,9 @@ void mvk_dispatch(MVKCommands *c, const uint32_t size[3], const uint32_t threads
   c->dispatched = true;
   if (k != c->bound) { c->bound = k; vkCmdBindPipeline(c->cmd, VK_PIPELINE_BIND_POINT_COMPUTE, k); }
   c->resources();
+  uint32_t m = mark(c, "dispatch", groups[0], groups[1], groups[2], 0);
   vkCmdDispatch(c->cmd, groups[0], groups[1], groups[2]);
+  markEnd(c->cmd, m);
 }
 void mvk_barrier(MVKCommands *c) { if (c->encoder != Commands::Render) memoryBarrier(c->cmd); }
 

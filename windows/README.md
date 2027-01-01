@@ -59,18 +59,13 @@ keys: states (`F5`/`F9`, slots `F6`/`F7`, undo `Shift+F9`), fast forward (`Tab`)
 ## Gamepad only
 
 `superdream.exe game.gba --fullscreen` needs no keyboard. R3 changes between the original and the 3D picture, L3 toggles 4x
-fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. `superdream.exe --install`
+fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. The guide button with Select, or the
+touchpad of a DualSense, opens a pause menu. Dialogs answer to the D-pad, A and B. `--fullscreen` also hides the touch controls and
+gives the original picture the whole height. After a reset of the graphics card the program starts again where it was. `superdream.exe --install`
 downloads and verifies the graphics without a dialog.
 
-## Other languages and changed games
-
-`windows/language/french.py` makes a French text layer on your own PC from two source checkouts that you supply. Put `text.bin` and
-`interface.tsv` into a folder `language` beside the program. The cartridge file is never changed and saves work with both languages.
-`--english` ignores the layer. No text of the game is part of this repository.
-
-A game built from changed sources of Emerald can use the 3D field when a map from its addresses to those of Emerald lies in the folder
-`hacks` (see `ios/Platform/Core/GameHack.h`). It keeps its saves in `Hacks/<name>`. Whatever has no counterpart, such as changed maps
-and battles, appears in the original picture. This is an experiment.
+`windows/language/hack.py` does the same for a changed Emerald with public sources: it translates what the two games share. The result
+belongs beside the map, as `hacks/NAME.text`.
 
 ## Data
 
@@ -83,6 +78,7 @@ Everything is below `%LOCALAPPDATA%\SuperdreamPort`, or the folder in `SD_DATA`.
 | `SaveBackups/<sha1>/` | The last ten distinct saves, copied when a game opens |
 | `States/<sha1>/` | Save states of the classic player |
 | `Packs/` | Installed 3D graphics, about 750 MB |
+| `Models/` | Put your own `.glb` models here, named `25.glb` or `Pikachu.glb`. The next start installs them and writes `report.txt` |
 | `superdream.json`, `classic.ini` | Settings and the last game |
 
 The battery save is written while you play, shortly after the game saves, so it survives a crash of the program.

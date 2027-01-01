@@ -7,7 +7,7 @@
 
 // MARK: Window
 
-enum { HostQuit = 1, HostKey, HostPointer, HostFocus, HostShown, HostDrop, HostPadGone, HostWheel };
+enum { HostQuit = 1, HostKey, HostPointer, HostFocus, HostShown, HostDrop, HostPadGone, HostWheel, HostMenu };
 enum { HostDown = 0, HostMoved = 1, HostUp = 2, HostCancelled = 3 };
 typedef struct {
   int kind;
@@ -42,6 +42,8 @@ void hostWhileResizing(void (*_Nullable draw)(void));
 int hostKeys(bool letters, float *_Nonnull x, float *_Nonnull y);
 bool hostTurbo(void);
 double hostTime(void);
+int hostPadChoice(bool begin);
+bool hostRelaunch(void);
 void hostSetEnvironment(const char *_Nonnull name, const char *_Nonnull value);
 
 // MARK: Dialogs

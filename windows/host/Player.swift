@@ -18,6 +18,7 @@ import UIKit
   private var next: Next?
   private var focused = true, shown = true, resigned = false, menu = false, automatic: Bool
   private var turboToggle = false
+  private var turnOver = false, settling = false
   private var realLast = 0.0, virtualClock = 0.0
   private var scale = 1.0
   private var size = (width: Int32(0), height: Int32(0))
@@ -71,7 +72,7 @@ import UIKit
       metalDetachWindow()
       hostClose()
     }
-    if options.original { (controller as? HostGame)?.hostFlip() }
+    if options.original || ProcessInfo.processInfo.environment["SD_PLAIN"] == "1" { (controller as? HostGame)?.hostFlip() }
     if automatic { try rehearse() } else { while next == nil { turn() } }
     if !automatic {
       var w: Int32 = 0, h: Int32 = 0
@@ -87,7 +88,10 @@ import UIKit
     return next ?? .quit
   }
 
+  /// The graphics card was reset. The game itself is unharmed, so its place is kept and the program starts again.
+  private(set) var broken = false
   private func turn() {
+    if metalLost() { broken = true; next = .quit; return }
     var event = HostEvent()
     while hostPoll(&event) { handle(event) }
     readDevices()
@@ -139,6 +143,10 @@ import UIKit
     guard focused else { return HostInput.release() }
     var x: Float = 0, y: Float = 0
     let keys = hostKeys(settings.letters, &x, &y)
+    if settling {
+      guard keys == 0 else { return HostInput.release() }
+      settling = false
+    }
     HostInput.set(keys, stick: SIMD2(x, y))
   }
 
@@ -159,6 +167,7 @@ import UIKit
       }
     case HostDrop: if let path = e.path { open(String(cString: path)) }
     // A sleeping wireless pad must not open a dialog that only a mouse can close.
+    case HostMenu: menu = true
     case HostPadGone: HostInput.release(); if !options.fullscreen { menu = true }
     case HostKey: key(e.code, shift: e.modifiers & 1 != 0, control: e.modifiers & 2 != 0, alt: e.modifiers & 4 != 0)
     default: break
@@ -204,6 +213,7 @@ import UIKit
     (controller as? HostGame)?.hostPause()
     body()
     if next == nil { controller.resume() }
+    settling = true  // The button that closed a dialog is not meant for the game.
     hostRaise()
   }
   private func chooseGame() {
@@ -216,12 +226,23 @@ import UIKit
         Arrows or WASD walk. X is A, Z is B, Q and E are L and R, Enter is Start, Backspace is Select.
         Tab (hold) or F3 (toggle) for 4x fast forward. F1 original or 3D picture, F11 full screen, F12 screenshot, F2 uses A and S as L and R, F8 keeps running in the background.
         """
+      if options.fullscreen {
+        // From the couch: no file dialog, and the words of the pad.
+        let pad = "R3: original or 3D picture. L3: 4x speed. L1+R1+Select+Start: leave the game."
+        switch ask("Paused", pad, ["Continue", "Original or 3D picture", "Quit"]) {
+        case 1: turnOver = true
+        case 2: next = .quit
+        default: break
+        }
+        return
+      }
       switch ask("Paused", keys, ["Continue", "Open another game…", "Quit"]) {
       case 1: if let path = pick(from: game.url.deletingLastPathComponent().path) { open(path) }
       case 2: next = .quit
       default: break
       }
     }
+    if turnOver { turnOver = false; (controller as? HostGame)?.hostFlip() }
   }
 
   private func picture() {
@@ -250,6 +271,7 @@ import UIKit
         _caMediaTimeOverride = media
       }
       step()
+      if metalLost() { throw Problem("The graphics card was reset after frame \(HostInput.ticks)") }
       pictures += 1
       if HostInput.ticks != last {
         last = HostInput.ticks
