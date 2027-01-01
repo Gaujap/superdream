@@ -1444,7 +1444,7 @@
     },
     "ios/Packages/Emerald/Sources/BattleBeat.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "6523c7a5f7d97b67e7568b29fa5116940e56b5595b3734cd311ddc03d320d72a",
+      "sha256": "e0a4ef7ace2aae0c8c220bccaeaef4c53a4bb8ebd34e832840d5489f11691dbe",
       "source": "ios/Packages/Emerald/Sources/BattleBeat.swift"
     },
     "ios/Packages/Emerald/Sources/BattleInk.swift": {
@@ -2199,7 +2199,7 @@
     },
     "ios/Packages/Emerald/Sources/Encounter.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "f08e1491cf90fabda5661eb6d86fefa1abd420b3e289136621be83fa2e5ae802",
+      "sha256": "34af1d8fb5d4899f994a4045c094af055310ef7bfd28e560239ce86d097707ff",
       "source": "ios/Packages/Emerald/Sources/Encounter.swift"
     },
     "ios/Packages/Emerald/Sources/EncounterHUD.swift": {
@@ -3514,7 +3514,7 @@
     },
     "ios/Packages/Emerald/Sources/MovePace.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "ad0168d175372506c4b1bb3eea0eb4a12708df8c19fc7692b2987158567c5545",
+      "sha256": "6e9534f4431ac67bc0a77eed7ac15806386a2d59aaa22fb6bd501781c7379029",
       "source": "ios/Packages/Emerald/Sources/MovePace.swift"
     },
     "ios/Packages/Emerald/Sources/MovePact.swift": {
@@ -5441,6 +5441,11 @@
       "license": "MIT",
       "sha256": "28cd6064887562ebd9def4554963b8a48c5c4dcfda99c4e37c691907aaf181c8",
       "source": "ios/Tests/test_emerald.py"
+    },
+    "ios/Tests/test_move_cues.py": {
+      "license": "MIT",
+      "sha256": "f660ac9792fd7541423b06eaaa449caa79975a0ddf6daf007c54a1aa284fd189",
+      "source": "ios/Tests/test_move_cues.py"
     },
     "ios/Tests/test_pack_download.py": {
       "license": "MIT",
