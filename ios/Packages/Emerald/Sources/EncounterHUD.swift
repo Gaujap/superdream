@@ -563,13 +563,14 @@ final class EncounterHUD: UIView {
     let showBag = bag != nil
     let bagKey = bag.map { "\($0.item)/\($0.actionCount)/\($0.pointer)/\($0.actionCursor)" } ?? ""
     let demonstrate = lesson != nil && (e.mode >= 4 || showBag)
+    let spoken = Speech.english(e.caption)
     let transient =
       e.mode == 3 && !e.opponentOnly
-      && (e.caption == e.name.uppercased() || e.caption.hasPrefix("Go!")
-        || e.caption.hasPrefix("TYPE")
-        || e.caption.hasPrefix("What will"))
-    let intro = e.opponentOnly && !e.caption.contains("appeared")
-    let result = e.resolving && e.caption.hasSuffix(" fell!")
+      && (e.caption == e.name.uppercased() || spoken.hasPrefix("Go!")
+        || spoken.hasPrefix("TYPE")
+        || spoken.hasPrefix("What will"))
+    let intro = e.opponentOnly && !spoken.contains("appeared")
+    let result = e.resolving && spoken.hasSuffix(" fell!")
     let gain = e.duel.active ? e.duel.growth : nil
     growth.display(gain)
     let card =
@@ -656,7 +657,7 @@ final class EncounterHUD: UIView {
       case 4:
         title.text =
           lesson == nil && safari == nil
-          ? cartridgeText(0x085c_c9f3, until: 0xfd) + e.name + cartridgeText(0x085c_c9ff)
+          ? Speech.french ? "Que doit faire \(e.name) ?" : cartridgeText(0x085c_c9f3, until: 0xfd) + e.name + cartridgeText(0x085c_c9ff)
           : e.duel.page
         options = safari?.actions ?? ["Fight", "Bag", "Pokémon", "Run"]
       case 5:

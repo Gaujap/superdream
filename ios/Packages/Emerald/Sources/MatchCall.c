@@ -1,6 +1,7 @@
 // English BPEE, revision 0. Read only on the emulation thread.
 #include "GameRead.h"
 #include "MatchCall.h"
+#include "Accents.h"
 #include "Game.h"
 #include "MatchCallContacts.h"
 #include "PartyName.h"
@@ -51,7 +52,7 @@ static const char *glyph(unsigned b, char single[2]) {
         case 0xb3: return "‘"; case 0xb4: return "’"; case 0xb5: return "♂";
         case 0xb6: return "♀"; case 0xb8: return ","; case 0xba: return "/";
         case 0xf0: return ":"; case 0xfe: return "\n";
-        default: return NULL;
+        default: return westernSign(b);
     }
     return single;
 }

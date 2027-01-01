@@ -10,7 +10,7 @@ struct Options {
   var keys: String?
   var width = 0, height = 0
   var scale = 0.0
-  var original = false, windowed = false, fullscreen = false, install = false, every = 0
+  var original = false, windowed = false, fullscreen = false, install = false, english = false, every = 0
 
   static let usage = """
     superdream [game.gba] [options]
@@ -22,6 +22,7 @@ struct Options {
       --scale K           pixels per point of the interface
       --original          begin with the original picture
       --fullscreen        begin in full screen, and do not open the menu when a gamepad disconnects
+      --english           ignore the language folder beside the program
       --install           download and verify the graphics without any dialog, then end
       --windowed          run --frames in real time, in a window with sound
     Environment: SD_CONTENT (extracted graphics), SD_DATA (saves and settings), SD_SHADERS, SD_HARDWARE
@@ -55,6 +56,7 @@ struct Options {
       case "--windowed": windowed = true
       case "--fullscreen": fullscreen = true
       case "--install": install = true
+      case "--english": english = true
       // The title reads some options of the iOS app itself, such as -UITest and -Touch.
       case _ where a.hasPrefix("--"): throw Problem("Unknown option \(a)")
       case _ where a.hasPrefix("-"): break

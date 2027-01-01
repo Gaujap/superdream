@@ -48,7 +48,9 @@ public enum Library {
   }
 
   public static func identify(_ data: Data) -> String {
-    Insecure.SHA1.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    // A game with a map to Emerald passes for it. The host gave it a data folder of its own. See Main.swift.
+    if data.count > 16 << 20, ProcessInfo.processInfo.environment["SD_HACK"] != nil { return "f3ae088181bf583e55daf962a92bb46f4f1d07b7" }
+    return Insecure.SHA1.hash(data: data).map { String(format: "%02x", $0) }.joined()
   }
 }
 

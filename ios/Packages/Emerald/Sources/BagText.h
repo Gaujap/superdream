@@ -1,6 +1,7 @@
 #pragma once
 #include "GameRead.h"
 #include <string.h>
+#include "Accents.h"
 
 // Names and descriptions are cartridge strings. Skip only known typographic
 // spacing, retain accented letters and keep the live TM / HM move label.
@@ -55,7 +56,7 @@ static bool menuTextUntil(const GameReadPort *c, unsigned p, unsigned max, char 
                 if (i + 2 >= max || c->byte(p+i+1) != 0x11) return false;
                 i += 2;
                 s = " "; break;
-            default: return false;
+            default: if (!(s = westernSign(b))) return false;
         }
         if (!s) s = ch;
         size_t n = strlen(s);

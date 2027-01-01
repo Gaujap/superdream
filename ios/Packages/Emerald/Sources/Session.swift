@@ -169,7 +169,21 @@ final class Session {
 
   // One decision for the renderer and the replay. A decoded menu may
   // cover a scene. It never grants access to the cartridge framebuffer.
-  var usesClassicVideo: Bool { original || profile == nil }
+  var usesClassicVideo: Bool { original || profile == nil || stranded }
+  // A changed game or text can reach a page that no reader knows. After a moment show the cartridge's own picture, and come back
+  // as soon as a page or the field is recognised again.
+  private var unknownTicks = 0
+  private(set) var stranded = false
+  private func lookForPage() {
+    guard !original, profile != nil else { unknownTicks = 0; stranded = false; return }
+    if knownPage || field { unknownTicks = 0; stranded = false } else {
+      unknownTicks += 1
+      if unknownTicks >= 24 { stranded = true }
+    }
+  }
+  private var knownPage: Bool {
+    pair.active || panels.visible || opening.visible || clock.state != nil || hasMenuPage
+  }
 
   // Recognized title art stays on the handheld through character creation.
   // Live play, including all in-game keyboards, keeps its own presentation.
@@ -185,8 +199,7 @@ final class Session {
   }
 
   private var hasEnhancedPage: Bool {
-    !usesClassicVideo
-      && (pair.active || panels.visible || opening.visible || clock.state != nil || hasMenuPage)
+    !usesClassicVideo && knownPage
   }
 
   // Leave these frames unclaimed in the replay so the audit catches
@@ -347,6 +360,7 @@ final class Session {
       #endif
       advance(profile)
       sampleOverlays(profile)
+      lookForPage()
     } else {
       let x = pad.stick.x
       let y = pad.stick.y

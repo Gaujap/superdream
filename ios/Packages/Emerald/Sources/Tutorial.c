@@ -1,6 +1,7 @@
 #include "Tutorial.h"
 #include "GameRead.h"
 #include <string.h>
+#include "Accents.h"
 
 typedef const GameReadPort Core;
 
@@ -58,7 +59,7 @@ static bool text(Core *c, unsigned p, unsigned end, char *out, size_t size, bool
         if (ch >= 0xbb && ch <= 0xd4) single[0] = 'A' + ch - 0xbb;
         if (ch >= 0xd5 && ch <= 0xee) single[0] = 'a' + ch - 0xd5;
         if (ch >= 0xa1 && ch <= 0xaa) single[0] = '0' + ch - 0xa1;
-        const char *s = single[0] ? single : symbols[ch];
+        const char *s = single[0] ? single : symbols[ch] ? symbols[ch] : westernSign(ch);
         if (!s) return false;
         size_t n = strlen(s);
         if (used + n >= size) return false;

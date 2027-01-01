@@ -264,6 +264,7 @@ struct TextLayout {
     _ text: NSAttributedString, width: CGFloat, height: CGFloat = .greatestFiniteMagnitude, limit: Int = 0, mode: NSLineBreakMode? = nil,
     alignment: NSTextAlignment? = nil
   ) {
+    let text = InterfaceText.translate(text)
     let whole = text.string as NSString, total = whole.length
     shadow = total > 0 ? text.attribute(.shadow, at: 0, effectiveRange: nil) as? NSShadow : nil
     guard total > 0 else { return }

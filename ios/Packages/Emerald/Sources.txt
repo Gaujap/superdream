@@ -782,3 +782,5 @@ WurmpleRig.swift
 XatuRig.swift
 ZangooseRig.swift
 ZubatRig.swift
+Accents.h
+Speech.swift

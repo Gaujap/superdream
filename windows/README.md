@@ -62,6 +62,16 @@ keys: states (`F5`/`F9`, slots `F6`/`F7`, undo `Shift+F9`), fast forward (`Tab`)
 fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. `superdream.exe --install`
 downloads and verifies the graphics without a dialog.
 
+## Other languages and changed games
+
+`windows/language/french.py` makes a French text layer on your own PC from two source checkouts that you supply. Put `text.bin` and
+`interface.tsv` into a folder `language` beside the program. The cartridge file is never changed and saves work with both languages.
+`--english` ignores the layer. No text of the game is part of this repository.
+
+A game built from changed sources of Emerald can use the 3D field when a map from its addresses to those of Emerald lies in the folder
+`hacks` (see `ios/Platform/Core/GameHack.h`). It keeps its saves in `Hacks/<name>`. Whatever has no counterpart, such as changed maps
+and battles, appears in the original picture. This is an experiment.
+
 ## Data
 
 Everything is below `%LOCALAPPDATA%\SuperdreamPort`, or the folder in `SD_DATA`. `<sha1>` identifies the game.

@@ -1,6 +1,7 @@
 #include "GameRead.h"
 #include "Market.h"
 #include <string.h>
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned a) { return c->byte(a); }
 static unsigned half(const GameReadPort *c, unsigned a) { return c->half(a); }
@@ -63,7 +64,7 @@ static bool decode(const GameReadPort *c, unsigned start, unsigned length, bool 
             case 0xb7: glyph = "₽"; break;
             case 0xb8: glyph = ","; break;
             case 0xba: glyph = "/"; break;
-            default: return false;
+            default: if (!(glyph = westernSign(b))) return false;
         }
         size_t n = strlen(glyph);
         if (used + n >= capacity) return false;

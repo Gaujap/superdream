@@ -10,6 +10,7 @@
 #include "BagText.h"
 #include <stdlib.h>
 #include <string.h>
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned a) { return c->byte(a); }
 static unsigned half(const GameReadPort *c, unsigned a) { return c->half(a); }
@@ -405,7 +406,7 @@ static bool append(char *dst, size_t size, size_t *used, unsigned b) {
     else if (b == 0x5d) s = ")";
     else if (b == 0xfe) s = "\n";
     else if (b >= 0xab && b <= 0xba) s = punctuation[b - 0xab];
-    else return false;
+    else s = westernSign(b);
     if (!s || *used + strlen(s) >= size) return false;
     memcpy(dst + *used, s, strlen(s));
     *used += strlen(s);

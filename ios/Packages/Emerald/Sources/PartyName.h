@@ -1,6 +1,7 @@
 #pragma once
 #include "GameRead.h"
 #include <string.h>
+#include "Accents.h"
 
 // Shared name encoding for English trainer names and party nicknames.
 // Ten UTF-8 symbols of at most three bytes fit the caller's 32-byte slot.
@@ -30,7 +31,7 @@ static bool readPartyName(const GameReadPort *c, unsigned address, unsigned leng
                 case 0xb6: text = "♀"; break;
                 case 0xb8: text = ","; break;
                 case 0xba: text = "/"; break;
-                default: return false;
+                default: if (!(text = westernSign(b))) return false;
             }
             memcpy(out, text, strlen(text));
             out += strlen(text);

@@ -7,6 +7,7 @@
 #include "Verdanturf.h"
 #include "FallarborTent.h"
 #include "BagText.h"
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned p) { return c->byte(p); }
 static unsigned half(const GameReadPort *c, unsigned p) { return c->half(p); }
@@ -249,7 +250,7 @@ static bool message(const GameReadPort *c, unsigned source, SavePromptState *s) 
                 case 0xb4: glyph = "’"; break;
                 case 0xb8: glyph = ","; break;
                 case 0xfe: case 0xfa: glyph = "\n"; break;
-                default: return false;
+                default: if (!(glyph = westernSign(b))) return false;
             }
             size_t n = strlen(glyph);
             if (n >= (size_t)(s->message + sizeof s->message - out)) return false;

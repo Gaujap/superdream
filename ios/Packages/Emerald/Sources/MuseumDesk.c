@@ -1,6 +1,7 @@
 #include "GameRead.h"
 #include "MuseumDesk.h"
 #include "BagText.h"
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned p) { return c->byte(p); }
 static unsigned half(const GameReadPort *c, unsigned p) { return c->half(p); }
@@ -146,7 +147,7 @@ static bool readPage(const GameReadPort *c, unsigned caller, MuseumDeskState *s)
             case 0xb7: glyph = "₽"; break;
             case 0xb8: glyph = ","; break;
             case 0xfe: glyph = "\n"; break;
-            default: return false;
+            default: if (!(glyph = westernSign(b))) return false;
         }
         size_t count = strlen(glyph);
         if (used + count >= sizeof s->message) return false;

@@ -1,0 +1,401 @@
+# English text of the 3D interface, a tab, and the French one. A star stands for any text. Loaded at run time.
+Fight	Attaque
+Bag	Sac
+Run	Fuite
+Yes	Oui
+No	Non
+Continue	Continuer
+Continue  ›	Continuer  ›
+CONTINUE  ›	CONTINUER  ›
+Cancel	Annuler
+Back	Retour
+Close	Fermer
+Exit	Quitter
+Quit	Quitter
+Next	Suivant
+Previous	Précédent
+Prev	Préc.
+Confirm	Confirmer
+Choose a partner	Choisis ton partenaire
+Choose a partner to trade	Choisis un Pokémon à échanger
+Choose *?	Choisir * ?
+Choose a move	Choisis une capacité
+Choose a move to forget.	Choisis une capacité à oublier.
+Choose a replacement	Choisis un remplaçant
+Choose a destination	Choisis une destination
+Choose an insertion point	Choisis un emplacement
+Choose a square, row, or column.	Choisis une case, une ligne ou une colonne.
+Choose a rental   *	Choisis une location   *
+Swap * with…	Échanger * avec…
+Switch * with which move?	Échanger * avec quelle capacité ?
+Keep all four moves.	Garder les quatre capacités.
+Keep moves	Garder
+Gives up learning *.	Renonce à apprendre *.
+Try learning * again.	Réessayer d’apprendre *.
+Learn *	Apprendre *
+Forget *	Oublier *
+Teach *	Apprendre *
+Auto move	Attaque auto
+Fight · Auto move	Attaque auto
+Send out	Envoyer
+Ally	Allié
+Foe	Ennemi
+A wild Zigzagoon	Un Zigzaton sauvage
+Talk	Parler
+Check	Examiner
+Read	Lire
+Pick	Cueillir
+Pick up	Ramasser
+Open	Ouvrir
+Use	Utiliser
+Give	Donner
+Toss	Jeter
+Move	Déplacer
+Select	Choisir
+Selected	Choisi
+Deselect	Désélect.
+DESELECT	DÉSÉLECT.
+SELECTING	SÉLECTION
+Register	Enregistrer
+Registered item	Objet enregistré
+Return	Retour
+Return to *	Retour : *
+Return to game	Retour au jeu
+Return to list	Retour à la liste
+Return to the Bag.	Retour au Sac.
+Return to the Move Tutor.	Retour au Maître des Capacités.
+Returning to Start	Retour au menu
+Back to Pokédex	Retour au Pokédex
+Back to list	Retour à la liste
+Back to results	Retour aux résultats
+‹   Back to Bag	‹   Retour au Sac
+‹  BACK	‹  RETOUR
+BACK TO PC	RETOUR AU PC
+BACK	RETOUR
+Menu	Menu
+Save	Sauver
+Option	Options
+Party	Équipe
+Your team	Ton équipe
+YOUR TEAM	TON ÉQUIPE
+Items	Objets
+Key Items	Objets rares
+KEY ITEMS	OBJETS RARES
+Poké Balls	Poké Balls
+Berries	Baies
+Berry	Baie
+* BERRY	BAIE *
+TMs & HMs	CT & CS
+TMs and HMs	CT et CS
+TM / HM	CT / CS
+Held Items	Objets tenus
+HOLDING	TIENT
+HOLDING   ·   *	TIENT   ·   *
+HOLD · *	TIENT · *
+This pocket is empty.	Cette poche est vide.
+IN BAG	DANS LE SAC
+In Bag  × *	Dans le Sac  × *
+In Bag ×*	Dans le Sac ×*
+Important item  ·  Cannot deposit	Objet important  ·  Dépôt impossible
+Summary	Résumé
+SUMMARY	RÉSUMÉ
+Open summary options.	Ouvrir les options du résumé.
+Info	Infos
+INFO	INFOS
+Skills	Stats
+Moves	Capacités
+MOVES	CAPACITÉS
+MOVE	CAPACITÉ
+Move *	Capacité *
+Contest	Concours
+CONTEST	CONCOURS
+Condition	Condition
+Nature	Nature
+Ability	Cap. spé.
+Type	Type
+HP	PV
+Attack	Attaque
+Defense	Défense
+Speed	Vitesse
+Sp. Atk	Atq. spé.
+Sp. Def	Déf. spé.
+Atk	Att.
+Def	Déf.
+Max. HP	PV max.
+Exp. Points	Points Exp.
+Next Lv.	Niv. suiv.
+Lv. *	N. *
+Lv *	N. *
+*   Lv. *	*   N. *
+* PP	* PP
+Power  *   ·   Accuracy  *	Puissance  *   ·   Précision  *
+POWER   *	PUISSANCE   *
+ACCURACY   *	PRÉCISION   *
+ID No.	N° ID
+ID *	ID *
+Money	Argent
+Money *	Argent *
+Time	Durée jeu
+TIME	DURÉE
+Play time *	Durée de jeu *
+BADGES	BADGES
+Trainer	Dresseur
+Trainer Hill	Mont Entraînement
+OT	DO
+PSN	PSN
+PAR	PAR
+SLP	SOM
+BRN	BRU
+FRZ	GEL
+FNT	K.O.
+Shift	Changer
+SHIFT	CHANGER
+Switch	Changer
+SWAP	ÉCHANGE
+Make	Faire
+Lead	En tête
+Set	Valider
+Seen	Vus
+SEEN	VUS
+Caught	Pris
+CAUGHT	PRIS
+✓  CAUGHT	✓  PRIS
+UNSEEN	INCONNU
+Unseen	Inconnu
+   CAUGHT	   PRIS
+   SEEN	   VUS
+NATIONAL	NATIONAL
+Search	Chercher
+SEARCH	RECHERCHE
+Search again	Nouvelle recherche
+Run search	Lancer la recherche
+AREA	ZONE
+AREA UNKNOWN	ZONE INCONNUE
+CRY	CRI
+CRY  ›	CRI  ›
+‹  CRY	‹  CRI
+‹  AREA	‹  ZONE
+‹  INFO	‹  INFOS
+SIZE	TAILLE
+SIZE  ›	TAILLE  ›
+▶  PLAY CRY	▶  ÉCOUTER LE CRI
+HEIGHT	TAILLE
+WEIGHT	POIDS
+Height *	Taille *
+Weight *	Poids *
+Height and weight unknown	Taille et poids inconnus
+Catch this Pokémon to record its classification, height, weight and Pokédex entry.	Capture ce Pokémon pour enregistrer sa catégorie, sa taille, son poids et sa description.
+NAME	NOM
+COLOR	COULEUR
+TYPE	TYPE
+MODE	MODE
+ORDER	ORDRE
+LIST	LISTE
+RED	ROUGE
+BLUE	BLEU
+YELLOW	JAUNE
+GREEN	VERT
+BLACK	NOIR
+BROWN	MARRON
+PURPLE	VIOLET
+GRAY	GRIS
+WHITE	BLANC
+PINK	ROSE
+HEAVIEST	PLUS LOURD
+LIGHTEST	PLUS LÉGER
+TALLEST	PLUS GRAND
+SMALLEST	PLUS PETIT
+Buy	Acheter
+Sell	Vendre
+Sold ×*	Vendu ×*
+Cannot be sold	Invendable
+No sale	Invendable
+POKÉ MART	BOUTIQUE
+PRICE	PRIX
+EACH	PIÈCE
+STOCK	STOCK
+QUANTITY  ·  *	QUANTITÉ  ·  *
+PAID	PAYÉ
+OK	OK
+DONE	FINI
+Deposit	Déposer
+DEPOSIT	DÉPÔT
+Withdraw	Retirer
+WITHDRAW	RETRAIT
+TRAINER PC	PC DU DRESSEUR
+TRANSFER COMPLETE	TRANSFERT EFFECTUÉ
+The PC is empty.	Le PC est vide.
+Now in Bag  ·  *	Dans le Sac  ·  *
+Now in PC  ·  *	Dans le PC  ·  *
+No room in *	Plus de place : *
+TOSSED	JETÉ
+REVIEW TOSS	VÉRIFIER
+CONFIRM TOSS	CONFIRMER
+YES  ·  HOLD TO TOSS	OUI  ·  MAINTENIR POUR JETER
+NO  ·  KEEP	NON  ·  GARDER
+   ·   HOLD TO RELEASE	   ·   MAINTENIR POUR RELÂCHER
+   ·   HOLD TO ERASE	   ·   MAINTENIR POUR EFFACER
+This cannot be undone.	Action irréversible.
+NO ITEMS MOVED	AUCUN OBJET DÉPLACÉ
+BOXES	BOÎTES
+Box menu	Menu des boîtes
+Next box	Boîte suivante
+Previous box	Boîte précédente
+NEXT BOX   ›	BOÎTE SUIV.   ›
+‹   PREVIOUS BOX	‹   BOÎTE PRÉC.
+PARTY	ÉQUIPE
+Marks	Marques
+Markings	Marques
+Item    *	Objet    *
+MOVE ITEMS	DÉPLACER OBJETS
+HOENN	HOENN
+Hoenn map	Carte de Hoenn
+Hoenn map   /   Visited	Carte de Hoenn   /   Visité
+Hoenn map   /   Unvisited	Carte de Hoenn   /   Non visité
+Map	Carte
+Fly	Vol
+Cut	Coupe
+Surf	Surf
+Strength	Force
+Dive	Plongée
+Waterfall	Cascade
+Rock Smash	Éclate-Roc
+Flash	Flash
+Dig	Tunnel
+HM move	Capsule Secrète
+MATCH CALL	MATCH CALL
+POKéNAV	POKéNAV
+Ribbons	Rubans
+Trainer's Eyes	Œil du Dresseur
+LOTTERY	LOTERIE
+DAY CARE	PENSION
+DAY CARE   /   ROUTE 117	PENSION   /   ROUTE 117
+GAME CORNER	CASINO
+SOFT SOIL	TERRE MEUBLE
+SOIL	TERRE
+PLANTED	PLANTÉE
+SPROUT	GERME
+GROWING	POUSSE
+BLOOM	FLEUR
+HARVEST	RÉCOLTE
+WATERED	ARROSÉ
+   ·   WATERED	   ·   ARROSÉ
+Plant	Planter
+Plant this berry	Planter cette baie
+Water	Arroser
+Bedroom clock	Horloge de la chambre
+Turn the hands	Tourne les aiguilles
+Setting hands…	Réglage…
+AM	AM
+PM	PM
+Press Start	Appuie sur Start
+PRESS START	APPUIE SUR START
+New Game	Nouvelle partie
+MAIN MENU	MENU PRINCIPAL
+Boy	Garçon
+BOY	GARÇON
+Girl	Fille
+GIRL	FILLE
+Uppercase	Majuscules
+UPPER	MAJ.
+Lowercase	Minuscules
+Space	Espace
+Backspace	Effacer
+Numbers and symbols	Chiffres et symboles
+Slow	Lent
+Mid	Moyen
+Fast	Rapide
+On	Oui
+Off	Non
+Normal	Normal
+Tap to continue.	Touche pour continuer.
+Hold to read faster.	Maintiens pour lire plus vite.
+Hold to read faster. Tap to continue.	Maintiens pour accélérer. Touche pour continuer.
+A    CONTINUE	A    CONTINUER
+A  Next	A  Suite
+B  Back	B  Retour
+B  Exit	B  Quitter
+Library	Bibliothèque
+Classic	Classique
+Enhanced	3D
+Original screen	Écran d’origine
+Try again	Réessayer
+Try Again	Réessayer
+Retire	Abandonner
+Forfeit	Abandonner
+Rest	Repos
+Record	Enregistrer
+Replay	Revoir
+REPLAY	REVOIR
+Results	Résultats
+RESULTS	RÉSULTATS
+Victory	Victoire
+Defeat	Défaite
+Winner	Vainqueur
+NEW	NOUVEAU
+NONE	AUCUN
+None	Aucun
+Full	Plein
+ALL	TOUT
+All	Tout
+Other	Autre
+Group	Groupe
+Groups	Groupes
+Show	Voir
+Inspect	Examiner
+Locate	Localiser
+Locating…	Recherche…
+Decorations	Décorations
+Your decorations	Tes décorations
+Delete word	Effacer le mot
+Clear all	Tout effacer
+Easy Chat	Expression
+Quiz	Quiz
+Answer	Réponse
+Cool	Sang-froid
+Beauty	Beauté
+Cute	Grâce
+Smart	Intelligence
+Tough	Robustesse
+Sheen	Éclat
+COOL	SANG-FROID
+BEAUTY	BEAUTÉ
+CUTE	GRÂCE
+SMART	INTELLIG.
+TOUGH	ROBUSTESSE
+SHEEN	ÉCLAT
+Spicy	Épicé
+Dry	Sec
+Sweet	Sucré
+Bitter	Amer
+Sour	Acide
+SPICY	ÉPICÉ
+DRY	SEC
+SWEET	SUCRÉ
+BITTER	AMER
+SOUR	ACIDE
+No POKéBLOCKS	Pas de POKéBLOC
+GIVE POKéBLOCK	DONNER UN POKéBLOC
+Littleroot Town	Bourg-en-Vol
+Littleroot	Bourg-en-Vol
+LILYCOVE	NENUCRIQUE
+Petalburg	Clémenti-Ville
+Slateport	Poivressel
+STEVEN	PIERRE
+Steven	Pierre
+YOU	TOI
+You	Toi
+First battle	Premier combat
+Couldn’t open game	Impossible d’ouvrir le jeu
+Couldn’t save your place	Impossible de conserver ta position
+Couldn’t prepare this scene	Impossible de préparer cette scène
+1 ribbon	1 ruban
+* ribbons	* rubans
+Return to the field.	Retour au jeu.
+FLIP	RETOURNER
+TRAINER CARD	CARTE DRESSEUR
+Trainer Card	Carte Dresseur
+TRAINER	DRESSEUR
+CARD	CARTE
+SELECT	SELECT
+START	START

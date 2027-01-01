@@ -1,5 +1,6 @@
 #include "GameRead.h"
 #include "SellMenu.h"
+#include "Accents.h"
 #include "BagIcon.h"
 #include <stdio.h>
 #include <string.h>
@@ -73,7 +74,7 @@ static bool decode(const GameReadPort *c, unsigned p, unsigned length, char *out
             else if (arg == 2) snprintf(buffer, sizeof(buffer), "%d", sale->total);
             else if (arg != 3 || !decode(c, products + 44*sale->item.id, 14,
                                          buffer, sizeof(buffer), NULL)) return false;
-        } else s = glyphs[b];
+        } else s = glyphs[b] ? glyphs[b] : westernSign(b);
         if (!s) return false;
         size_t n = strlen(s);
         if (used + n >= capacity) return false;

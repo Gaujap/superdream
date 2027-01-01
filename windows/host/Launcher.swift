@@ -53,11 +53,12 @@ import HostNative
       }
       settings.rom = url.path
       if !automatic { settings.save() }
-      guard digest == EmeraldPackage.revision else {
+      let hacked = ProcessInfo.processInfo.environment["SD_HACK"] != nil
+      guard digest == EmeraldPackage.revision || hacked else {
         try Self.classic(url)
         return nil
       }
-      return Cartridge(url: url, digest: digest, title: EmeraldPackage.label)
+      return Cartridge(url: url, digest: EmeraldPackage.revision, title: EmeraldPackage.label)
     }
   }
 

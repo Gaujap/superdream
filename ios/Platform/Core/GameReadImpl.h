@@ -5,10 +5,17 @@
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
+#include "GameLanguage.h"
+#include "GameHack.h"
 
-static unsigned read8(unsigned a){return core->busRead8(core,a);}
-static unsigned read16(unsigned a){return core->busRead16(core,a);}
-static unsigned read32(unsigned a){return core->busRead32(core,a);}
+static unsigned read8(unsigned a){
+    if(hack.active)return hackRead8(a);
+    unsigned b=core->busRead8(core,languageByte(a));
+    languageEnded(b);
+    return b;
+}
+static unsigned read16(unsigned a){return hack.active?hackRead16(a):core->busRead16(core,a);}
+static unsigned read32(unsigned a){return hack.active?hackRead32(a):languagePointer(core->busRead32(core,a));}
 static bool getRegister(const char *name,void *out){
     return core->readRegister && core->readRegister(core,name,out);
 }
@@ -18,6 +25,7 @@ bool gameReadPort(GameReadPort *out) {
     *out=(GameReadPort){.advanced=core->platform(core)==mPLATFORM_GBA,
       .frame=core->frameCounter(core),.byte=read8,.half=read16,.word=read32,.reg=getRegister};
     core->checksum(core,&out->crc32,mCHECKSUM_CRC32);
+    if(hack.active)out->crc32=0x1f1c08fb; // the readers see the original
     return true;
 }
 
@@ -81,6 +89,7 @@ const GameROMImage *gameROMImageAcquire(void) {
 }
 bool gameROMImageCurrent(const GameROMImage *image) { return image && image == sessionImage; }
 uint8_t gameROMImageByte(const GameROMImage *image, size_t offset) {
+    if (hack.active && offset < 0x1000000) { uint32_t at = hackAddress(0x08000000 + (uint32_t)offset); if (!at) return 0; offset = at - 0x08000000; }
     return image && offset < image->size ? image->bytes[offset] : 0;
 }
 void gameROMImageRelease(const GameROMImage *image) {

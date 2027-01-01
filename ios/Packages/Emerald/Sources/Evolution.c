@@ -3,6 +3,7 @@
 #include "BagText.h"
 #include "PartyName.h"
 #include "PartyRoster.h"
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned p) { return c->byte(p); }
 static unsigned half(const GameReadPort *c, unsigned p) { return c->half(p); }
@@ -118,7 +119,7 @@ static bool caption(const GameReadPort *c, EvolutionState *s) {
                 "!", "?", ".", "-", "·", "…", "“", "”", "‘", "’", "♂", "♀", "₽", ",", "×", "/"
             };
             glyph = marks[b-0xab];
-        } else return false;
+        } else if (!(glyph = westernSign(b))) return false;
         size_t n = strlen(glyph);
         if (used+n >= sizeof(s->text)) return false;
         memcpy(s->text+used, glyph, n);

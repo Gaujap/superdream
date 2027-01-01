@@ -42,6 +42,7 @@ void hostWhileResizing(void (*_Nullable draw)(void));
 int hostKeys(bool letters, float *_Nonnull x, float *_Nonnull y);
 bool hostTurbo(void);
 double hostTime(void);
+void hostSetEnvironment(const char *_Nonnull name, const char *_Nonnull value);
 
 // MARK: Dialogs
 

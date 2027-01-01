@@ -18,6 +18,11 @@ bool gameReadPort(GameReadPort *out);
 // A borrowed view for immediate reads. Acquire again after stepping or restoring.
 const GameReadPort *gameReadFrame(void);
 
+// A text layer in another language. See GameLanguage.h.
+bool gameLanguageActive(void);
+uint32_t gameReadEnglishByte(uint32_t address);
+uint32_t gameReadFrenchByte(uint32_t address);
+
 // Read-only GBA observations. Copying never exposes a pointer into emulated RAM.
 // The save area always starts at byte zero, even if bank 1 is selected.
 typedef enum { GameWorkRAM, GamePalette, GameVRAM, GameOAM, GameSaveData } GameReadArea;

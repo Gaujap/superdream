@@ -1,4 +1,6 @@
 #include "GameRead.h"
+#include "Accents.h"
+#include <string.h>
 #include "LilycoveLady.h"
 #include "BagText.h"
 #include "Game.h"
@@ -187,8 +189,14 @@ void rescueCaption(char *out){
             case 0:case 254:case 250:c=' ';break;
             case 171:c='!';break;case 172:c='?';break;case 173:c='.';break;
             case 180:c=39;break;case 184:c=',';break;case 174:c='-';break;
-            default:continue;
+            default:{
+                // Accents take two bytes. The caller's buffer has 112.
+                const char *s=westernSign(c);
+                if(s&&n+(int)strlen(s)<110){memcpy(out+n,s,strlen(s));n+=strlen(s);}
+                continue;
+            }
         }
+        if(n>=110)break;
         out[n++]=c;
     }
     out[n]=0;
@@ -632,7 +640,7 @@ const char *fieldGlyph(unsigned c, char ascii[2]) {
     case 0xfe:
       return "\n";
     default:
-      return NULL;
+      return westernSign(c);
     }
   return ascii;
 }

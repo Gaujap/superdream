@@ -162,7 +162,7 @@ public final class CTLine: @unchecked Sendable {
   }
 }
 
-public func CTLineCreateWithAttributedString(_ string: CFAttributedString) -> CTLine { CTLine(string) }
+public func CTLineCreateWithAttributedString(_ string: CFAttributedString) -> CTLine { CTLine(InterfaceText.translate(string)) }
 public func CTLineDraw(_ line: CTLine, _ context: CGContext) { line.draw(context) }
 @discardableResult
 public func CTLineGetTypographicBounds(

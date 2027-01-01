@@ -224,4 +224,5 @@ bool hostTurbo(void) {
   return !(SDL_GetModState() & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) && SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB];
 }
 
+void hostSetEnvironment(const char *name, const char *value) { _putenv_s(name, value); }
 double hostTime(void) { return (double)SDL_GetTicksNS() * 1e-9; }

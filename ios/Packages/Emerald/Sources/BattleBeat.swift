@@ -698,7 +698,8 @@ struct BattleBeat {
     }
     return contact.map { _ in impact < (knockout ? 90 : 38) } ?? (age < 264)
   }
-    static func announcement(_ text: String, side: Float? = nil) -> BattleBeat? {
+    static func announcement(_ line: String, side: Float? = nil) -> BattleBeat? {
+      let text = Speech.english(line)
       if let reveal = doomArrival(text) { return reveal }
       guard let i = text.range(of: " used "),
         let move = Move.printed(text[i.upperBound...])

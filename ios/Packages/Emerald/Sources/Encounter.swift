@@ -198,7 +198,7 @@ final class Encounter {
   /// Set by the renderer. A take is all cuts, which reduced motion rules out.
   var calm = false
   /// The blow has landed, but the health bar still runs under the old line.
-  var striking: Bool { duel.active && mode == 3 && landed != nil && caption.contains(" used ") }
+  var striking: Bool { duel.active && mode == 3 && landed != nil && Speech.english(caption).contains(" used ") }
   static let ids: [Int32] = [277, 280, 283]
   static var names: [String] {
     ids.enumerated().map { index, id in
@@ -306,7 +306,7 @@ final class Encounter {
     guard mode == 3, !(duel.active && (duel.waiting || duel.choices)), ally.species == 277,
       recovery == nil, intent == nil
     else { return false }
-    return beat != nil || caption.hasSuffix(" fell!") || BattleBeat.announcement(caption) != nil
+    return beat != nil || Speech.english(caption).hasSuffix(" fell!") || BattleBeat.announcement(caption) != nil
   }
   func sample() {
     guard available else { return }
@@ -464,13 +464,13 @@ final class Encounter {
     if mode >= 4 || (duel.active ? !playerOpening : a.hp < a.maxHP || b.hp < b.maxHP) {
       releaseFrame = 149
     }
-    if text.hasPrefix("Go!") || releaseFrame > 0 { releaseFrame = min(releaseFrame + 1, 149) }
+    if Speech.english(text).hasPrefix("Go!") || releaseFrame > 0 { releaseFrame = min(releaseFrame + 1, 149) }
     wallyIntro?.prepare(self)
     if let age = foeThrow, age >= 0 { foeThrow = age < 112 ? age + 1 : nil }
     if mode >= 4 { foeThrow = nil }
     if text != caption {
       if duel.active {
-        if text.hasSuffix("!"), text.contains(" sent out ") { foeThrow = 0 }
+        if text.hasSuffix("!"), Speech.english(text).contains(" sent out ") { foeThrow = 0 }
         // Printers emit the move a glyph at a time. Start only on the
         // completed announcement and retain its age while the page clears.
         if take == nil, text.hasSuffix("!"),

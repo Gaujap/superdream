@@ -18,7 +18,8 @@ extension BattleBeat {
 
   // The second page names the recipient, even if the original caster has
   // switched out. The ROM owns the intervening turns and the eventual blink.
-  static func doomArrival(_ text: String) -> BattleBeat? {
+  static func doomArrival(_ line: String) -> BattleBeat? {
+    let text = Speech.english(line)
     guard text.hasSuffix(" took the DOOM DESIRE attack!") else { return nil }
     let far = text.hasPrefix("Wild ") || text.hasPrefix("Foe ")
     var reveal = BattleBeat(move: .doomDesire, side: far ? 1 : -1)

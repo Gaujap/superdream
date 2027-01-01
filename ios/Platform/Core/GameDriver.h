@@ -72,6 +72,8 @@ double gameRate(void){return (double)core->frequency(core)/core->frameCycles(cor
 void gameClose(void){
     if(!core)return;
     releaseImage();
+    languageClose();
+    hackClose();
     mCoreConfigDeinit(&core->config);
     core->deinit(core);
     core=NULL;
@@ -98,6 +100,8 @@ int gameBoot(const char *rom,const char *save){
     if(!width||!height||width>256||height>224){gameClose();return 0;}
     memset(video,0,sizeof(video));
     core->setVideoBuffer(core,video,width);
+    languageApply(core);
+    hackApply(core);
     core->reset(core);
     gameClearAudio();
     core->setAudioBufferSize(core,4096);

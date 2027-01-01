@@ -51,7 +51,7 @@ struct Capture {
   // Only for the existing brush banner. The controller and script own the
   // animation even if the visible line is empty or has an unfamiliar format.
   func banner(_ line: String) -> (who: String, item: String, opacity: Float)? {
-    guard throwing, t < 46, line.hasSuffix("!"), let used = line.range(of: " used ") else {
+    guard throwing, t < 46, line.hasSuffix("!"), let used = line.range(of: " used ") ?? line.range(of: " utilise ") else {
       return nil
     }
     let item = line[used.upperBound...].dropLast()

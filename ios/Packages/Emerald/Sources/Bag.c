@@ -8,6 +8,7 @@
 #include "PartyPartner.h"
 #include <stdio.h>
 #include <string.h>
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned a) { return c->byte(a); }
 static unsigned half(const GameReadPort *c, unsigned a) { return c->half(a); }
@@ -387,7 +388,7 @@ static bool bagPrinted(const GameReadPort *c, BagMenuState *s, bool question,
           [0xad] = ".", [0xae] = "-", [0xb0] = "…", [0xb1] = "“", [0xb2] = "”",
           [0xb3] = "‘", [0xb4] = "’", [0xb5] = "♂", [0xb6] = "♀", [0xb8] = ",",
           [0xba] = "/", [0xf0] = ":", [0xfe] = " "};
-      if (!(glyph = signs[ch]))
+      if (!(glyph = signs[ch] ? signs[ch] : westernSign(ch)))
         return false;
     }
     size_t length = strlen(glyph);

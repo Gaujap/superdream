@@ -3,6 +3,7 @@
 #include "GameRead.h"
 #include "SlateportTent.h"
 #include <string.h>
+#include "Accents.h"
 
 typedef const GameReadPort Core;
 
@@ -52,7 +53,7 @@ static bool glyph(unsigned code, char *out, size_t capacity, size_t *used) {
     if (code >= 0xbb && code <= 0xd4) ascii[0] = 'A' + code - 0xbb;
     if (code >= 0xd5 && code <= 0xee) ascii[0] = 'a' + code - 0xd5;
     if (code >= 0xa1 && code <= 0xaa) ascii[0] = '0' + code - 0xa1;
-    const char *s = ascii[0] ? ascii : symbols[code];
+    const char *s = ascii[0] ? ascii : symbols[code] && code != 0x1b ? symbols[code] : westernSign(code);
     if (!s) return false;
     size_t n = strlen(s);
     if (*used + n >= capacity) return false;

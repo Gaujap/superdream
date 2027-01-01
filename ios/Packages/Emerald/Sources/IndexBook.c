@@ -3,6 +3,7 @@
 #include "GameRead.h"
 #include "IndexBook.h"
 #include <string.h>
+#include "Accents.h"
 
 static unsigned byte(const GameReadPort *c, unsigned a) { return c->byte(a); }
 static unsigned half(const GameReadPort *c, unsigned a) { return c->half(a); }
@@ -169,7 +170,7 @@ static bool decode(const GameReadPort *c, unsigned a, int limit, char *out, size
         if (b >= 0xbb && b <= 0xd4) ascii[0] = 'A' + b - 0xbb;
         if (b >= 0xd5 && b <= 0xee) ascii[0] = 'a' + b - 0xd5;
         if (b >= 0xa1 && b <= 0xaa) ascii[0] = '0' + b - 0xa1;
-        const char *text = ascii[0] ? ascii : special[b];
+        const char *text = ascii[0] ? ascii : special[b] ? special[b] : westernSign(b);
         if (!text || n + strlen(text) >= size) return false;
         memcpy(out + n, text, strlen(text));
         n += strlen(text);
