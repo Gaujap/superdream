@@ -229,6 +229,47 @@ bool hostTurbo(void) {
   return !(SDL_GetModState() & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) && SDL_GetKeyboardState(NULL)[SDL_SCANCODE_TAB];
 }
 
+static BOOL CALLBACK otherWindow(HWND w, LPARAM found) {
+  wchar_t title[64], mine[1024], path[1024] = L"";
+  DWORD id = 0, n = 1024;
+  if (!IsWindowVisible(w) || !GetWindowTextW(w, title, 64) || wcscmp(title, L"superdream")) return TRUE;
+  GetWindowThreadProcessId(w, &id);
+  HANDLE p = id == GetCurrentProcessId() ? NULL : OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, id);
+  if (!p) return TRUE;
+  QueryFullProcessImageNameW(p, 0, path, &n);
+  CloseHandle(p);
+  GetModuleFileNameW(NULL, mine, 1024);
+  if (_wcsicmp(path, mine)) return TRUE;
+  *(HWND *)found = w;
+  return FALSE;
+}
+bool hostShowOther(void) {
+  HWND w = NULL;
+  EnumWindows(otherWindow, (LPARAM)&w);
+  if (!w) return false;
+  if (IsIconic(w)) ShowWindow(w, SW_RESTORE);
+  SetForegroundWindow(w);
+  return true;
+}
+static wchar_t crashFile[1024];
+static LONG WINAPI crashed(EXCEPTION_POINTERS *e) {
+  typedef BOOL(WINAPI * Write)(HANDLE, DWORD, HANDLE, int, void *, void *, void *);
+  HMODULE help = LoadLibraryW(L"dbghelp.dll");
+  Write write = help ? (Write)(void *)GetProcAddress(help, "MiniDumpWriteDump") : NULL;
+  HANDLE f = write ? CreateFileW(crashFile, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL) : INVALID_HANDLE_VALUE;
+  if (f != INVALID_HANDLE_VALUE) {
+#pragma pack(push, 4)
+    struct { DWORD thread; EXCEPTION_POINTERS *e; BOOL client; } info = {GetCurrentThreadId(), e, FALSE};
+#pragma pack(pop)
+    write(GetCurrentProcess(), GetCurrentProcessId(), f, 0x1000 | 0x20, &info, NULL, NULL);  // thread times, unloaded modules
+    CloseHandle(f);
+  }
+  return EXCEPTION_CONTINUE_SEARCH;
+}
+void hostWatchCrashes(const wchar_t *folder) {
+  swprintf_s(crashFile, 1024, L"%ls\\crash.dmp", folder);
+  SetUnhandledExceptionFilter(crashed);
+}
 // The same command again, in a process of its own that waits for this one to end.
 bool hostRelaunch(void) {
   wchar_t path[4096];

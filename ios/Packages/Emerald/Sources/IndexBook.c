@@ -159,6 +159,7 @@ static bool decode(const GameReadPort *c, unsigned a, int limit, char *out, size
     };
     if (a < 0x08000000 || a > 0x09000000u - limit) return false;
     size_t n = 0;
+    limit = (int)gameTextLimit(a, (unsigned)limit);
     for (int i = 0; i < limit; i++) {
         unsigned b = byte(c, a + i);
         if (b == 255) {

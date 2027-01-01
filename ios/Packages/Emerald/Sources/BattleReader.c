@@ -64,6 +64,8 @@ static bool glyph(unsigned code, char *out, size_t capacity, size_t *used) {
 
 static bool label(Core *c, unsigned p, int length, char *out, size_t capacity) {
     size_t used = 0;
+    const bool full = length == 10;
+    length = (int)gameTextLimit(p, (unsigned)length);
     for (int i = 0; i < length; ++i) {
         unsigned code = byte(c, p+i);
         if (code == 0xff) {
@@ -74,7 +76,7 @@ static bool label(Core *c, unsigned p, int length, char *out, size_t capacity) {
         if (!glyph(code, out, capacity, &used)) return false;
     }
     out[used] = 0;
-    return length == 10; // full-length party nicknames omit the terminator
+    return full; // full-length party nicknames omit the terminator
 }
 
 static bool species(Core *c, BattleMon *m) {

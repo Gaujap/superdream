@@ -120,7 +120,7 @@ static unsigned hackRead8(uint32_t a) {
   if (hackLayout(a)) { unsigned id = hackLayoutID(core->busRead16(core, hackAddress(a & ~1u))); return a & 1 ? id >> 8 : id & 255; }
   if (!at) return 0;
   unsigned b = core->busRead8(core, languageByte(at));
-  languageEnded(b);
+  languageEnded(at, b);
   return b;
 }
 // Fields can lie apart in the running game. Put a value together from its bytes then.

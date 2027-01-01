@@ -43,6 +43,7 @@ static bool decode(const GameReadPort *c, unsigned p, unsigned length, char *out
         [0xba] = "/", [0xf0] = ":", [0xfe] = " "
     };
     size_t used = 0;
+    length = gameTextLimit(p, length);
     for (unsigned i = 0; i < length; ++i) {
         unsigned b = byte(c, p + i);
         if (b == 255) {

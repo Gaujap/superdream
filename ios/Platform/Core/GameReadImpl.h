@@ -11,10 +11,13 @@
 static unsigned read8(unsigned a){
     if(hack.active)return hackRead8(a);
     unsigned b=core->busRead8(core,languageByte(a));
-    languageEnded(b);
+    languageEnded(a,b);
     return b;
 }
-static unsigned read16(unsigned a){return hack.active?hackRead16(a):core->busRead16(core,a);}
+static unsigned read16(unsigned a){
+    if(!hack.active&&languageStarts(a)){unsigned b=read8(a);return b|read8(a+1)<<8;}
+    return hack.active?hackRead16(a):core->busRead16(core,a);
+}
 static unsigned read32(unsigned a){return hack.active?hackRead32(a):languagePointer(core->busRead32(core,a));}
 static bool getRegister(const char *name,void *out){
     return core->readRegister && core->readRegister(core,name,out);

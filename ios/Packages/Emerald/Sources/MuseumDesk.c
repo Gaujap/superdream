@@ -110,7 +110,7 @@ static bool overlay(const GameReadPort *c, bool answers, bool opening) {
 // against the caller's loadword operand. Fit only the current page and
 // retain the old page until the cartridge acknowledges its clear token.
 static bool readPage(const GameReadPort *c, unsigned caller, MuseumDeskState *s) {
-    unsigned src = operand(c, caller-6);
+    unsigned src = gameTextSource(operand(c, caller-6));
     unsigned cursor = word(c, printer), step = byte(c, printer+28);
     bool active = byte(c, printer+27) == 1;
     if (src < 0x0820afd5 || src > 0x0820b075 || half(c, printer+4) != 0x0100 ||

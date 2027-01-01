@@ -105,6 +105,9 @@ public final class CGContext: @unchecked Sendable {
 
   /// The live pixels. Reading this finishes any batched drawing and keeps subsequent draws live in memory.
   public var data: UnsafeMutableRawPointer? { exposed = true; finish(); generation &+= 1; return memory }
+  /// Nobody holds the pointer from `data` any more, so drawing may batch again. Keeping it live copies all pixels twice for each
+  /// operation, which made every animated menu crawl from its second picture on.
+  public func reclaim() { if owned { exposed = false } }
   public func flush() { finish() }
   public func synchronize() { finish() }
   private func finish() { if layerDepth == 0 { SDCanvasSync(canvas) } }

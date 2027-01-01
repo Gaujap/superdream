@@ -95,6 +95,7 @@ import HostNative
         if ProcessInfo.processInfo.environment[name] == nil, FileManager.default.fileExists(atPath: path) { hostSetEnvironment(name, path) }
       }
     }
+    Library.directory.path.replacingOccurrences(of: "/", with: "\\").withCString(encodedAs: UTF16.self) { hostWatchCrashes($0) }
     guard hostStart() else { throw Problem("Windows video is unavailable.") }
     defer { hostEnd() }
     let name = Library.identify(Data(Library.directory.path.lowercased().utf8))
@@ -103,6 +104,7 @@ import HostNative
       Thread.sleep(forTimeInterval: 0.25)
       claimed = hostClaim("Local\\superdream-" + name)
     }
+    if !claimed, !automatic, hostShowOther() { return }
     guard claimed else { throw Problem("superdream is already running with the same saves.") }
     if options.install { return try install() }
     var launcher = Launcher(settings: .load(), automatic: automatic)

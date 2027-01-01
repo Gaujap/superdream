@@ -44,6 +44,10 @@ bool hostTurbo(void);
 double hostTime(void);
 int hostPadChoice(bool begin);
 bool hostRelaunch(void);
+/// Brings the window of a copy that already runs to the front.
+bool hostShowOther(void);
+/// Writes crash.dmp into this folder when the program fails.
+void hostWatchCrashes(const wchar_t *folder);
 void hostSetEnvironment(const char *_Nonnull name, const char *_Nonnull value);
 
 // MARK: Dialogs

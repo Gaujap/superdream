@@ -1419,7 +1419,7 @@
     },
     "ios/Packages/Emerald/Sources/BagText.h": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "b087240f038d31965d32e188aa21bf88148e8a7dc56990ca3a987044551f93c7",
+      "sha256": "ff4b08d223ac38f0b9e973ea796e60e01eb3ef38309acc9d42cd6795b1c091fe",
       "source": "ios/Packages/Emerald/Sources/BagText.h"
     },
     "ios/Packages/Emerald/Sources/BalanceSurface.metal": {
@@ -1474,7 +1474,7 @@
     },
     "ios/Packages/Emerald/Sources/BattleReader.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4bd6bce4254c9cbe32e668a9a776b0c65f55cf2e41bdc93c32119606673b437a",
+      "sha256": "cd7fe738d4d24ae0eb00d69aa89c7eb8dd708e9548f7fb4d8c12242e8dd38b63",
       "source": "ios/Packages/Emerald/Sources/BattleReader.c"
     },
     "ios/Packages/Emerald/Sources/BattleReader.h": {
@@ -2004,7 +2004,7 @@
     },
     "ios/Packages/Emerald/Sources/DexEntry.h": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "f513285c1f28d80ed0b4ad826d39ac4ce948c9b04b327037d90f9074acb2ba39",
+      "sha256": "fd93131604b92080aa19885d4cac53c064ceba04ea0e875f77570dec480fc723",
       "source": "ios/Packages/Emerald/Sources/DexEntry.h"
     },
     "ios/Packages/Emerald/Sources/DexEntry.swift": {
@@ -2459,7 +2459,7 @@
     },
     "ios/Packages/Emerald/Sources/FrontierRecords.h": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "8db95a6b23f33db3c69ed50d5eb328bdc41ff124c1eb5951edcf2f288986c9ba",
+      "sha256": "994b59c45f9757d8260677dc1b54ec801cca543b1b7e6ac9a58845ba511edfdf",
       "source": "ios/Packages/Emerald/Sources/FrontierRecords.h"
     },
     "ios/Packages/Emerald/Sources/FrontierRecords.swift": {
@@ -2739,7 +2739,7 @@
     },
     "ios/Packages/Emerald/Sources/IndexBook.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "ccddac749fdffbb54a71cfc53aa651da15f771c509223c5c4ad96462df40a936",
+      "sha256": "c7c66752f514e55694848036d5b6bf29b582db40699625a5214abb12dd5e6b10",
       "source": "ios/Packages/Emerald/Sources/IndexBook.c"
     },
     "ios/Packages/Emerald/Sources/IndexBook.h": {
@@ -3879,7 +3879,7 @@
     },
     "ios/Packages/Emerald/Sources/MuseumDesk.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "84b37c8bd5f98009864b3c7ca206ed8d9f9844781ffdb51a68fd4f7ddd320cbf",
+      "sha256": "7e27f80361643094a4450f4b517cc6f62ce157231b3f00e98725504a968277ee",
       "source": "ios/Packages/Emerald/Sources/MuseumDesk.c"
     },
     "ios/Packages/Emerald/Sources/MuseumDesk.h": {
@@ -3894,7 +3894,7 @@
     },
     "ios/Packages/Emerald/Sources/MysteryGift.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "30d0737b4bd5849ca736d1c367b57fdeedcf7a583afce815fc4be57a1851ea8c",
+      "sha256": "5bfd5fb373da9d755b5481de1229e9fff6cb7ac849588a7fa766c1835d6de1b8",
       "source": "ios/Packages/Emerald/Sources/MysteryGift.c"
     },
     "ios/Packages/Emerald/Sources/MysteryGift.h": {
@@ -4464,7 +4464,7 @@
     },
     "ios/Packages/Emerald/Sources/SellMenu.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "b2ca617c035cf5589f23eadcedfda61c3a8d68df5265ba4cd8cf85b8866b06b4",
+      "sha256": "acacb225d25bed21af87828f43e85adc3c426fffb5f9c2a31f2ec1b91818664f",
       "source": "ios/Packages/Emerald/Sources/SellMenu.c"
     },
     "ios/Packages/Emerald/Sources/SellMenu.h": {
@@ -4589,7 +4589,7 @@
     },
     "ios/Packages/Emerald/Sources/Speech.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "166ac4ced97849165d06b75e3763e5a9fc6bde07d66e7bea673d45b53f7ecc58",
+      "sha256": "5cf3fa9bc9cab2c620824bab0e6aa9cd57497586078f3f9df7034aae228999ed",
       "source": "ios/Packages/Emerald/Sources/Speech.swift"
     },
     "ios/Packages/Emerald/Sources/SphealRig.swift": {
@@ -4664,7 +4664,7 @@
     },
     "ios/Packages/Emerald/Sources/Storage.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "e45051702efc4e16a1359a59c4aa2fb26caa479e5be6424ce2f7a808f54e46d2",
+      "sha256": "fd137ed856e4dc8d55ee3e8e68d15aebc6d49bc4f12ed1557c5f2f67dd36fe27",
       "source": "ios/Packages/Emerald/Sources/Storage.c"
     },
     "ios/Packages/Emerald/Sources/Storage.h": {
@@ -5019,7 +5019,7 @@
     },
     "ios/Packages/Emerald/Sources/Tutorial.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "5f06305d5750b9584fabb9f720200d53c5326c9aff749ef5794befa96204db75",
+      "sha256": "8d24219e273b7511dca705243fad717a64d34c73cd5cf1f3a142bf7616511343",
       "source": "ios/Packages/Emerald/Sources/Tutorial.c"
     },
     "ios/Packages/Emerald/Sources/Tutorial.h": {
@@ -5264,22 +5264,22 @@
     },
     "ios/Platform/Core/GameHack.h": {
       "license": "MIT",
-      "sha256": "babdcdc0021b5d52829b982b5e3691e8c7b33dfbe8e02b5888bc6dbd1b9cc0a9",
+      "sha256": "62058f09a20c0f2fad218725782487dccb3751ec72ff704cb1450681770e2a23",
       "source": "ios/Platform/Core/GameHack.h"
     },
     "ios/Platform/Core/GameLanguage.h": {
       "license": "MIT",
-      "sha256": "b712e09b1bb5500331a70d369f57b229bad7e0da5e71903952ee1056b95e66b4",
+      "sha256": "9fc1bb57535505beca7614171c8dddcbaab8051379d9391a790fbdf28012cf32",
       "source": "ios/Platform/Core/GameLanguage.h"
     },
     "ios/Platform/Core/GameRead.h": {
       "license": "MIT",
-      "sha256": "c307572cb7f42d4f6a9a91b94b69e5900c7393076c45146aa598683febf26cf2",
+      "sha256": "e00c986e7b43a9773a580077b5de55c587b313349b4aaefdf437b04ea5bef73c",
       "source": "ios/Platform/Core/GameRead.h"
     },
     "ios/Platform/Core/GameReadImpl.h": {
       "license": "MIT",
-      "sha256": "263a542a75f93d4ba730ed81679763c3ea2bec086727866b14af9e77d2723f63",
+      "sha256": "a8b8be79e6964c02bee53dcfdcbf4ac37c54fcf28f60df6f665f6129dcc2498c",
       "source": "ios/Platform/Core/GameReadImpl.h"
     },
     "ios/Platform/Core/module.modulemap": {
@@ -5724,7 +5724,7 @@
     },
     "windows/Shims/CoreGraphics/Context.swift": {
       "license": "MIT",
-      "sha256": "d8e87303153c5227ba851d5881c9b634ef0905a9345fb336ac347e149e2e21fe",
+      "sha256": "62410d3e24718849382968a5f2bd8bf92a06503f6749a93392e004fc688259d4",
       "source": "windows/Shims/CoreGraphics/Context.swift"
     },
     "windows/Shims/CoreGraphics/Geometry.swift": {
@@ -6184,7 +6184,7 @@
     },
     "windows/Shims/QuartzCore/LayerState.swift": {
       "license": "MIT",
-      "sha256": "595fc21a786c2a5ef8bb748488da834942c249bccb296fde4e5373aeb0172080",
+      "sha256": "c42edbd7066ee72b68896197271d39d0a1b56a952af0ae130806b05491b6a427",
       "source": "windows/Shims/QuartzCore/LayerState.swift"
     },
     "windows/Shims/QuartzCore/MetalLayer.swift": {
@@ -6429,7 +6429,7 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "2577ff92592aab13f20709a0586f33df5e1bbf386554d83fe6d694bb3dfee7e9",
+      "sha256": "0929cbdbe092f766d2512a5c1a534fe76f75d2c9e5e53aab0bf16b5c83055791",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
@@ -6439,7 +6439,7 @@
     },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "44599181df74b3e5601ba7a91764db8b42b7f8742b0ef3fce77e54805a2547be",
+      "sha256": "55025986542e43d9bc3789027f7567dfd125eca932ed4e0ebafa8b360bd78b64",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -6484,7 +6484,7 @@
     },
     "windows/host/include/HostNative.h": {
       "license": "MIT",
-      "sha256": "22bcf466e916b0b3a6fa17470e4bbfef84cae3c492411716e5402f52712e5069",
+      "sha256": "976a6c63c088ccacb8d2cca9127647dceeb0a258803b3ea11769a40fc2acd7c1",
       "source": "windows/host/include/HostNative.h"
     },
     "windows/host/include/module.modulemap": {
@@ -6514,12 +6514,12 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "afe776e62dab5e147b2a2a131f7571e12fe97942076e8f2e0fe348a86e3b4eb9",
+      "sha256": "73f236bdfbf3a1e79fc32ea2f7c90e7de285d08aaa85cddfed43cd3289f40984",
       "source": "windows/host/window.c"
     },
     "windows/language/french.py": {
       "license": "MIT",
-      "sha256": "24a142e5c155a033e95ced0c0038d2d13380642c57a5004534aa7df7e2613e6b",
+      "sha256": "5cafdb155081ab20cda48054bdf89108076b9fd902bd20158456c3df50604bbe",
       "source": "windows/language/french.py"
     },
     "windows/language/hack.py": {
@@ -6529,7 +6529,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "d1cb6ef22ef7715e9277ce2d9a9eb5a89d0b02be7074d450b98c3847f4d8ddb2",
+      "sha256": "52d83fa94e5f9ed4ca2e5a3e3e649d3849f11848b1a3588d08dd7a4a0f365aff",
       "source": "windows/language/interface.tsv"
     },
     "windows/package.py": {

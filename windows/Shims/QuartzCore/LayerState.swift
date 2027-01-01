@@ -237,6 +237,7 @@ public final class LazyLayerContext {
     let c: CGContext
     if let recycled {
       c = recycled
+      c.reclaim()
       c.clear(CGRect(x: 0, y: 0, width: w, height: h))
     } else {
       guard let fresh = makeBitmapContext(w, h) else { return nil }

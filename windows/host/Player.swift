@@ -96,14 +96,29 @@ import UIKit
     while hostPoll(&event) { handle(event) }
     readDevices()
     if menu { menu = false; showMenu() }
+    if let file = Self.pace { measure(file) }
     if shown && !resigned { step() } else {
       drain()
       hostWait(50)
     }
   }
 
-  /// Main queue, main actor and timers.
-  private func drain() { _ = RunLoop.main.run(mode: .default, before: Date()) }
+  /// SD_PACE names a file that gets a line each second: cartridge frames, pictures, the longest turn and the state.
+  private static let pace = ProcessInfo.processInfo.environment["SD_PACE"]
+  private var counted = (begin: 0.0, last: 0.0, ticks: 0, turns: 0, worst: 0.0, log: "")
+  private func measure(_ file: String) {
+    let now = hostTime()
+    if counted.begin == 0 { counted = (now, now, HostInput.ticks, 0, 0, "") }
+    counted.worst = max(counted.worst, now - counted.last); counted.last = now; counted.turns += 1
+    guard now - counted.begin >= 1 else { return }
+    counted.log += String(format: "tick %d: %.1f frames/s, %.1f turns/s, longest %.1f ms, refresh %.0f, focused %d resigned %d turbo %d\n", HostInput.ticks,
+      Double(HostInput.ticks - counted.ticks) / (now - counted.begin), Double(counted.turns) / (now - counted.begin), counted.worst * 1000, Double(hostRefresh()), focused ? 1 : 0, resigned ? 1 : 0, turboToggle ? 1 : 0)
+    try? Data(counted.log.utf8).write(to: URL(fileURLWithPath: file))
+    (counted.begin, counted.ticks, counted.turns, counted.worst) = (now, HostInput.ticks, 0, 0)
+  }
+
+  /// Main queue, main actor and timers. A date of now would sleep until the next tick of the system clock, 15 ms.
+  private func drain() { _ = RunLoop.main.run(mode: .default, before: .distantPast) }
 
   private func step() {
     fit()

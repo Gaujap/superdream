@@ -392,7 +392,12 @@ Couldn’t prepare this scene	Impossible de préparer cette scène
 1 ribbon	1 ruban
 * ribbons	* rubans
 Return to the field.	Retour au jeu.
-FLIP	RETOURNER
+FLIP	VERSO
+*’s nickname?	Surnom de *?
+lower	minusc.
+UPPER	MAJUSC.
+others	autres
+BACK	RETOUR
 TRAINER CARD	CARTE DRESSEUR
 Trainer Card	Carte Dresseur
 TRAINER	DRESSEUR
@@ -406,3 +411,13 @@ Preparing your models	Préparation de tes modèles
 Installing…	Installation…
 Your models	Tes modèles
 Your models were not installed	Tes modèles n’ont pas été installés
+CLOSE BAG	FERMER LE SAC
+PRENDR.	PRENDRE
+Review	Continuer
+POKéMON STORAGE	STOCKAGE POKéMON
+Pokémon Storage	Stockage Pokémon
+superdream cannot continue	superdream ne peut pas continuer
+superdream is already running with the same saves.	superdream est déjà ouvert avec les mêmes sauvegardes.
+Species	Espèce
+Met at Lv *	Reçu au N. *
+№* · Lv * · * HP	№* · N. * · * PV

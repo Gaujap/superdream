@@ -28,6 +28,7 @@ static bool window(const GameReadPort *g, unsigned id, unsigned shape,
 static bool append(const GameReadPort *g, unsigned p, unsigned length,
                    char *out, unsigned capacity) {
   unsigned used = strlen(out);
+  length = gameTextLimit(p, length);
   for (unsigned i = 0; i < length; i++) {
     unsigned b = g->byte(p + i);
     if (b == 255)

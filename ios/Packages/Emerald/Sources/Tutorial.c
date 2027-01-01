@@ -71,7 +71,7 @@ static bool text(Core *c, unsigned p, unsigned end, char *out, size_t size, bool
 }
 
 static bool label(Core *c, unsigned p, unsigned length, char *out, size_t size) {
-    return text(c, p, p + length, out, size, false);
+    return text(c, p, p + gameTextLimit(p, length), out, size, false);
 }
 
 static bool move(Core *c, BattleMove *m, unsigned id, unsigned pp, unsigned ups) {

@@ -20,6 +20,10 @@ const GameReadPort *gameReadFrame(void);
 
 // A text layer in another language. See GameLanguage.h.
 bool gameLanguageActive(void);
+/// The readers bound a text by its English length. Another language may need more room, up to its end mark.
+unsigned gameTextLimit(uint32_t address, unsigned english);
+/// The English address of a text that was moved because it is longer.
+uint32_t gameTextSource(uint32_t pointer);
 uint32_t gameReadEnglishByte(uint32_t address);
 uint32_t gameReadFrenchByte(uint32_t address);
 

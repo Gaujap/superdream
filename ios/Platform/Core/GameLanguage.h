@@ -15,6 +15,8 @@ static struct {
   size_t size;
   TextMove reading;  // the text that is being read byte by byte
   uint32_t next;
+  uint32_t endAt, endTo;  // the end mark that was read last, for a reader that looks at every byte twice
+  bool twice;
   bool active;
 } language;
 
@@ -84,14 +86,32 @@ static bool languageApply(struct mCore *core) {
 static uint32_t languageByte(uint32_t a) {
   if (!language.count || a < language.low || a >= language.high) return a;
   TextMove *r = &language.reading;
+  if (language.endAt && a == language.endAt) return language.endTo;
+  language.endAt = 0;
+  if (r->length && a > r->from && a == language.next - 1) { language.twice = true; return r->to + (a - r->from); }  // the same byte again
   if (r->length && a == language.next && a - r->from < r->length) { language.next++; return r->to + (a - r->from); }
   uint32_t lo = 0, hi = language.count;
   while (lo < hi) { uint32_t m = (lo + hi) / 2; if (language.moves[m].from < a) lo = m + 1; else hi = m; }
-  if (lo < language.count && language.moves[lo].from == a) { *r = language.moves[lo]; language.next = a + 1; return r->to; }
+  if (lo < language.count && language.moves[lo].from == a) { *r = language.moves[lo]; language.next = a + 1; language.twice = false; return r->to; }
   if (r->length && a > r->from && a < language.next) return r->to + (a - r->from);
   return a;
 }
-static void languageEnded(unsigned value) { if (value == 0xff) language.reading.length = 0; }
+// Some readers take the first two bytes of a text at once.
+static bool languageStarts(uint32_t a) {
+  if (!language.count || a < language.low || a >= language.high) return false;
+  uint32_t lo = 0, hi = language.count;
+  while (lo < hi) { uint32_t m = (lo + hi) / 2; if (language.moves[m].from < a) lo = m + 1; else hi = m; }
+  return lo < language.count && language.moves[lo].from == a;
+}
+// Only an end mark of the text itself counts. Readers compare it with a copy in memory, whose end they see first.
+static void languageEnded(uint32_t a, unsigned value) {
+  TextMove *r = &language.reading;
+  if (value != 0xff || a < language.low || a >= language.high || !r->length) return;
+  // The next text may begin at this very address, so only such a reader gets the mark a second time.
+  if (language.twice && a > r->from && a - r->from < r->length) { language.endAt = a; language.endTo = r->to + (a - r->from); }
+  r->length = 0;
+}
+
 // The other way for pointers that the game holds.
 static uint32_t languagePointer(uint32_t v) {
   if (!language.count || v < language.base || v >= 0x09000000) return v;
@@ -101,5 +121,7 @@ static uint32_t languagePointer(uint32_t v) {
 }
 
 bool gameLanguageActive(void) { return language.active; }
+unsigned gameTextLimit(uint32_t a, unsigned english) { return language.active && a >> 24 >= 8 && english < 512 ? 512 : english; }
+uint32_t gameTextSource(uint32_t v) { return languagePointer(v); }
 uint32_t gameReadEnglishByte(uint32_t a) { return language.english && a - 0x08000000 < language.size ? language.english[a - 0x08000000] : 0xff; }
 uint32_t gameReadFrenchByte(uint32_t a) { return core && a - 0x08000000 < 0x2000000 ? core->busRead8(core, a) : 0xff; }

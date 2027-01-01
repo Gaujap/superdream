@@ -33,7 +33,7 @@ enum Speech {
 
   static func english(_ line: String) -> String {
     guard french else { return line }
-    let text = line.replacingOccurrences(of: "\n", with: " ")
+    let text = line.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "'", with: "’")
     let foe = text.contains(" sauvage ") || text.contains(" ennemi ") || text.hasPrefix("L’ennemi ") && !text.hasPrefix("L’ennemi est faible!")
     if let r = text.range(of: " utilise ") {
       let end = text.hasSuffix("!"), what = String(text[r.upperBound...].prefix { $0 != "!" })

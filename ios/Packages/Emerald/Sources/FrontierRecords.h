@@ -20,7 +20,7 @@ typedef struct {
   // Only lobby results show both levels at once. The Ranking Hall instead
   // supplies three names and scores for one level, then turns the page.
   bool lobby;
-  char record[12], total[12], extra[24];
+  char record[32], total[32], extra[48];
   FrontierResult levels[2];
 } FrontierRecordsState;
 

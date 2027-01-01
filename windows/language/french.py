@@ -74,6 +74,8 @@ def texts(root):
                     elif line.strip() and not line.lstrip().startswith(("@", "#", ".align")): label = None
                 if found: named[rel] = found
             elif path.suffix in (".c", ".h"):
+                # Keyboards: the program knows only its own order of the keys.
+                if path.name in ("text_input_strings.c", "naming_screen.c"): continue
                 text = uncomment(path.read_text("utf-8"))
                 if "_(" not in text: continue
                 found, lists = {}, []
@@ -141,6 +143,8 @@ def main():
             key = "sMapName_" + x["id"].removeprefix("MAPSEC_")
             if key not in symbols: key = "sMapName_" + re.sub(r"\W", "_", x["name"])  # shared by several places
             un["places"][key], fn["places"][key] = x["name"] + "$", spoken[labels[x["id"]]]
+    # The English program prints the name and then the title of the keyboard.
+    fn["src/strings.c"]["gText_PkmnsNickname"] = "{STR_VAR_1}: surnom?$"
     # The English program says "Foe X", the French one "X ennemi". Words that stand well in front of the name.
     for name in ("sText_WildPkmnPrefix", "sText_FoePkmnPrefix"): fn["src/battle_message.c"][name] = "L’ennemi $"
     french_named = collections.defaultdict(dict)

@@ -7,6 +7,8 @@
 // spacing, retain accented letters and keep the live TM / HM move label.
 static bool menuTextUntil(const GameReadPort *c, unsigned p, unsigned max, char *out, size_t capacity,
                           unsigned stop) {
+    const bool other = gameTextLimit(p, max) > max;  // a longer text is cut rather than refused
+    max = gameTextLimit(p, max);
     size_t used = 0;
     for (unsigned i = 0; i < max; i++) {
         unsigned b = c->byte(p+i);
@@ -60,7 +62,7 @@ static bool menuTextUntil(const GameReadPort *c, unsigned p, unsigned max, char 
         }
         if (!s) s = ch;
         size_t n = strlen(s);
-        if (used + n >= capacity) return false;
+        if (used + n >= capacity) { out[used] = 0; return other && used; }
         memcpy(out + used, s, n);
         used += n;
     }

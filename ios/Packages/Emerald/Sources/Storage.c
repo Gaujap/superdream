@@ -378,16 +378,23 @@ static bool terminal(const GameReadPort *c, StorageState *s, StorageAction *acti
     // On return the Hall viewer has expanded its numbered title through
     // byte 20 of string4. The terminal rewrites only the player label.
     bool fromHall = hall && word(c, 0x03000e48) == 0x08271e64;
-    for (int i = fromHall ? 21 : 13; i < 29; i++)
+    const bool other = gameLanguageActive(); // another language can put the name last and make the label longer
+    for (int i = fromHall ? 21 : 13; i < 29 && !other; i++)
       if (byte(c, string4 + i) != byte(c, question + i))
         return false;
-    if (!pcText(c, string4, 13, actions[1].label, sizeof(actions[1].label), Expanded)) return false;
-    int length = 0;
+    if (!pcText(c, string4, other ? 24 : 13, actions[1].label, sizeof(actions[1].label), Expanded)) return false;
+    int length = 0, at = 0;
+    if (other)
+        for (; at < 16 && byte(c, string4+at) != 255; at++) {
+            int same = 0;
+            while (same < 7 && byte(c, trainer+same) != 255 && byte(c, trainer+same) == byte(c, string4+at+same)) same++;
+            if (same == 7 || byte(c, trainer+same) == 255) break;
+        }
     while (length < 7 && byte(c, trainer+length) != 255) {
-        if (byte(c, trainer+length) != byte(c, string4+length)) return false;
+        if (byte(c, trainer+length) != byte(c, string4+at+length)) return false;
         length++;
     }
-    if (!length || byte(c, string4+length) != 0xb4) return false;
+    if (!length || (!other && byte(c, string4+length) != 0xb4)) return false;
     s->mode = StorageTerminal;
     return label(c, word(c, 0x0858bb70 + 4*lanette), actions[0].label, sizeof(actions[0].label)) &&
         (!hall || label(c, 0x085eb18b, actions[2].label, sizeof(actions[2].label))) &&

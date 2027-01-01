@@ -10,7 +10,7 @@ typedef struct {
 // cartridge's numbering, measurements, held keys, fade and returning sprite.
 typedef struct {
     OpeningState registration;
-    char text[256], heading[48], suffix[12], ht[4], wt[4], pounds[8];
+    char text[256], heading[48], suffix[24], ht[16], wt[16], pounds[8];
     char primary[12], secondary[12];
     uint32_t frame, personality, trainerID;
     int level, hp;
