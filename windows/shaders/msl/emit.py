@@ -66,6 +66,10 @@ class Emitter:
     # ---- conversions
     def load(self, v):
         """GLSL text of the value form."""
+        if v.mem and v.pure and v.type.kind == "vec" and v.type.packed and v.type.elem is not BOOL and v.type.elem.size < 4:
+            # AMD's driver rounds the address of a small vector down to four bytes, although the load says Aligned 2.
+            # geometry::Vertex.uv sits at offset 6, so every texture coordinate was wrong. Scalars are read correctly.
+            return f"{v.type.glsl}({', '.join(f'{v.code}.{c}' for c in 'xyzw'[:v.type.n])})"
         if not v.mem or same_memory(v.type): return v.code
         t = v.type
         if t is BOOL: return f"({v.code} != uint8_t(0))"

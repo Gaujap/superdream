@@ -129,6 +129,12 @@ static bool translate(const SDL_Event *e, HostEvent *out) {
       out->kind = HostDrop;
       out->path = dropped;
       return true;
+    // Living-room use: the stick buttons do what F1 and F3 do, so no keyboard is needed.
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+      if (e->gbutton.button != SDL_GAMEPAD_BUTTON_RIGHT_STICK && e->gbutton.button != SDL_GAMEPAD_BUTTON_LEFT_STICK) return false;
+      out->kind = HostKey;
+      out->code = e->gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK ? SDLK_F1 : SDLK_F3;
+      return true;
     case SDL_EVENT_GAMEPAD_ADDED:
       for (int i = 0; i < Pads; i++) if (!pads[i]) { pads[i] = SDL_OpenGamepad(e->gdevice.which); break; }
       return false;
@@ -144,11 +150,29 @@ static bool translate(const SDL_Event *e, HostEvent *out) {
   return false;
 }
 
+// Held for 0.6 s on one pad: the shoulder buttons with Select and Start, or the guide button with Start. Ends the program
+// like the close button of its window, which also keeps the exact place.
+static bool leaving(void) {
+  static Uint64 since;
+  bool held = false;
+  for (int i = 0; i < Pads; i++) {
+    SDL_Gamepad *p = pads[i];
+#define ON(button) SDL_GetGamepadButton(p, SDL_GAMEPAD_BUTTON_##button)
+    if (p && ON(START) && (ON(GUIDE) || (ON(BACK) && ON(LEFT_SHOULDER) && ON(RIGHT_SHOULDER)))) held = true;
+#undef ON
+  }
+  if (!held) { since = 0; return false; }
+  if (!since) since = SDL_GetTicks();
+  return SDL_GetTicks() - since > 600;
+}
+
 bool hostPoll(HostEvent *out) {
   for (SDL_Event e; SDL_PollEvent(&e);) {
     *out = (HostEvent){0};
     if (translate(&e, out)) return true;
   }
+  static bool told;
+  if (!told && leaving()) { told = true; *out = (HostEvent){.kind = HostQuit}; return true; }
   return false;
 }
 

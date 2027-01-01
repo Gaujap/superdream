@@ -380,7 +380,11 @@ class Program:
                 kind = attribute(attrs, "depth")[1]
                 if kind and kind[0] in ("less", "greater"): decls.append(f"layout(depth_{kind[0]}) out float gl_FragDepth;")
                 out.append(f"{head}gl_FragDepth = {em.convert(Val(v, t), FLOAT, True).code};")
-            elif attribute(attrs, "sample_mask"): out.append(f"{head}gl_SampleMask[0] = {em.convert(Val(v, t), INT, True).code};")
+            elif attribute(attrs, "sample_mask"):
+                # A SPIR-V module that declares the mask must always write it. Left alone it is undefined: every sample on
+                # NVIDIA, whatever was in the register on AMD, which punched holes in all flat surfaces.
+                if head: out.append("gl_SampleMask[0] = -1;")
+                out.append(f"{head}gl_SampleMask[0] = {em.convert(Val(v, t), INT, True).code};")
             elif color or f.ret.kind != "struct":
                 n, index, w = number_of(color, where) if color else 0, attribute(attrs, "index"), wire(t)
                 name = f"color{n}" + (f"_{index[1][0]}" if index else "")

@@ -29,7 +29,7 @@ import UIKit
     var width = Int32(options.width), height = Int32(options.height)
     if width == 0, let w = settings.window, w.count == 2, !automatic { (width, height) = (Int32(w[0]), Int32(w[1])) }
     if width == 0 { automatic ? (width, height) = (1280, 720) : hostPreferredSize(&width, &height, 16 / 9) }
-    guard hostOpen("superdream", width, height, settings.fullscreen && !automatic, automatic && !options.windowed) else {
+    guard hostOpen("superdream", width, height, (settings.fullscreen || options.fullscreen) && !automatic, automatic && !options.windowed) else {
       throw Problem("The window could not be opened.")
     }
     var w: Int32 = 0, h: Int32 = 0
@@ -158,7 +158,8 @@ import UIKit
         stage.scroll(at: at, by: CGPoint(x: Double(e.across) / scale, y: Double(e.down) / scale))
       }
     case HostDrop: if let path = e.path { open(String(cString: path)) }
-    case HostPadGone: menu = true
+    // A sleeping wireless pad must not open a dialog that only a mouse can close.
+    case HostPadGone: HostInput.release(); if !options.fullscreen { menu = true }
     case HostKey: key(e.code, shift: e.modifiers & 1 != 0, control: e.modifiers & 2 != 0, alt: e.modifiers & 4 != 0)
     default: break
     }

@@ -5599,7 +5599,7 @@
     },
     "windows/README.md": {
       "license": "MIT",
-      "sha256": "12dd88312e6403b4cef2a0e363a17e04aa7d80d1415e446afeae669f1139e24b",
+      "sha256": "fc7a8ad0dd455d68a0b77b56e743fe60a3955059fe33c0ab630aae8b03693009",
       "source": "windows/README.md"
     },
     "windows/Shims/AVFAudio/AVAudioEngine.swift": {
@@ -6399,17 +6399,17 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "e645c5bf9d5d76ab1ae5db7d3a7d63e73e5ec08ed2374fac7835cfe24f52ff0c",
+      "sha256": "d1813a34983704cdf46b37e767577025a78a55817325c784635b1779a765d67a",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
       "license": "MIT",
-      "sha256": "6c68f37f894c52b64735c90c7bbb217d8eae123c3ae25c71da6ce6b73641e51c",
+      "sha256": "138ff6e41a94011f8b9f52ce57e0cd9d939934d7db0aac4d77b133076ab342b4",
       "source": "windows/host/Options.swift"
     },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "a154f8b4b383a9418e747de88e7758a8e7beed373c5e93bd104d298332b70086",
+      "sha256": "823b841bcd2f13b69532407c30288df99809b14ae610e4d04f0425fd24eba39e",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -6484,7 +6484,7 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "239aa6fc536c20b764da667cf4157999da895268630f28f3a67555f2569f90bb",
+      "sha256": "009c1c60bb94f436213531c0e92eb7be6ec9f2d188a99e0e339431f7897e0e59",
       "source": "windows/host/window.c"
     },
     "windows/package.py": {
@@ -6564,7 +6564,7 @@
     },
     "windows/shaders/msl/emit.py": {
       "license": "MIT",
-      "sha256": "68f8dabc7752cb5829d42ea0338c63fa52379e487e42ac75cb872e58e9a41fd5",
+      "sha256": "e289044bf4d541ddee7e92970ab611099af767ff27260963faa4af16a79a5877",
       "source": "windows/shaders/msl/emit.py"
     },
     "windows/shaders/msl/library.py": {
@@ -6574,7 +6574,7 @@
     },
     "windows/shaders/msl/link.py": {
       "license": "MIT",
-      "sha256": "b73b7d8fe467ee5ae4b09f8c2afd550f1ef05522b2dada77bfbe543496f6e792",
+      "sha256": "f3c81ec0a62c565aea52e646d4b2a7342d6e256be3bb37b2ef200a19797e0a15",
       "source": "windows/shaders/msl/link.py"
     },
     "windows/shaders/msl/parser.py": {

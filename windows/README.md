@@ -56,6 +56,12 @@ picture, `Esc` pauses, and the mouse or a touch screen works like a finger on iO
 keys: states (`F5`/`F9`, slots `F6`/`F7`, undo `Shift+F9`), fast forward (`Tab`), volume (`-` and `=`), picture size
 (`F10`), pause (`P`) and restart (`Ctrl+R`).
 
+## Gamepad only
+
+`superdream.exe game.gba --fullscreen` needs no keyboard. R3 changes between the original and the 3D picture, L3 toggles 4x
+fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. `superdream.exe --install`
+downloads and verifies the graphics without a dialog.
+
 ## Data
 
 Everything is below `%LOCALAPPDATA%\SuperdreamPort`, or the folder in `SD_DATA`. `<sha1>` identifies the game.
