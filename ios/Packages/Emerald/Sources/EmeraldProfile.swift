@@ -45,7 +45,6 @@ struct Pose {
 // Disc motion is presentation only. Only controller input ever crosses into mGBA.
 struct Follow {
   var road = RoadDeck()
-  var fixtures = RoomFixtures()
   var position = V2.zero, face: Int32 = 1, pending: Int32 = 0
   var doors = [V2](), portal: V2?
   var cells = [UInt16](repeating: 0, count: 400)
@@ -63,7 +62,6 @@ struct Follow {
     walking = 0
     cells = [UInt16](repeating: 0xc00, count: width * height)
     regionCells(&cells, Int32(cells.count))
-    fixtures = RoomFixtures(map: map?.id ?? -1, width: width, height: height, cells: cells)
     if !player.surfing { shoreFootGrid(&cells, Int32(cells.count)) }
     position = V2(player.x, player.z)
     face = player.face
@@ -82,7 +80,7 @@ struct Follow {
     x < 0 || x >= width || z < 0 || z >= height || cells[x + width * z] & 0xc00 != 0
       || road.blocks(cells[x + width * z])
   }
-  func project(_ v: V2, from start: V2) -> V2 {
+  func project(_ v: V2) -> V2 {
     var p = v
     func box(_ c: V2, _ half: V2, _ radius: Float) {
       let d = p - simd_clamp(p, c - half, c + half)
@@ -107,17 +105,7 @@ struct Follow {
         }
       }
     }
-    if let bed = fixtures.bed { box(bed.center, V2(0.5, 0.04), FieldScale.radius) }
     for a in others { box(V2(a.x, a.z), .zero, FieldScale.separation) }
-    // Rounded trunks and narrow signs can leave a seam between solid cells.
-    // Keep the slide along the wall, but never step through a blocked edge.
-    // Out-of-map handoffs are handled by entryFace above.
-    let a = SIMD2<Int>(start.rounded(.toNearestOrAwayFromZero)), b = SIMD2<Int>(p.rounded(.toNearestOrAwayFromZero))
-    if a != b, (0..<width).contains(b.x), (0..<height).contains(b.y) {
-      if a.x != b.x && solid(b.x, a.y) { p.x = start.x }
-      if a.y != b.y && solid(a.x, b.y) { p.y = start.y }
-      if solid(Int(p.x.rounded()), Int(p.y.rounded())) { return start }
-    }
     return p
   }
   mutating func advance(_ pad: Pad, from hero: FieldActor, running: Bool) {
@@ -159,7 +147,7 @@ struct Follow {
       delta -= axis * (max(0, simd_dot(delta, axis)) * brake)
     }
     let step = delta * 0.5
-    for _ in 0..<2 { position = project(position + step, from: position) }
+    position = project(project(position + step) + step)
     if let face = entryFace,
       face == 1 && position.y >= 0 || face == 2 && position.y <= Float(height - 1)
       || face == 4 && position.x >= 0 || face == 3 && position.x <= Float(width - 1)
@@ -171,7 +159,7 @@ struct Follow {
       position.y = door.y + 0.73
     }
   }
-  func route(_ a: FieldActor, toward destination: V2? = nil, steering: Bool = false) -> Int32 {
+  func route(_ a: FieldActor, toward destination: V2? = nil) -> Int32 {
     let goal = portal ?? destination ?? position
     let root = SIMD2(a.tx, a.tz)
     func score(_ v: SIMD2<Int32>) -> Float { simd_length_squared(V2(v) - goal) }
@@ -209,13 +197,9 @@ struct Follow {
       i += 1
       for (dir, key) in directions.sorted(by: { score(p &+ $0.0) < score(p &+ $1.0) }) {
         let v = p &+ dir
-        if fixtures.bed?.crosses(p, v) == true { continue }
         guard !solid(Int(v.x), Int(v.y)), seen.insert(v.x + v.y * row).inserted else { continue }
         let k = first == 0 ? key : first
-        // The stick aims just ahead of the feet. A tile across a corner can
-        // be closer, but routing around a wall pulls the game away from the
-        // displayed player until it snaps back. Only auto-walk may detour.
-        if !steering { queue.append((v, k)) }
+        queue.append((v, k))
         if score(v) < best {
           best = score(v)
           result = k
@@ -227,7 +211,7 @@ struct Follow {
   mutating func command(_ a: FieldActor) -> Int32 {
     recover(a)
     if let forced = passage(a) { return forced }
-    let key = route(a, toward: touch.destination(from: position), steering: true)
+    let key = route(a, toward: touch.destination(from: position))
     if key != 0 || a.phase < 1 { return key }
     if portal != nil { return 64 }
     // A map border is never a synthetic warp. Let the core decide if

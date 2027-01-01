@@ -727,7 +727,6 @@ final class Renderer {
   private var backdrop: MTLTexture?
   private var ink = BattleInk()
   private var furniture = BattleInk()
-  private var roomInk = RoomInk()
   private var battleMotion = BattleMotion()
 
   /// Continuous single-battle shots and the two send-outs share a lens.
@@ -2293,9 +2292,6 @@ final class Renderer {
         profile.surf.current.draw(&ink, quiet: quiet)
       }
       furniture.vertices.removeAll(keepingCapacity: true)
-      if let map, let profile, map.indoor, profile.follow.fixtures.map == map.id {
-        roomInk.draw(profile.follow.fixtures, into: &furniture, regions: regions)
-      }
       if !stage, let profile, map?.id == profile.decorations.room.map {
         profile.decorations.draw(&furniture, quiet: quiet)
       }
