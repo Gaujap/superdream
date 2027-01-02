@@ -71,7 +71,7 @@ def clang():
 def metal_files():
     emerald = IOS / "Packages/Emerald"
     names = [l.strip() for l in (emerald / "Sources.txt").read_text("utf-8").splitlines()]
-    return [emerald / "Sources" / n for n in names if n.endswith(".metal")] + sorted((IOS / "Rendering/Meadow").glob("*.metal"))
+    return [emerald / "Sources" / n for n in names if n.endswith(".metal")] + sorted((IOS / "Rendering/Meadow").glob("*.metal")) + sorted((REPO / "windows/Emerald").glob("*.metal"))
 
 
 def include_paths():

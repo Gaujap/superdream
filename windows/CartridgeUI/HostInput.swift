@@ -15,6 +15,8 @@ import simd
   private static var pressed: Int32 = 0  // edges no tick has seen yet
   private static var analog = SIMD2<Float>.zero
   private static var vertical = false  // the axis that was pressed last
+  /// The last directions came from buttons or keys, not from a stick.
+  public private(set) static var digital = false
   private static var added: Int32 = 0, moved = false
   /// Emulated ticks so far, counted from the first merge.
   public private(set) static var ticks = 0
@@ -49,6 +51,7 @@ import simd
     func axis(_ positive: Int32, _ negative: Int32) -> Float { (now & positive != 0 ? 1 : 0) - (now & negative != 0 ? 1 : 0) }
     var way = SIMD2<Float>(axis(Key.right, Key.left), axis(Key.down, Key.up))
     if way.x != 0 && way.y != 0 { way *= (vertical ? SIMD2(0.98, 1.02) : SIMD2(1.02, 0.98)) * Float(0.5).squareRoot() }
+    digital = way != .zero
     if way == .zero { way = analog }
     if way != .zero { stick = way; moved = true } else if moved { stick = .zero; moved = false }
   }

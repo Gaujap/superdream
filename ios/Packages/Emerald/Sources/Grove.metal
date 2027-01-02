@@ -447,7 +447,7 @@ static inline float crownOpen(float3 c, constant Look &f) {
     if (f.eye.w >= 1) return 0;
     float open = 1.f-smoothstep(5.f,10.5f,distance(f.eye.xyz,c)), other = saturate(1.5f*f.contacts[3].w)*(1.f-smoothstep(2.4f,3.2f,distance(f.contacts[3].xy,f.player.xy)));
     for (int i = 0; i < 2; ++i) { float2 who = i ? f.contacts[3].xy : f.player.xy; float reach = (f.eye.z-who.y)/(f.eye.y-1.f);
-        open = max(open,(i ? other : 1.f)*(1.f-smoothstep(1.05f,2.7f,length(float2(c.x-who.x,c.z-who.y-(c.y-1.f)*reach))))); }
+        open = max(open,(i ? other : 1.f)*(1.f-smoothstep(1.05f,2.7f,length(float2(c.x-who.x-(c.y-1.f)*meadow::across(f.eye.xyz,f.player.xy,1.f),c.z-who.y-(c.y-1.f)*reach))))); }
     return open*smoothstep(.3f,.8f,c.y);
 }
 // Which small clusters go first: leaves and the body behind them share the answer, so nothing floats alone.

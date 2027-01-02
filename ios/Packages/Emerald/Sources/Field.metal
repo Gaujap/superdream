@@ -336,7 +336,7 @@ vertex Varyings fieldVertex(const device Vertex* frameA [[buffer(0)]],
             float2 rel=d.pose.xy-f.player.xy;
             float reach=(f.eye.z-f.player.y)/(f.eye.y-.6);
             float lane=abs(rel.y-2.1*reach);
-            float lower=(1-smoothstep(.6f,2.45f,abs(rel.x)))*
+            float lower=(1-smoothstep(.6f,2.45f,abs(rel.x-2.1*meadow::across(f.eye.xyz,f.player.xy,.6f))))*
                         (1-smoothstep(1.4f,4.3f,lane));
             p*=1-.68*lower;
         }
@@ -721,7 +721,7 @@ shadeShore(Varyings in [[stage_in]], constant meadow::Frame &f [[buffer(2)]],
   c = min(c, .68f) + .32 * (1 - exp(-max(c - .68, 0.f) / .32));
   c = meadow::farAir(c, p, f);
   TRANSFORM_NATURE
-  return half4(half3(c), 0.h);
+  return half4(half3(c), half(.5f * d.expression.w * smoothstep(0.f, .25f, in.uv.x)));  // for Ambience.metal
 }
 fragment Shaded shade(Varyings in [[stage_in]],constant Frame &sceneFrame [[buffer(2)]],constant Draw &d [[buffer(3)]],
                     texture2d<half> paint [[texture(0)]],texture2d<half> bake [[texture(1)]],

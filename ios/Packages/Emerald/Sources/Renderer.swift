@@ -567,6 +567,7 @@ final class Renderer {
     } + horizon.parts
   }
   private var useRegions = false
+  private lazy var ambience = try? Ambience(gpu)
   private var clock = 0.0
   private var outdoors = false
   private var actorAliases = [UInt32: [Int32]]()
@@ -1270,6 +1271,7 @@ final class Renderer {
             draw.motion.y = chunk.scale
             draw.motion.x = chunk.y ?? 0
             draw.motion.w = casting ? 0 : part.veil
+            if water, Ambience.mirrors, !transform.active { draw.expression.w = 1 }
             if water, let at = part.map.at {
               draw.action.x = at[0] - offset.x
               draw.action.y = at[1] - offset.y
@@ -2221,6 +2223,7 @@ final class Renderer {
       if !stage, let profile, profile.awakening.active {
         profile.awakening.camera(clip: &frame.common.clip, eye: &frame.common.eye, aspect: Float(width / height), quiet: quiet)
       }
+      if !stage { FreeCamera.turn(&frame.common, at: cameraTarget, map: map, parts: fieldParts.map { ($0.map, $0.vertices, $0.offset) }, profile: profile, poses: poses, time: time) }
       let road = !stage && map?.id == RoadDeck.map ? profile?.follow.road : nil
       road?.camera(at: poses[255]?.position ?? position, clip: &frame.common.clip, eye: &frame.common.eye)
       func extendView(_ clip: Mat) -> Mat {
@@ -2531,7 +2534,7 @@ final class Renderer {
         band: stage ? V3(1.6, 9, 0) : V3(9, 26, 0.45),
         softness: (stage ? 0.0048 : 0.018) * focusStrength, height: Float(h),
         amount: focusAmount, eased: &focusBand)
-      let scenePass = canvas.pass(width: Int(w), height: Int(h), deep: focus!.lens.y > 0 || legend.playing || bending != nil || takeFrame?.screen.pulses.isEmpty == false)
+      let scenePass = canvas.pass(width: Int(w), height: Int(h), deep: focus!.lens.y > 0 || legend.playing || bending != nil || Ambience.wanted || takeFrame?.screen.pulses.isEmpty == false)
       interior = map?.indoor == true && profile?.mapID != Awakening.summitMap
       if transform.active {
         // The last finished 3D view stays behind as the picture's dark surround.
@@ -2558,6 +2561,7 @@ final class Renderer {
       if let bending, let take = takeFrame, let picture = canvas.picture, let depths = canvas.depths {
         bending.finish(cb, picture: picture, depth: depths, take.cue, take.court, take.view)
       }
+      if finished == nil { ambience?.draw(cb, canvas, frame.common, place: Ambience.place(profile, stage: stage, arena: arena, outdoors: outdoors), battle: stage, hero: poses[255]?.position ?? position, parts: useRegions ? fieldParts : [], town: useRegions && regions.townOffset == nil || stage ? nil : (regions.townOffset ?? .zero, town.vertices, town.scene.chunks.filter { ($0.material == 4 || $0.material == 0 && $0.top > 1.9) && $0.actor == 0 }.map { .init(vertex: $0.vertex, start: $0.start, count: $0.count, sheet: $0.material == 4) }), time: time) }
       if focus!.lens.y > 0, let picture = finished ?? canvas.picture, let depths = canvas.depths, let half = canvas.half {
         focus!.lens.x *= Float(half[0].height) / Float(h)
         focus = optics.blur(cb, picture: picture, depths: depths, targets: half, focus: focus!)
@@ -2679,7 +2683,7 @@ extension Renderer {
   }
   /// Scenes that move their own ground or bend the view draw every shadow anew.
   fileprivate func keepsStill(_ frame: Frame, _ town: TownAssets, stage: Bool, active: Bool, ash: Bool) -> Bool {
-    guard !ash, court == nil, !transform.active, frame.dojo.w == 0, frame.falls.0.y <= 0,
+    guard !ash, court == nil, !FreeCamera.away, !transform.active, frame.dojo.w == 0, frame.falls.0.y <= 0,
       frame.falls.1.y <= 0, stillCopy != nil, stillAlways != nil
     else { return false }
     if stage {

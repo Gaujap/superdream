@@ -35,6 +35,11 @@ static inline float rimNoise(float2 p) {
     float4 h=fract(sin(float4(0,1,57,58)+i.x+57.f*i.y)*43758.55f);
     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
 }
+// How far the line from the eye to the hero leans sideways. Zero in the title's own view, which only looks north.
+static inline float across(float3 eye, float2 player, float foot) {
+    float d=eye.x-player.x;
+    return sign(d)*max(abs(d)-2.f,0.f)/(eye.y-foot);
+}
 static inline bool canopyGap(float3 p,float3 eye,float2 player,float4 other) {
     float2 q=p.xz+p.y*float2(.7f,.4f);
     float radius=1.02f+.62f*rimNoise(q*4.3f)+.24f*rimNoise(q*13.f+5.f);
@@ -42,7 +47,7 @@ static inline bool canopyGap(float3 p,float3 eye,float2 player,float4 other) {
     for (int i=0;i<2;++i) {
         float2 who=i?other.xy:player;
         float reach=(eye.z-who.y)/(eye.y-1.f);
-        if (length(float2(p.x-who.x,p.z-who.y-(p.y-1.f)*reach))<radius*(i?open:1.f)) return true;
+        if (length(float2(p.x-who.x-(p.y-1.f)*across(eye,player,1.f),p.z-who.y-(p.y-1.f)*reach))<radius*(i?open:1.f)) return true;
     }
     return false;
 }

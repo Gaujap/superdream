@@ -143,7 +143,7 @@ static bool translate(const SDL_Event *e, HostEvent *out) {
       }
       if (e->gbutton.button != SDL_GAMEPAD_BUTTON_RIGHT_STICK && e->gbutton.button != SDL_GAMEPAD_BUTTON_LEFT_STICK) return false;
       out->kind = HostKey;
-      out->code = e->gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK ? SDLK_F1 : SDLK_F3;
+      out->code = e->gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_STICK ? SDLK_F14 : SDLK_F3;  // F14: the host decides, see camera() in Player.swift
       return true;
     case SDL_EVENT_GAMEPAD_ADDED:
       for (int i = 0; i < Pads; i++) if (!pads[i]) { pads[i] = SDL_OpenGamepad(e->gdevice.which); break; }
@@ -186,7 +186,7 @@ bool hostPoll(HostEvent *out) {
   return false;
 }
 
-int hostKeys(bool letters, float *x, float *y) {
+int hostKeys(bool letters, bool triggers, float *x, float *y) {
   const bool *down = SDL_GetKeyboardState(NULL);
   int keys = 0;
   *x = *y = 0;
@@ -215,8 +215,8 @@ int hostKeys(bool letters, float *x, float *y) {
     MAP(LEFT_SHOULDER, KeyL); MAP(RIGHT_SHOULDER, KeyR);
     MAP(DPAD_UP, KeyUp); MAP(DPAD_DOWN, KeyDown); MAP(DPAD_LEFT, KeyLeft); MAP(DPAD_RIGHT, KeyRight);
 #undef MAP
-    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 12000) keys |= KeyL;
-    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 12000) keys |= KeyR;
+    if (triggers && SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 12000) keys |= KeyL;
+    if (triggers && SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 12000) keys |= KeyR;
     float ax = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX) / 32767.f, ay = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY) / 32767.f;
     float r = hypotf(ax, ay);
     const float dead = 0.24f;
@@ -228,6 +228,27 @@ int hostKeys(bool letters, float *x, float *y) {
   if ((keys & (KeyLeft | KeyRight)) == (KeyLeft | KeyRight)) keys &= ~(KeyLeft | KeyRight);
   if ((keys & (KeyUp | KeyDown)) == (KeyUp | KeyDown)) keys &= ~(KeyUp | KeyDown);
   return keys;
+}
+
+// The right half of the pads, for the camera: the stick, right trigger less left trigger, and whether the stick is pressed.
+bool hostCamera(float *x, float *y, float *zoom) {
+  bool pressed = false;
+  *x = *y = *zoom = 0;
+  for (int i = 0; i < Pads; i++) {
+    SDL_Gamepad *p = pads[i];
+    if (!p) continue;
+    float ax = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHTX) / 32767.f, ay = SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHTY) / 32767.f, r = hypotf(ax, ay);
+    const float dead = 0.2f;
+    if (r > dead) {
+      float k = SDL_min((r - dead) / (0.95f - dead), 1) / r;
+      *x = ax * k;
+      *y = ay * k;
+    }
+    float z = (SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) - SDL_GetGamepadAxis(p, SDL_GAMEPAD_AXIS_LEFT_TRIGGER)) / 32767.f;
+    if (fabsf(z) > 0.12f) *zoom = z;
+    pressed |= SDL_GetGamepadButton(p, SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+  }
+  return pressed;
 }
 
 bool hostTurbo(void) {
