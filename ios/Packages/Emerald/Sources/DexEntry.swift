@@ -20,7 +20,10 @@ final class DexEntry {
     var name: String { Duel.text(state.registration.subject) }
     var heading: String { Duel.text(state.heading) }
     var number: String { String(format: "№%03d", state.registration.number) }
-    var category: String { Duel.text(state.registration.category) + " " + Duel.text(state.suffix) }
+    var category: String {
+      let kind = Duel.text(state.registration.category), pokemon = Duel.text(state.suffix)
+      return Speech.french ? pokemon + " " + kind : kind + " " + pokemon
+    }
     var types: String {
       [Duel.text(state.primary), Duel.text(state.secondary)].filter { !$0.isEmpty }.joined(
         separator: " / ")
