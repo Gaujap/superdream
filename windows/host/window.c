@@ -43,6 +43,7 @@ void hostClose(void) {
   SDL_RemoveEventWatch(watch, NULL);
   if (window) SDL_DestroyWindow(window);
   window = NULL;
+  SDL_ResetKeyboard();  // The release of a key that is down now goes nowhere.
 }
 
 void hostEnd(void) {

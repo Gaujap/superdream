@@ -386,6 +386,26 @@ struct TextLayout {
   }
 }
 
+extension NSAttributedString {
+  /// isEqual(to:) of Foundation on Windows traps as soon as both strings are the same, for example when a label with a coloured
+  /// name is laid out again.
+  func sameLook(as other: NSAttributedString) -> Bool {
+    guard length == other.length, string == other.string else { return false }
+    func same(_ a: Any, _ b: Any) -> Bool {
+      if let x = a as? AnyHashable, let y = b as? AnyHashable { return x == y }
+      return (a as AnyObject) === (b as AnyObject)
+    }
+    var at = 0
+    while at < length {
+      var r = NSRange(), q = NSRange()
+      let x = attributes(at: at, effectiveRange: &r), y = other.attributes(at: at, effectiveRange: &q)
+      guard x.count == y.count, x.allSatisfy({ k, v in y[k].map { same(v, $0) } ?? false }) else { return false }
+      at = max(at + 1, min(NSMaxRange(r), NSMaxRange(q)))
+    }
+    return true
+  }
+}
+
 // MARK: - Drawing strings
 
 public struct NSStringDrawingOptions: OptionSet, Sendable {
@@ -462,7 +482,7 @@ extension String {
   open var attributedText: NSAttributedString? {
     get { rich ?? plain.map { NSAttributedString(string: $0, attributes: [.font: font!, .foregroundColor: textColor!]) } }
     set {
-      if let newValue, let rich, newValue.isEqual(to: rich) { return }
+      if let newValue, let rich, newValue.sameLook(as: rich) { return }
       (plain, rich) = (newValue == nil ? nil : plain, newValue?.copy() as? NSAttributedString)
       changed()
     }

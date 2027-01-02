@@ -331,9 +331,13 @@ static bool mailOperation(const GameReadPort *c, unsigned task, StorageState *s,
     if (word(c, windows) != 0x1b0f0200) return false;
     if (fn == inboxSetup) return busy(s);
     if (fn == mailPrinter && word(c, afterPrint) == personalQuestion) {
-        if (word(c, printer) < str4 || word(c, printer) > str4+27) return false;
-        for (int i = 0; i < 27; i++)
-            if (byte(c, str4+i) != byte(c, 0x0827681a+i)) return false;
+        int length = 0;
+        for (; length < 96; length++) { // the English question has 26 letters
+            unsigned b = byte(c, str4+length);
+            if (b != byte(c, 0x0827681a+length)) return false;
+            if (b == 255) break;
+        }
+        if (length == 96 || word(c, printer) < str4 || word(c, printer) > str4+length+1) return false;
         s->ready = false;
         return personalPage(c, s, actions);
     }

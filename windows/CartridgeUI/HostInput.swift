@@ -61,4 +61,8 @@ import simd
   var hostShowsOriginal: Bool { get }
   /// Saves the place and stops clock and sound until GameSession.resume().
   func hostPause()
+  /// The name of the present place, for the player's own list. Empty where there is none.
+  var hostPlace: String { get }
+  /// The live save memory of the cartridge.
+  var hostBattery: Data? { get }
 }

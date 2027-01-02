@@ -4664,7 +4664,7 @@
     },
     "ios/Packages/Emerald/Sources/Storage.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "309e9168b3779b33c3f652c39986722d325f2ca1a0d9a0b41916e2467bb4f610",
+      "sha256": "527fe793019c7546ce345112ea1803596deb50bf8c27bcc8c514065474c8793a",
       "source": "ios/Packages/Emerald/Sources/Storage.c"
     },
     "ios/Packages/Emerald/Sources/Storage.h": {
@@ -5609,7 +5609,7 @@
     },
     "windows/CartridgeUI/HostInput.swift": {
       "license": "MIT",
-      "sha256": "0b821363b9d2db6dcab5b83ef3d1fc733e8dc8d60c53d131e57d9cc084cf6cf7",
+      "sha256": "77e43768a37fd1da1a4b7a33e1033ae4d3436584254034ab3ee51620e87f015c",
       "source": "windows/CartridgeUI/HostInput.swift"
     },
     "windows/CartridgeUI/Library.swift": {
@@ -5679,7 +5679,7 @@
     },
     "windows/Emerald/Windows.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "51fbb9ff23eaa531fcd2ca4b11e4470050d0aad31bbd4e0131a26485074483d9",
+      "sha256": "dbd7db993f915327fc485c89cbf529251c6ece69c4c746e993b56b1d8499b08e",
       "source": "windows/Emerald/Windows.swift"
     },
     "windows/Emerald/include/GameBridge.h": {
@@ -5699,7 +5699,7 @@
     },
     "windows/README.md": {
       "license": "MIT",
-      "sha256": "a71225b18fbdde4fd29e88817619b708e0f4e82fea6c48014c342a98b5e268a9",
+      "sha256": "c0f4acaa6a9f6ff5d489bcb0daf6a3c804902f2630ede1fe0b1b7becd9f0c4aa",
       "source": "windows/README.md"
     },
     "windows/Shims/AVFAudio/AVAudioEngine.swift": {
@@ -6384,7 +6384,7 @@
     },
     "windows/Shims/UIKit/UIText.swift": {
       "license": "MIT",
-      "sha256": "6c19efe79d9bee373a0e79c684d932ea42f2354ef2a6e152b6e2fcb1183f4194",
+      "sha256": "a607ac3fd14de8b753ca04c59911b53fd2a43c1ae068d3df714b81ce0b746ab0",
       "source": "windows/Shims/UIKit/UIText.swift"
     },
     "windows/Shims/UIKit/UITraits.swift": {
@@ -6517,9 +6517,14 @@
       "sha256": "bf903e123f0b5bc666765e45c951ce5a63db367db2aeeb154040536a2baeb030",
       "source": "windows/host/Options.swift"
     },
+    "windows/host/Places.swift": {
+      "license": "MIT",
+      "sha256": "2eebb5e29ca58e46f14b0066b42fae98c120e51a6b52ca4ad024a416b9e6ee5e",
+      "source": "windows/host/Places.swift"
+    },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "091c93c6901b6a710819c30b59bf3d95ea84aeb2fd358969d6ca26250774b926",
+      "sha256": "4357498020f005f359bf30d3890919a0efed34363de5944802199a59e1107e51",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -6594,7 +6599,7 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "3bae87267d07e56204c7390396b2ee92831b58a87377a26b82b38c6ead0b62d9",
+      "sha256": "4dd9a71adbd192b17606fea5e3eae0642ab89f2ce488db012af8329408331f5f",
       "source": "windows/host/window.c"
     },
     "windows/language/french.py": {
@@ -6609,7 +6614,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "eb70e4e36637ce036d32b8df8d5f71508bba0fc7dcff154c163185384511bcda",
+      "sha256": "8e938e8ad321c1d24b32aa83aedfe8998fe5a5f9a8a62b472f6150003904719c",
       "source": "windows/language/interface.tsv"
     },
     "windows/package.py": {

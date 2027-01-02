@@ -60,7 +60,7 @@ keys: states (`F5`/`F9`, slots `F6`/`F7`, undo `Shift+F9`), fast forward (`Tab`)
 
 `superdream.exe game.gba --fullscreen` needs no keyboard. R3 changes between the original and the 3D picture, L3 toggles 4x
 fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. The guide button with Select, or the
-touchpad of a DualSense, opens a pause menu for the picture (sharpness, shadows, rate), the volume and the speed. Dialogs answer to the D-pad, A and B. `--fullscreen` also hides the touch controls and
+touchpad of a DualSense, opens a pause menu for the picture (sharpness, shadows, rate), the volume and the speed, and five places to save and load at any time. Dialogs answer to the D-pad, A and B. `--fullscreen` also hides the touch controls and
 gives the original picture the whole height. After a reset of the graphics card the program starts again where it was. `superdream.exe --install`
 downloads and verifies the graphics without a dialog.
 
@@ -81,6 +81,7 @@ Everything is below `%LOCALAPPDATA%\SuperdreamPort`, or the folder in `SD_DATA`.
 | `States/<sha1>/` | Save states of the classic player |
 | `Packs/` | Installed 3D graphics, about 750 MB |
 | `Models/` | Put your own `.glb` models here, named `25.glb` or `Pikachu.glb`. The next start installs them and writes `report.txt` |
+| `Places/<sha1>/` | Places kept from the pause menu, each a state with its battery save. 0 is the moment before the last loading |
 | `picture.json` | What the pause menu changes |
 | `superdream.json`, `classic.ini` | Settings and the last game |
 

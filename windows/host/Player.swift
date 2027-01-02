@@ -19,7 +19,8 @@ import UIKit
   private var next: Next?
   private var focused = true, shown = true, resigned = false, menu = false, automatic: Bool
   private var turboToggle = false
-  private var turnOver = false, settling = false
+  /// From the start: a game that was loaded from the menu must not get the button that chose it.
+  private var turnOver = false, settling = true
   private var quality = Quality.load(), opened = 0
   private var realLast = 0.0, virtualClock = 0.0
   private var scale = 1.0
@@ -88,6 +89,9 @@ import UIKit
       if automatic { throw error }
       // The battery save is already on disk. Only the exact place is lost.
       _ = ask("Your exact place could not be stored", "Progress that you saved inside the game is safe.\n\n\(error.localizedDescription)", icon: .warning, ["Close"])
+    }
+    if let i = wanted {
+      do { try places.bring(i) } catch { _ = ask("The place was not loaded", error.localizedDescription, icon: .warning, ["Close"]) }
     }
     return next ?? .quit
   }
@@ -245,7 +249,28 @@ import UIKit
 
   private var panel: PausePanel?
   private var held = 0, repeatAt = 0.0
-  private enum Row: CaseIterable { case go, look, detail, shadows, rate, volume, turbo, other, leave }
+  /// The place that the two rows show, the row that waits for a second press, and the place to open after the game was closed.
+  private var place = (keep: 1, bring: 1), armed: Row?, wanted: Int?, done = false
+  private lazy var places = Places(digest: game.slot)
+  private var described = [Int: String]()
+  private func describe(_ i: Int) -> String {
+    if let text = described[i] { return text }
+    let name = i == 0 ? InterfaceText.translate("Before loading") : "\(i)"
+    var text = name + "  ·  " + InterfaceText.translate("empty")
+    if let n = places.note(i) {
+      let d = Calendar.current.dateComponents([.day, .month, .hour, .minute], from: n.date)
+      let when = String(format: "%02d/%02d %02d:%02d", d.day ?? 0, d.month ?? 0, d.hour ?? 0, d.minute ?? 0)
+      text = [name, n.place, when].filter { !$0.isEmpty }.joined(separator: "  ·  ")
+    }
+    described[i] = text
+    return text
+  }
+  private func keepPlace() throws {
+    let host = controller as? HostGame
+    try places.keep(place.keep, place: host?.hostPlace ?? "", battery: host?.hostBattery)
+    described[place.keep] = nil
+  }
+  private enum Row: CaseIterable { case go, keep, bring, look, detail, shadows, rate, volume, turbo, other, leave }
   private var rows: [Row] { Row.allCases.filter { $0 != .other || !options.fullscreen } }
 
   private func showMenu() {
@@ -264,6 +289,7 @@ import UIKit
     }
     controller.view.addSubview(p)
     panel = p
+    (armed, done, described) = (nil, false, [:])
     held = Int(hostMenuKeys())
     draw(p, 0)
   }
@@ -287,6 +313,8 @@ import UIKit
     p.show(rows.map { row in
       switch row {
       case .go: PauseItem(t("Continue"))
+      case .keep: PauseItem(t("Save here"), armed == .keep ? t("A again: replace") : done ? "\(place.keep)  ·  " + t("saved") : describe(place.keep))
+      case .bring: PauseItem(t("Load"), armed == .bring ? t("A again: load") : describe(place.bring))
       case .look: PauseItem(t("Picture"), t((controller as? HostGame)?.hostShowsOriginal == true ? "Original" : "3D"))
       case .detail: PauseItem(t("Sharpness"), t(Quality.details[quality.detail].name))
       case .shadows: PauseItem(t("Shadows"), t(Quality.shades[quality.shadows].name))
@@ -300,8 +328,28 @@ import UIKit
   }
 
   private func choose(_ row: Row) {
+    func confirmed() -> Bool {
+      if armed == row { armed = nil; return true }
+      armed = row
+      if let panel { draw(panel, panel.cursor) }
+      return false
+    }
     switch row {
     case .go: closeMenu()
+    case .keep:
+      guard !done, places.note(place.keep) == nil || confirmed() else { return }
+      do { try keepPlace(); done = true; place.bring = place.keep } catch { _ = ask("The place was not saved", error.localizedDescription, icon: .warning, ["Close"]) }
+      if let panel { draw(panel, panel.cursor) }
+    case .bring:
+      guard places.note(place.bring) != nil, confirmed() else { return }
+      do {
+        // The present becomes place 0, except when that is the one to load.
+        let host = controller as? HostGame
+        if place.bring != 0 { try places.keep(0, place: host?.hostPlace ?? "", battery: host?.hostBattery) }
+        wanted = place.bring
+        open(game.url.path)
+        closeMenu()
+      } catch { _ = ask("The place was not loaded", error.localizedDescription, icon: .warning, ["Close"]) }
     case .leave: next = .quit; closeMenu()
     case .other:
       if let path = pick(from: game.url.deletingLastPathComponent().path) { open(path) }
@@ -313,6 +361,8 @@ import UIKit
   private func change(_ row: Row, _ by: Int) {
     func step(_ now: Int, _ count: Int) -> Int { (now + by + count) % count }
     switch row {
+    case .keep: place.keep = 1 + step(place.keep - 1, Places.count); done = false
+    case .bring: place.bring = step(place.bring, Places.count + 1)
     case .look: turnOver = true; return closeMenu()
     case .detail: quality.detail = step(quality.detail, Quality.details.count)
     case .shadows: quality.shadows = step(quality.shadows, Quality.shades.count)
@@ -332,6 +382,7 @@ import UIKit
     var fresh = keys & ~held
     if fresh != 0 { repeatAt = now + 0.4 } else if keys & 15 != 0, keys == held, now >= repeatAt { (fresh, repeatAt) = (keys & 15, now + 0.11) }
     held = keys
+    if fresh & 47 != 0 { armed = nil }
     if fresh & 32 != 0 { return closeMenu() }
     if fresh & 16 != 0 { return choose(rows[p.cursor]) }
     if fresh & 3 != 0 { draw(p, (p.cursor + (fresh & 2 != 0 ? 1 : rows.count - 1)) % rows.count) }
