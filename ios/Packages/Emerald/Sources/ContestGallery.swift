@@ -24,7 +24,7 @@ final class ContestGallery {
   }
 
   private lazy var catalog = SpeciesAppearance.Catalog(
-    directory: content.appendingPathComponent("dex"))
+    directory: RealPokemon.dex(content))
   private var subject: ContestPainting.Subject?
   private(set) var page: Page?
   private var target: Int32?

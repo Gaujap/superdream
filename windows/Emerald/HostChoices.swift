@@ -15,13 +15,16 @@ public struct HostChoice: Sendable {
 @MainActor public enum HostChoices {
   /// One line for each part, in the order of the menu.
   public static let all: [HostChoice] = [
-  ]
+    RealPokemon.choice,
+    ReplacedSound.music, ReplacedSound.cries,
+  ] + ExpansionBattles.choices
 
   private static var chosen = [String: Int]()
   private static var file: URL?
   /// Reads and applies the remembered values. Called before a game opens. SD_CHOICES="id=1,other=0" overrides them in tests.
   public static func load(_ url: URL) {
     file = url
+    RealPokemon.folder = ProcessInfo.processInfo.environment["SD_POKEMON"].map { URL(fileURLWithPath: $0) } ?? url.deletingLastPathComponent().appendingPathComponent("Pokemon")
     chosen = (try? JSONDecoder().decode([String: Int].self, from: Data(contentsOf: url))) ?? [:]
     for pair in (ProcessInfo.processInfo.environment["SD_CHOICES"] ?? "").split(separator: ",") {
       let p = pair.split(separator: "=")

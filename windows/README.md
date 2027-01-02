@@ -67,6 +67,16 @@ downloads and verifies the graphics without a dialog.
 `windows/language/hack.py` does the same for a changed Emerald with public sources: it translates what the two games share. The result
 belongs beside the map, as `hacks/NAME.text`.
 
+The battles of a game built from pokeemerald-expansion have a reader of their own, `windows/Emerald/include/ExpansionBattle.h`. It tells
+them in the words of Emerald, and the 3D scene stays as it is. `windows/language/expansion.py` writes the one table that it needs,
+`ExpansionTable.h`, from the public sources. What the reader does not know (link battles, the Safari zone, the Frontier, the bag and the
+team) shows the game's own picture. "3D battles" in the pause menu turns it off.
+
+Species without a model in Emerald come from `hacks/NAME.species`, which the same script begins. Each line has the number of the species
+in that game, its national number, its name, and then a folder below `dex` of the graphics, or below `Dex` of the data folder, and one for
+its rare colours. Such a folder is a pack like all others, with a `manifest.json` of its own. Without one the picture of the cartridge
+stands in the scene and turns to the camera. It is made on the player's computer, in `Boards1` of the game's data folder.
+
 `python windows/avatar.py superdream.exe` generates the optional May avatar from the installed graphics and adds it as a layer.
 
 ## Data
@@ -118,3 +128,8 @@ Read [LICENSING.md](../LICENSING.md), [TRADEMARKS.md](../TRADEMARKS.md) and
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) first. The Emerald code and graphics are for noncommercial use,
 and the superdream name is reserved: a build that you pass on needs a name of its own.
 [INTEGRATION.md](INTEGRATION.md) explains how the iOS sources are adapted.
+
+## Music and cries of Alpha Sapphire
+
+`python windows/audio.py "Pokemon Alpha Sapphire.cci"` takes them from your own decrypted copy of the game. Then the pause menu offers them under
+**More options**. See [`Audio/README.md`](Audio/README.md).

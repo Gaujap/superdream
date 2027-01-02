@@ -106,8 +106,12 @@ final class PairEffects {
       let side: Float = source % 2 == 0 ? 1 : -1
       lane = Lane(PairedBattle.marks[source], PairedBattle.marks[target], side)
       let slot = user.moves.first { $0.id == state.move }
+      var known: BattleBeat.Move?
+      #if os(Windows)
+      known = ExpansionBattles.style(state.move)
+      #endif
       guard let label = slot.map({ Duel.text($0.name) }) ?? Duel.calledMove(state.move),
-        let style = BattleBeat.Move.printed(label[...])
+        let style = known ?? BattleBeat.Move.printed(label[...])
       else { return nil }
       beat = BattleBeat(move: style, side: side)
       beat.razorGathering = move == 13 && source == target

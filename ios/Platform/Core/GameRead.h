@@ -14,6 +14,8 @@ typedef struct {
     bool (*reg)(const char *,void *);
 } GameReadPort;
 bool gameReadPort(GameReadPort *out);
+// The changed game that runs, at its own addresses and with its own checksum. False for Emerald. See GameHack.h.
+bool gameReadHack(GameReadPort *out);
 
 // A borrowed view for immediate reads. Acquire again after stepping or restoring.
 const GameReadPort *gameReadFrame(void);

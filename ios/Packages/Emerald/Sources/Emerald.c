@@ -4,6 +4,9 @@
 #include "LilycoveLady.h"
 #include "BagText.h"
 #include "Game.h"
+#ifdef _WIN32
+#include "Expansion.h"
+#endif
 #include <stdlib.h>
 #include <string.h>
 static unsigned byte(unsigned a){return gameReadFrame()->byte(a);}
@@ -173,6 +176,10 @@ int rescueCursor(int mode){
     }
 }
 Combatant rescueCombatant(int side) {
+#ifdef _WIN32
+    Combatant other;
+    if (expansionCombatant(side, &other)) return other;
+#endif
     unsigned a=side?0x020240dc:0x02024084;
     return (Combatant){half(a),byte(a+42),half(a+40),half(a+44),half(a+12),half(a+14),byte(a+36),byte(a+37)};
 }

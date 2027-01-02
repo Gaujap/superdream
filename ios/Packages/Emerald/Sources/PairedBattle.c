@@ -1,6 +1,9 @@
 #include "GameRead.h"
 #include "PairedBattle.h"
 #include "RecordedBattle.h"
+#ifdef _WIN32
+#include "Expansion.h"
+#endif
 
 // BPEE rev 0. battleRead verifies the cartridge, script, controller callbacks,
 // party checksums and the live identity during SwitchInDataUpdate (opcode 4d).
@@ -233,6 +236,9 @@ unsigned pairedBattleTransfer(const PairedBattleFrame *previous) {
 bool pairedBattleRead(PairedBattleFrame *out) {
     if (!out) return false;
     *out = (PairedBattleFrame){0};
+#ifdef _WIN32
+    if (expansionActive()) return expansionPaired(out);
+#endif
     const GameReadPort *c = gameReadFrame();
     if (!c || !c->advanced) return false;
     unsigned flags = c->word(battleType);

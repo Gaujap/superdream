@@ -1392,7 +1392,7 @@ final class Renderer {
         for id in ids {
           var draw = MeadowDraw(
             flags: .init(chunk.material, chunk.tex > 0 ? 1 : 0, chunk.actor, casting ? 1 : 0))
-          var count = chunk.count
+          var count = chunk.actor > 255 ? RealPokemon.count(id, number, chunk.count) : chunk.count
           var a = chunk.vertex
           var b = a
           if chunk.actor > 0 {
@@ -1822,6 +1822,7 @@ final class Renderer {
         && (map != nil
           || (profile?.mapID == Region.town && RegionStream.catalog[Region.route] != nil))
       palettes.removeAll(keepingCapacity: true)
+      RealPokemon.forget()
       actorAliases.removeAll(keepingCapacity: true)
       humanPoses.removeAll(keepingCapacity: true)
       replaced.removeAll(keepingCapacity: true)
@@ -1904,19 +1905,21 @@ final class Renderer {
         statDrop = nil
       }
       var fighterSpecies = [Int32: Int32]()
-      if let event, event.duel.active || doubles != nil {
+      if let event, event.duel.active || doubles != nil || RealPokemon.active {
         var current = Set<URL>()
         if doubles != nil {
           for actor in game.pair.instances {
             fighterSpecies[Int32(12000 + actor.id)] = actor.species
           }
+        } else if !event.duel.active {
+          fighterSpecies = RealPokemon.rescued(poses)
         } else {
           if event.duel.safari == nil { fighterSpecies[event.allySlot] = event.ally.species }
           fighterSpecies[event.foeSlot] = event.foe.species
         }
         for (slot, species) in fighterSpecies {
           let actor = doubles == nil ? event.performer(slot) : game.pair.effects.actor(slot)
-          let appearance = doubles == nil ? event.duel.costumes[slot] : game.pairLooks[slot]
+          let appearance = doubles == nil ? event.duel.costumes[slot] ?? RealPokemon.look(species, event) : game.pairLooks[slot]
           if Duel.builtIn.contains(species) && appearance == nil {
             actorAliases[UInt32(species), default: []].append(slot)
             continue
@@ -1952,6 +1955,7 @@ final class Renderer {
             expressions[slot] =
               [.atlas(.zero)]
               + appearance.materials.map { material -> FacialPose in
+                if let tiles = material.tiles, let uv = RealPokemon.face(path, species, actor, mouth: tiles.feature == .mouth) { return .atlas(uv) }
                 guard let tiles = material.tiles, !(iris && tiles.feature == .eyes) else {
                   return .atlas(.zero)
                 }
@@ -2033,8 +2037,20 @@ final class Renderer {
       // A dex pack's serialized actor can differ from its battle species.
       // Look up joints by pack-local actor and bind to the current pose.
       var rigs = [Int32: (Encounter) -> [Mat]]()
-      if repeatShot == nil, repeatedPair == nil, let event, event.duel.active || doubles != nil {
-        for pack in fighters.values {
+      if repeatShot == nil, repeatedPair == nil, let event, event.duel.active || doubles != nil || RealPokemon.active {
+        for (path, pack) in fighters {
+          if let real = RealPokemon.motion(path) {
+            for slot in fighterPoses[ObjectIdentifier(pack)] ?? [] where poses[slot] != nil {
+              guard let id = fighterSpecies[slot] else { continue }
+              rigs[slot] = { RealPokemon.palette(real, id, $0) }
+              palettes[slot] = RealPokemon.play(slot, real, id, doubles == nil ? event.performer(slot) : game.pair.effects.actor(slot))
+              BattleStage.observe(
+                slot, id, doubles == nil ? event.duel.costumes[slot] ?? RealPokemon.look(id, event) : game.pairLooks[slot], palettes[slot]!,
+                size: doubles == nil ? 1 : game.pairLooks[slot]?.pack.pairScale ?? 1,
+                hold: doubles == nil ? event.shot != nil : game.pair.effects.performer != nil)
+            }
+            continue
+          }
           guard let slots = fighterPoses[ObjectIdentifier(pack)],
             let actor = pack.scene.chunks.first?.actor,
             let joints = pack.scene.rigs?[String(actor)], !joints.isEmpty, joints.count <= 64
@@ -2284,6 +2300,9 @@ final class Renderer {
       frame.common.clip = ArtDirection.compose(
         frame.common.clip, lens: shotLensScale, rise: elevation)
       camera = frame.common.clip
+      #if os(Windows)
+      ExpansionBattles.face(&poses, &palettes, doubles == nil ? event?.duel.costumes : game.pairLooks, eye: frame.common.eye, time: time)
+      #endif
       if !stage, let profile, profile.tunnel.active {
         profile.tunnel.draw(&ink, quiet: quiet)
       } else if !stage, let profile, map?.indoor != true || profile.surf.waterVisible {

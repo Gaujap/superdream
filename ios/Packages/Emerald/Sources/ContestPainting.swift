@@ -23,7 +23,7 @@ final class ContestPainting {
   }
 
   private lazy var catalog = SpeciesAppearance.Catalog(
-    directory: content.appendingPathComponent("dex"))
+    directory: RealPokemon.dex(content))
   private(set) var page: Page?
   private var dismiss = false
 

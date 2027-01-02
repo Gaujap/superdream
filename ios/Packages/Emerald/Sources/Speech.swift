@@ -41,6 +41,10 @@ enum Speech {
     }
     if let r = text.range(of: " envoie ") { return text[..<r.lowerBound] + " sent out " + text[r.upperBound...] }
     if text.hasPrefix("En avant") || text.hasPrefix("Attaque, ") || text.hasPrefix("L’ennemi est faible!") { return "Go! " + text }
+    #if os(Windows)
+    if text.hasSuffix("! Go!"), expansionActive() { return "Go! " + text }
+    if expansionActive(), let r = text.range(of: " envoyé par ") ?? text.range(of: " envoyés par ") { return text[r.upperBound...].dropLast() + " sent out " + text }
+    #endif
     if text.hasPrefix("Que doit") { return "What will" }
     if text.contains("apparaît") || text.contains("apparaissent") { return text + " appeared" }
     if text.hasSuffix(" est K.O.!") { return String(text.dropLast(10)) + " fell!" }
