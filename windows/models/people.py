@@ -92,10 +92,10 @@ def smooth(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2
 
 
 def pitcher(b, scale):
-    """The throw of the battle. The ball leaves the hand at the seventh pose. The engine bends this body as it did its own; that is taken out first."""
-    ticks = [0, 6, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54]; times = [46, 50, 58, 64, 66.5, 68.5, 71, 73, 75, 77, 79, 82, 88]; out = []; grip = []; seen = used(b)
+    """The throw of the battle. The ball leaves the hand at the seventh pose, and the last one stays on the field. The engine bends this body as it did its own; that is taken out first."""
+    ticks = [0, 6, 12, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54]; times = [46, 50, 58, 64, 66.5, 68.5, 71, 73, 75, 77, 79, 80, 82]; out = []; grip = []; seen = used(b)
     for k, t in zip(ticks, times):
-        W = b.frame(1, t); p, q = skin(b.m, W); hand = b.joint(W, "RHandEX") * scale; p = p * scale; low = p[seen, 1].min(); p[:, 1] -= low; hand[1] -= low; drive = smooth(k, 14, 32) * (1 - smooth(k, 36, 58))
+        W = b.frame(1, t); p, q = skin(b.m, W); rest = {50: .5, 54: 1}.get(k); p, q = mix((p, q), b.shape(4, 0), rest) if rest else (p, q); hand = b.joint(W, "RHandEX") * scale; p = p * scale; low = p[seen, 1].min(); p[:, 1] -= low; hand[1] -= low; drive = smooth(k, 14, 32) * (1 - smooth(k, 36, 58))
         def undo(v): y = v[:, 1] + smooth(v[:, 1], .04, .78) * .045 * drive; z = v[:, 2] - smooth(y, .13, 1.34) * .13 * drive - smooth(np.abs(v[:, 0]), .07, .19) * (1 - smooth(v[:, 1], .2, .81)) * np.sign(v[:, 0]) * (.09 + .11 * drive); return np.stack([v[:, 0], y, z], 1)
         out.append((undo(p) / scale, q)); hand[2] -= .13 * drive * smooth(hand[1], .13, 1.34); grip.append(hand.tolist())
     return out, grip
@@ -117,7 +117,7 @@ def write(folder, b, poses, scale, actor=1, count=None, extra=None, **more):
     for x in b.m["meshes"]:
         u = b.unit(mats[x["material"]]); key = (u["texture"], tuple(w == 3 for w in u["wrap"]), bool(tested(mats[x["material"]]))); groups.setdefault(key, []).append((x, u, at)); at += len(x["position"])
     data = bytearray(); chunks = []; count = count or len(poses)
-    def chunk(uv, shapes, index, tex, tint=160):
+    def chunk(uv, shapes, index, tex, tint=160 if actor > 1 else 146):
         v = np.zeros(len(uv), dtype=[("p", "<i2", 3), ("uv", "<i2", 2), ("n", "u1", 3), ("z", "u1"), ("c", "u1", 3), ("y", "u1"), ("x", "u1", 2)]); v["uv"] = np.clip(np.floor(uv * 1024 + .5), -32768, 32767); v["c"] = tint; start = len(data)
         for p, n in shapes: v["p"] = np.round(p * scale * 768); v["n"] = np.clip(np.round(128 + 127 * n), 0, 255); data.extend(v.tobytes())
         chunks.append({"vertex": start, "start": len(data), "count": len(index), "stride": len(v) * 20, "poses": count, "tex": tex, "actor": actor, "material": 8, "left": -1, "right": 1, "near": -1, "far": 1.5, "top": 1.95}); data.extend(index.astype("<u4").tobytes())
