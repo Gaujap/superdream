@@ -95,8 +95,12 @@ public final class CGImageSource: @unchecked Sendable {
 }
 
 public func CGImageSourceCreateWithData(_ data: CFData, _ options: CFDictionary?) -> CGImageSource? { CGImageSource(data) }
+/// The host may put another picture in the place of a file.
+nonisolated(unsafe) public var hostPicture: (String) -> String? = { _ in nil }
+
 public func CGImageSourceCreateWithURL(_ url: CFURL, _ options: CFDictionary?) -> CGImageSource? {
-  (try? Data(contentsOf: url)).flatMap { CGImageSource($0) }
+  if let other = hostPicture((url as URL).path) { return CGImageSourceCreateWithURL(URL(fileURLWithPath: other) as CFURL, options) }
+  return (try? Data(contentsOf: url)).flatMap { CGImageSource($0) }
 }
 public func CGImageSourceGetCount(_ source: CGImageSource) -> Int { source.count }
 public func CGImageSourceGetType(_ source: CGImageSource) -> CFString? { source.identifier }

@@ -69,7 +69,7 @@ def flame(mat, mats, tex, solid, size=128):
 
 
 def blending(mat): return mat["commands"].get(0x101, [0x1010000])[-1]
-def dropped(mat): return mat["fragment"].startswith("FireSten") or blending(mat) >> 20 & 15 in (0, 1) and blending(mat) != 0x1010000 or "FireCore_ghos" in mat["fragment"]
+def dropped(mat): return mat["fragment"].startswith("FireSten") or blending(mat) >> 20 & 15 in (0, 1) and blending(mat) != 0x1010000 or "FireCore_ghos" in mat["fragment"] or "uniran_Cell" in mat["fragment"] or mat["name"] == "BodyAErase"
 def blended(mat): return mat["commands"].get(0x101, [0x1010000])[-1] not in (0x1010000,)
 def tested(mat): return mat["commands"].get(0x104, [0x10])[-1] & 1
 
@@ -117,14 +117,22 @@ def irises(image, eye, m, tex):
 
 def build(job):
     national, form, group, rows, game, content, out = job
-    fs = rom3ds.RomFS(game); g = rom3ds.Garc(fs, ARCHIVE); b = 1 + FILES * group; m = gf.model(gf.container(g[b])[0]); bones = m["bones"]
-    sheets = [dict(gf.texture(d) for d in gf.container(g[b + k]) if d[:4] == b"\x13\x12\x04\x15") for k in (1, 2)]
+    fs = rom3ds.RomFS(game); g = rom3ds.Garc(fs, ARCHIVE); b = 1 + FILES * group; home = 1 + FILES * struct.unpack_from("<H", g[0], 4 * (national - 1))[0]
+    def file(k):
+        """A form may leave out what it shares with the first one."""
+        x = g[b + k]; return x if x[:2] == b"PC" and len(x) > 200 and (k or gf.container(x)[0]) else g[home + k]
+    m = gf.model(gf.container(file(0))[0]); bones = m["bones"]
+    sheets = [dict(gf.texture(d) for d in gf.container(file(k)) if d[:4] == b"\x13\x12\x04\x15") for k in (1, 2)]
     packs = {}; motions = {}
     for name, options in CLIPS.items():
-        for file, entry in options:
-            c = packs.setdefault(file, gf.container(g[b + file])); x = gf.motion(c[entry]) if entry < len(c) else None
-            if x and len(x["bones"]) > 1: motions[name] = x; break
+        for place, entry in options:
+            c = packs[place] if place in packs else packs.setdefault(place, gf.container(file(place))); x = gf.motion(c[entry]) if entry < len(c) else None
+            if x and x["bones"]: motions[name] = x; break
     bind = pose(bones)[0]; undo = np.linalg.inv(bind); idle = pose(bones, motions.get("idle"))[0]; P = idle @ undo
+    # A folded wing may be a mesh of its own, and the open one shrunk to nothing. Such joints stand as the nearest sound one.
+    at = {x["name"]: i for i, x in enumerate(bones)}; parent = [at.get(x["parent"], -1) for x in bones]; gone = np.linalg.det(P[:, :3, :3]) < .03; gone |= np.linalg.svd(P[:, :3, :3], compute_uv=False)[:, -1] < .12
+    for i in range(len(bones)):
+        if gone[i] and parent[i] >= 0: P[i] = P[parent[i]]; idle[i] = P[i] @ bind[i]
     # Only parts that show in the standing pose. An open mouth replaces the closed one when a motion asks for it.
     shown = motions["idle"]["visible"] if "idle" in motions else {}; ever = {n for x in motions.values() for n, v in x["visible"].items() if v.any()}
     mats = {x["name"]: x for x in m["materials"]}; parts = []; lift = .004 * float(np.ptp(np.concatenate([y["position"] for y in m["meshes"]])[:, 1]))
@@ -142,14 +150,19 @@ def build(job):
         if k == "body" and blended(mat): p = p + q * lift  # A decal lies on the skin.
         if x["material"].startswith("FireGeom"): x, p, q, c, B, w = puffs(x, p, B, w, rows[0]["national"], float(np.ptp(np.concatenate([y["position"] for y in m["meshes"]])[:, 1])))
         parts.append({"name": x["name"], "mat": mat, "p": p, "n": q, "c": c, "uv": atlas_uv(x["uv0"], mat["units"][0]), "i": x["indices"], "b": B, "w": w, "kind": k,
-                      "hidden": x["name"] in shown and not shown[x["name"]][0], "ever": x["name"] not in shown or x["name"] in ever})
+                      "hidden": x["name"] in shown and not shown[x["name"]][0] or (w * gone[B]).sum() > .6 * n, "ever": x["name"] not in shown or x["name"] in ever})
     parts = [x for x in parts if x["ever"]]; seen = [x for x in parts if not x["hidden"]] or parts
-    every = np.concatenate([x["p"] for x in seen]); low, high = every.min(0), every.max(0); size = high - low; height = rows[0]["heightDm"]
-    tall = min(2.65, 1.12 * (height / 4) ** .43); scale = min(tall / size[1], max(2.55, tall * 1.85) / max(size[0], size[2])); center = np.array([(low[0]+high[0])/2, low[1], (low[2]+high[2])/2])
+    every = np.concatenate([x["p"] for x in seen]); low, high = every.min(0), every.max(0); size = high - low; height = rows[0]["heightDm"] or max(1, size[1] / 10)  # The model is in centimetres.
+    base = np.linalg.inv(idle); some = [x for x in seen if x["kind"] == "body"] or seen; n = sum(len(x["p"]) for x in some); pick = np.arange(0, n, max(1, n // 500)); sp = np.concatenate([x["p"] for x in some])[pick]
+    def four(v): return np.pad(v, ((0, 0), (0, 4 - v.shape[1])))
+    sb, sw = (np.concatenate([four(x[k]) for x in some])[pick] for k in ("b", "w")); moves = {k: pose(bones, x) @ base for k, x in motions.items()}; reach = {}
+    for k, W in moves.items(): y = np.einsum("nk,fnkj,nj->fn", sw, W[:, sb.astype(int), 1, :], np.pad(sp, ((0, 0), (0, 1)), constant_values=1)); reach[k] = y.min(1), y.max(1)
+    full = min(1.9 * size[1], max([size[1]] + [.8 * float((reach[k][1] - reach[k][0]).max()) for k in ("hurt",) if k in reach]))  # A coiled snake is longer than it looks.
+    tall = min(2.65, 1.12 * (height / 4) ** .43); scale = min(tall / full, max(2.55, tall * 1.85) / max(size[0], size[2])); guide = rows[0].get("bounds"); scale = min(scale, 1.1 * max(guide[1][k] - guide[0][k] for k in range(3)) / max(size)) if guide else scale; floats = min(max(0, low[1]), .35 * size[1]); center = np.array([(low[0]+high[0])/2, low[1] - floats, (low[2]+high[2])/2])
     # Bones that carry weight. Past 64 the lightest joins its parent.
     load = np.zeros(len(bones))
     for x in parts: np.add.at(load, x["b"], x["w"])
-    at = {x["name"]: i for i, x in enumerate(bones)}; parent = [at.get(x["parent"], -1) for x in bones]; into = list(range(len(bones)))
+    into = list(range(len(bones)))
     used = {i for i in range(len(bones)) if load[i] > 0}
     while len(used) > 63:
         i = min(used, key=lambda i: load[i] if parent[i] >= 0 else 1e9); q = parent[i]
@@ -169,10 +182,11 @@ def build(job):
         chunks.append({"vertex": start, "start": ind, "count": 3 if x["hidden"] else len(x["i"]) + 3, "stride": len(v) * 20, "poses": 1, "tex": order.index(key) + 1, "actor": rows[0]["actor"], "material": 8, "left": -20, "right": 36, "near": -20, "far": 36, "top": 20, "skin": skin})
         hidden.append(x["name"])
     # Motions, as the change from the standing pose, in the units of the engine.
-    C = np.eye(4); C[:3, :3] *= scale; C[:3, 3] = -center * scale; D = np.linalg.inv(C); base = np.linalg.inv(idle); clips = {}; blob = bytearray(); eye = next((x["name"] for x in m["materials"] if "Eye" in x["name"] and kind(x) == "body"), None); mouth = next((x["name"] for x in m["materials"] if "Mouth" in x["name"] and kind(x) == "body"), None)
+    C = np.eye(4); C[:3, :3] *= scale; C[:3, 3] = -center * scale; D = np.linalg.inv(C); clips = {}; blob = bytearray(); eye = next((x["name"] for x in m["materials"] if "Eye" in x["name"] and kind(x) == "body"), None); mouth = next((x["name"] for x in m["materials"] if "Mouth" in x["name"] and kind(x) == "body"), None)
     for name, x in motions.items():
-        M = (C @ pose(bones, x) @ base @ D)[:, names, :3]; M = M[:-1] if name in LOOPS and len(M) > 2 else M; f = len(M); peak = np.abs(M).max()
-        q = np.clip(np.round(M / STEP), -32767, 32767).astype("<i2"); faces = np.zeros((f, 4), "<f4")
+        M = (C @ moves[name] @ D)[:, names, :3]; M[:, :, 1, 3] += np.maximum(0, (center[1] - reach[name][0]) * scale - .015)[:, None]  # Nobody sinks into the ground.
+        M = M[:-1] if name in LOOPS and len(M) > 2 else M; f = len(M); peak = np.abs(M).max()
+        step = max(STEP, float(peak) / 32700); q = np.round(M / step).astype("<i2"); faces = np.zeros((f, 4), "<f4")
         for mn, unit, c in x["materials"]:
             for k, want in ((0, eye), (2, mouth)):
                 if mn == want and unit == 0:
@@ -180,21 +194,21 @@ def build(job):
                     if c[3] is not None: faces[:, k] = (rest["move"][0] - c[3][:f]) * (rest["scale"][0] / (2 if rest["wrap"][0] == 3 else 1))
                     if c[4] is not None: faces[:, k+1] = (c[4][:f] - rest["move"][1]) * (rest["scale"][1] / (2 if rest["wrap"][1] == 3 else 1))
         show = np.stack([x["visible"].get(n, np.ones(f + 1, "u1"))[:f] if n in x["visible"] else np.full(f, 1 if n not in shown else shown[n][0]) for n in hidden], 1).astype("u1")
-        clips[name] = {"frames": f, "loop": name in LOOPS, "matrices": len(blob)}; blob += q.tobytes(); blob += b"\0" * (-len(blob) % 4)
+        clips[name] = {"frames": f, "loop": name in LOOPS, "matrices": len(blob), "step": step}; blob += q.tobytes(); blob += b"\0" * (-len(blob) % 4)
         clips[name]["faces"] = len(blob); blob += faces.tobytes()
         if not show.all(): clips[name]["shown"] = len(blob); blob += show.tobytes(); blob += b"\0" * (-len(blob) % 4)
         if name in ("attack", "special"):
             # The blow lands where the head and the limbs are farthest forward, going fast.
             z = (M[..., 2, 3] + M[..., 2, 2] * ((idle[names, 2, 3] - center[2]) * scale) + M[..., 2, 1] * ((idle[names, 1, 3] - center[1]) * scale) + M[..., 2, 0] * ((idle[names, 0, 3] - center[0]) * scale)); clips[name]["hit"] = int(np.argmax(np.percentile(z, 90, axis=1)))
-        if peak / STEP > 32767: clips[name]["clipped"] = float(peak)
     out = pathlib.Path(out); md = out / "motion"; md.mkdir(parents=True, exist_ok=True); key0 = rows[0]["key"]
-    (md / f"{key0}.bin").write_bytes(blob); (md / f"{key0}.json").write_text(json.dumps({"joints": len(names), "step": STEP, "counts": [len(x["i"]) + 3 for x in parts], "clips": clips}))
+    (md / f"{key0}.bin").write_bytes(blob); (md / f"{key0}.json").write_text(json.dumps({"joints": len(names), "counts": [len(x["i"]) + 3 for x in parts], "clips": clips}))
     bounds = [((low - center) * scale).tolist(), ((high - center) * scale).tolist()]; done = []
     for row in rows:
         tex = sheets[1 if row["shiny"] else 0]; tex = {**sheets[0], **tex}; folder = out / row["key"]; folder.mkdir(parents=True, exist_ok=True); atlases = []; images = []
         for i, (name, wrap, k, which) in enumerate(order):
             mat = mats[which] if which else next(x for x in m["materials"] if x["units"] and x["units"][0]["texture"] == name and tuple(x["units"][0]["wrap"]) == wrap and kind(x) == k and not dropped(x)); t = unroll(tex.get(name, np.full((8, 8, 4), 200, "u1")), wrap).copy()
             if k == "fire": f = flame(mat, m["materials"], tex, which.startswith("FireGeom")); t = unroll(f, wrap) if f is not None else t
+            elif "Abetbeton" in mat["fragment"]: k2 = t[..., :1] / 255; t[..., :3] = (np.array([70, 138, 112]) * (1 - k2) + np.array([236, 214, 96]) * k2).astype("u1"); t[..., 3] = 255
             elif not blended(mat) and not tested(mat): t[..., 3] = 255
             elif "Patch" in mat["fragment"]: t = patch(t, mat, tex)
             elif blended(mat): thin = ((t[..., 3] > 8) & (t[..., 3] < 170)).mean() > .2; t[..., 3] = np.where((t[..., 3] > 24) | thin, 255, 0)
@@ -230,6 +244,7 @@ def sheet(x):
 
 def source(row):
     n = row["national"]
+    if row["key"][0] == "x": return ("shiny/" if row["shiny"] else "regular/") + f"{n}.glb"
     if n == 386 and row["form"] != "normal": return f"multiShinyForm/Deoxys_{row['form'].capitalize()}_Form.glb" if row["shiny"] else f"multiform/386-{['normal','attack','defense','speed'].index(row['form'])}.glb"
     return ("shiny/" if row["shiny"] else "regular/") + f"{n}.glb"
 
@@ -273,7 +288,7 @@ def portrait(parts, images, order, file, size=256):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("--game", default="Ultra"); p.add_argument("--content", required=True); p.add_argument("--out", required=True); p.add_argument("--only", default=""); p.add_argument("--jobs", type=int, default=8); o = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("--game", default="Ultra"); p.add_argument("--content", required=True); p.add_argument("--out", required=True); p.add_argument("--only", default=""); p.add_argument("--hack", default="", help="a list of species made by expansion.py: also build those, and name their folders in it"); p.add_argument("--jobs", type=int, default=8); o = p.parse_args()
     old = json.loads((pathlib.Path(o.content) / "dex/manifest.json").read_text("utf-8")); fs = rom3ds.RomFS(o.game); ix = rom3ds.Garc(fs, ARCHIVE)[0]; only = {int(x) for x in o.only.split(",") if x}; sets = {}
     for row in old["packs"].values():
         if only and row["national"] not in only: continue
@@ -285,6 +300,7 @@ def main():
         elif n in (201, 351) and form != "normal": continue  # These keep the models of the project.
         elif n == 201: continue
         jobs.append((n, form, start + k, sorted(rows, key=lambda r: r["shiny"]), o.game, o.content, o.out))
+    if o.hack: jobs = hack(o, ix, only)
     packs = {}; bad = []
     with ProcessPoolExecutor(o.jobs) as pool:
         for job, f in [(j, pool.submit(build, j)) for j in jobs]:
@@ -293,10 +309,35 @@ def main():
     out = pathlib.Path(o.out); known = out / "packs.json"; packs = {**(json.loads(known.read_text()) if known.exists() else {}), **packs}; known.write_text(json.dumps(packs)); print(len(packs), "packs, failed:", bad); finish(out, pathlib.Path(o.content) / "dex", old, packs)
 
 
+def hack(o, ix, only):
+    """The later species and forms that a changed game has. Their folders are called x and the number of the species there."""
+    file = pathlib.Path(o.hack); lines = file.read_text("utf-8").splitlines(); rows = [l.split("\t") for l in lines]; kin = {}; jobs = []; out = []
+    for r in rows:
+        if r[0].isdigit(): kin.setdefault(int(r[1]), []).append(r[2])
+    for r in rows:
+        if not r[0].isdigit(): out.append("\t".join(r)); continue
+        n, name = int(r[1]), r[2]; known = (r + ["", ""])[3]; form = None
+        if 0 < n <= 807 and n != 442 and not known.strip("x").split("-")[0].isdigit() or known.startswith("x") and n != 442:
+            start, count, kind = struct.unpack_from("<HBB", ix, 4 * (n - 1)); first = 1 + (kind >> 1 & 1); more = kind & 4; at = kin[n].index(name) + (n < 387)
+            if "galarian" in name or "hisuian" in name or "paldean" in name: form = None
+            elif name.endswith("_mega_y"): form = first + 1 if more else None
+            elif name.endswith(("_mega", "_mega_x", "_primal", "_alolan", "_zen_mode")): form = first if more else None
+            elif n == 25: form = first + at - 7 if "_cap" in name and first + at - 7 < count else 0
+            elif name.endswith("_female"): form = 1 if kind & 2 else 0
+            elif at == 0 or name.endswith(("_own_tempo", "_active")): form = 0
+            elif more and at < count - (kind >> 1 & 1): form = first + at - 1
+        if form is None: out.append("\t".join(r if n != 442 else r[:3] + [""])); continue
+        key = f"x{r[0]}"; out.append("\t".join([r[0], r[1], name, key, key + "-shiny"]))
+        if only and n not in only: continue
+        row = {"species": n, "national": n, "form": "normal", "actor": 256, "heightDm": 0}; jobs.append((n, name, start + form, [{**row, "key": key, "shiny": False}, {**row, "key": key + "-shiny", "shiny": True}], o.game, o.content, o.out))
+    file.write_text("\n".join(out) + "\n", "utf-8", newline="\n"); return jobs
+
+
 def finish(out, dex, old, packs):
     """The table of all species. What the game does not have keeps the pack of the project."""
     rows = dict(old["packs"]); templates = dict(old.get("templates") or {})
     for key, row in packs.items():
+        if key[0] == "x": continue
         if rows[key]["source"].startswith("appearance"): templates[key] = templates.get(key, rows[key])
         rows[key] = row
     for key in rows:
