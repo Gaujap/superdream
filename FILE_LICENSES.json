@@ -8564,7 +8564,7 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "46cb5e4f17f31e7671d267eff6d50bf3b42bf639ffce32e70276fd5469d0121c",
+      "sha256": "19c4ef1aa13cc16228b957cee0f5893b607fb4f8129c6144b89d8de9551e78b2",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
@@ -8619,12 +8619,12 @@
     },
     "windows/host/dialogs.c": {
       "license": "MIT",
-      "sha256": "4dbf68ee83c3f76fef6cc9a17be03c365d658a64d9ef481c98cb822752496817",
+      "sha256": "9a6d2d842b97d51a4b4c45edc3b82541f069aa0e2ca20cbc6264559469dabb3d",
       "source": "windows/host/dialogs.c"
     },
     "windows/host/include/HostNative.h": {
       "license": "MIT",
-      "sha256": "305dfe3f07a4ccc3f0f8dbde0c76ae718a6b828e8cd33e90b9576d21855cf743",
+      "sha256": "070dd7daadee06917af9b3c1fd9d22d7835c5565fb4b77f05aa61c9f31309bbc",
       "source": "windows/host/include/HostNative.h"
     },
     "windows/host/include/module.modulemap": {
@@ -8676,6 +8676,11 @@
       "license": "MIT",
       "sha256": "8bb6cd7cfce571b6b3ce8d9465bd4d8ae9e97ad1245cc6d5b765449f52d3de96",
       "source": "windows/language/interface.tsv"
+    },
+    "windows/models/README.md": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "93d896aa105f635e3527dffdfaf9aab78c97e841f8708069d2ecc92f35825a64",
+      "source": "windows/models/README.md"
     },
     "windows/models/bch.py": {
       "license": "PolyForm-Noncommercial-1.0.0",
