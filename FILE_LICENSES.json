@@ -2024,7 +2024,7 @@
     },
     "ios/Packages/Emerald/Sources/DexEntry.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4566330268f58277acea52b8fcc824eecd0363ac0020b6d76f46332c1545d345",
+      "sha256": "69831ff81dba9dcd8444e3c3cd6475a743db7f5cc052d2d14a7cb93a014ce56e",
       "source": "ios/Packages/Emerald/Sources/DexEntry.swift"
     },
     "ios/Packages/Emerald/Sources/DexSearch.c": {
@@ -4014,7 +4014,7 @@
     },
     "ios/Packages/Emerald/Sources/Opening.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "fc383863bec3c928db8ae953c07a4fd1269bc1d246074d37763f2b9fc01109d2",
+      "sha256": "07d586703a0e7ef5c26ec46648995e3b8bc49cd86c06e887deeee8a3d49ea4e1",
       "source": "ios/Packages/Emerald/Sources/Opening.swift"
     },
     "ios/Packages/Emerald/Sources/OpeningArt.swift": {
@@ -4494,7 +4494,7 @@
     },
     "ios/Packages/Emerald/Sources/Session.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "5268c7b26cdbde9c05bcb863b5322239e64fe085a6eb640b0acf84a40a95f3c7",
+      "sha256": "41512899ab69240a4262b52e773866455ed77466216a12f83fbf7460d8c1a0f1",
       "source": "ios/Packages/Emerald/Sources/Session.swift"
     },
     "ios/Packages/Emerald/Sources/SeviperRig.swift": {
@@ -8534,7 +8534,7 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "e920fffddcee3cd75c3f63da2c40292af982e99d3c71558bba9cdb79db1941a5",
+      "sha256": "46cb5e4f17f31e7671d267eff6d50bf3b42bf639ffce32e70276fd5469d0121c",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
@@ -8594,7 +8594,7 @@
     },
     "windows/host/include/HostNative.h": {
       "license": "MIT",
-      "sha256": "a127519a7a556b766a922bf2c486b42742e3e8092876f96eb38c531ade6618e5",
+      "sha256": "ccadb30dce0066f3badf160a5fe37f4b7f96c143990b763af0d63b9d532dc055",
       "source": "windows/host/include/HostNative.h"
     },
     "windows/host/include/module.modulemap": {
@@ -8624,7 +8624,7 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "4dd9a71adbd192b17606fea5e3eae0642ab89f2ce488db012af8329408331f5f",
+      "sha256": "0fb3b9a0f9c406566b73359810de1eb3234894bc9ec5d99f31811b7d604f2d7c",
       "source": "windows/host/window.c"
     },
     "windows/language/expansion.py": {
@@ -8634,7 +8634,7 @@
     },
     "windows/language/french.py": {
       "license": "MIT",
-      "sha256": "5cafdb155081ab20cda48054bdf89108076b9fd902bd20158456c3df50604bbe",
+      "sha256": "1e0d254c7750d3f7d3742dcd8422b38a0d55e175bca62ee372c1eaecf1205069",
       "source": "windows/language/french.py"
     },
     "windows/language/hack.py": {
@@ -8644,7 +8644,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "ee611b3c9ff99c2080b6dc7386e77e5fceffe8af39cf8976f964f31a841c6f32",
+      "sha256": "481945e70b580a46d99aa31e6c2b92c1d8f67f2de20e0fa6431932dbf4c39110",
       "source": "windows/language/interface.tsv"
     },
     "windows/models/gf.py": {

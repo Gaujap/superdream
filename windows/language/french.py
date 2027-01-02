@@ -147,6 +147,17 @@ def main():
     fn["src/strings.c"]["gText_PkmnsNickname"] = "{STR_VAR_1}: surnom?$"
     # The English program says "Foe X", the French one "X ennemi". Words that stand well in front of the name.
     for name in ("sText_WildPkmnPrefix", "sText_FoePkmnPrefix"): fn["src/battle_message.c"][name] = "L’ennemi $"
+    # With the words in front, "du {name}" would read "du L’ennemi": "de" and "à" stand well before both.
+    battle = fn["src/battle_message.c"]
+    for name, text in battle.items():
+        battle[name] = re.sub(r"\b(du|au)(?=(?: |\\[nlp])+\{B_\w+NAME_WITH_PREFIX\})", lambda m: {"du": "de", "au": "à"}[m[1]], text)
+    # Labels that the English sources renamed since. The symbols and the French sources have the older names.
+    for f, name, old in (("src/battle_message.c", "sText_GotchaPkmnCaughtPlayer", "sText_GotchaPkmnCaught"),
+                         ("src/battle_message.c", "sText_GotchaPkmnCaughtWally", "sText_GotchaPkmnCaught2"),
+                         ("src/battle_message.c", "gText_MoveInterfacePPType", "gText_MoveInterfacePpType"),
+                         ("src/strings.c", "gText_BoostPP", "gText_BoostPp")):
+        un[f][old] = un[f].pop(name)
+    fn["src/strings.c"]["gText_MayBrendanMatchCallDesc"] = "VOISINAGE$"  # French has one line for each; English has one.
     french_named = collections.defaultdict(dict)
     for f, d in fn.items():
         for k, v in d.items(): french_named[k][f] = v
