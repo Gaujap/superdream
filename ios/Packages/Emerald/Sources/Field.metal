@@ -721,7 +721,7 @@ shadeShore(Varyings in [[stage_in]], constant meadow::Frame &f [[buffer(2)]],
   c = min(c, .68f) + .32 * (1 - exp(-max(c - .68, 0.f) / .32));
   c = meadow::farAir(c, p, f);
   TRANSFORM_NATURE
-  return half4(half3(c), 0.h);
+  return half4(half3(c), half(.5f * d.expression.w * smoothstep(0.f, .25f, in.uv.x)));  // for Ambience.metal
 }
 fragment Shaded shade(Varyings in [[stage_in]],constant Frame &sceneFrame [[buffer(2)]],constant Draw &d [[buffer(3)]],
                     texture2d<half> paint [[texture(0)]],texture2d<half> bake [[texture(1)]],

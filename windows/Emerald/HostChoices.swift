@@ -14,7 +14,7 @@ public struct HostChoice: Sendable {
 
 @MainActor public enum HostChoices {
   /// One line for each part, in the order of the menu.
-  public static let all: [HostChoice] = FreeCamera.choices + [
+  public static let all: [HostChoice] = FreeCamera.choices + Ambience.choices + [
   ]
 
   private static var chosen = [String: Int]()
