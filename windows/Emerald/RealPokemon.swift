@@ -62,6 +62,12 @@ final class RealMotion {
     if let act { add(act, w, &out) }
     return out
   }
+  /// Several moments at once. Their weights add up to one.
+  func blend(_ moments: [Moment]) -> [simd_float4x4] {
+    var out = [simd_float4x4](repeating: simd_float4x4(diagonal: SIMD4(0, 0, 0, 1)), count: index.joints)
+    for m in moments { add(m, m.weight, &out) }
+    return out
+  }
   func face(_ m: Moment, mouth: Bool) -> SIMD2<Float> {
     guard let c = index.clips[m.name] else { return .zero }
     let at = c.faces + frames(c, m.frame).0 * 16 + (mouth ? 8 : 0)
@@ -70,7 +76,7 @@ final class RealMotion {
   func count(_ part: Int, _ m: Moment) -> Int? { index.counts.indices.contains(part) ? shows(part, m) ? index.counts[part] : 3 : nil }
   private func shows(_ part: Int, _ m: Moment) -> Bool {
     guard part < index.counts.count, let c = index.clips[m.name], let s = c.shown else { return true }
-    return data.withUnsafeBytes { $0[s + frames(c, m.frame).0 * index.counts.count + part] != 0 }
+    return data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in raw[s + frames(c, m.frame).0 * index.counts.count + part] != 0 }
   }
 }
 
@@ -184,6 +190,8 @@ enum RealPokemon {
     guard let m = motion(pack), let now = act(m, id, event), m.clip(now.name) != nil else { return nil }
     return m.face(now, mouth: mouth)
   }
+  /// A body outside of a battle, with the moment that decides which of its parts show.
+  static func show(_ slot: Int32, _ m: RealMotion, _ now: RealMotion.Moment) { acts[slot] = (m, now) }
   /// Mouths come as separate parts, open or closed. A hidden part keeps one empty triangle.
   static func count(_ slot: Int32, _ part: Int, _ count: Int) -> Int {
     guard let a = acts[slot] else { return count }

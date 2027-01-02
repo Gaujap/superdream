@@ -99,7 +99,7 @@ struct RoadDeck {
   func place(_ pose: inout Pose, id: Int32, expression: inout SIMD4<Float>) {
     guard active else { return }
     let level: UInt8
-    if id == 255 || id == SurfRide.mount {
+    if id == 255 || id == SurfRide.mount || id == Companion.id {
       level = heroLevel
     } else if id > 1000 && id < 1000 + RoadDeckCount {
       level = Self.floor(levels[Int(id - 1000)])

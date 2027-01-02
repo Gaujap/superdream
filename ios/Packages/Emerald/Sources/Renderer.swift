@@ -624,6 +624,15 @@ final class Renderer {
     spareModels.append((url, pack, bytes))
   }
 
+  private var companion: PreparedModel?
+  /// The model of the companion, loaded away from the game and kept through battles.
+  private func companionReady(_ url: URL, _ town: TownAssets) -> Bool {
+    if companion?.url != url { companion = PreparedModel(url, device: gpu.queue.device, lighting: town) }
+    guard let companion, companion.finished.wait(timeout: .now()) == .success, let model = companion.model else { return false }
+    people[url] = model
+    return true
+  }
+
   private func retirePeople() {
     guard people.count != humanPoses.count else { return }
     for (url, pack) in people where humanPoses[ObjectIdentifier(pack)] == nil {
@@ -1853,6 +1862,9 @@ final class Renderer {
             props[actor.id] = url
           }
         }
+        if !stage, let act = Companion.stage(profile, &poses, regions.ground, time: time, ready: { companionReady($0, town) }) {
+          (props[Companion.id], palettes[Companion.id], expressions[Companion.id]) = (act.pack, act.bones, act.faces.map(FacialPose.atlas))
+        }
         for id in poses.keys where !stage || id == 8135 || id == 8136 {
           let pitching = id == 8135 && (event?.duel.capture?.wallyPitch != nil || event?.wallyIntro?.usesPitch == true)
           guard let url = (pitching ? WallyThrow.directory : props[id]) ?? HumanCatalog.url(for: id, map: profile.mapID, live: poses[id]?.graphic),
@@ -2352,6 +2364,7 @@ final class Renderer {
           profile.pike.draw(&ink, hero: hero.position, source: poses[1002]?.position, quiet: quiet)
         }
         profile.obstacle.draw(&ink, quiet: quiet)
+        Companion.draw(&ink, eye: frame.common.eye, quiet: quiet)
         profile.truck.apply(&frame.common.turf, quiet: quiet)
         profile.caldera.draw(&frame.common.turf, &ink, clip: frame.common.clip, eye: frame.common.eye, wave: &wave, legend: legend.state, quiet: quiet)
         profile.awakening.draw(&frame.common.turf, &ink, clip: frame.common.clip, eye: frame.common.eye, wave: &wave, quiet: quiet)
