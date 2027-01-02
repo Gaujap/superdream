@@ -15,7 +15,7 @@ public struct HostChoice: Sendable {
 @MainActor public enum HostChoices {
   /// One line for each part, in the order of the menu.
   public static let all: [HostChoice] = [
-    RealPokemon.choice,
+    RealPokemon.choice, RealPeople.choice,
     ReplacedSound.music, ReplacedSound.cries,
   ]
 
@@ -25,6 +25,7 @@ public struct HostChoice: Sendable {
   public static func load(_ url: URL) {
     file = url
     RealPokemon.folder = ProcessInfo.processInfo.environment["SD_POKEMON"].map { URL(fileURLWithPath: $0) } ?? url.deletingLastPathComponent().appendingPathComponent("Pokemon")
+    RealPeople.folder = ProcessInfo.processInfo.environment["SD_PEOPLE"].map { URL(fileURLWithPath: $0) } ?? url.deletingLastPathComponent().appendingPathComponent("People")
     chosen = (try? JSONDecoder().decode([String: Int].self, from: Data(contentsOf: url))) ?? [:]
     for pair in (ProcessInfo.processInfo.environment["SD_CHOICES"] ?? "").split(separator: ",") {
       let p = pair.split(separator: "=")

@@ -435,7 +435,7 @@ struct HallCast {
       loaded[pack.directory] = actor
       return actor
     }
-    humans = [try HallHuman(device, directory: root.appendingPathComponent(
+    humans = [try HallHuman(device, directory: RealPeople.home(root).appendingPathComponent(
       page.labels.female ? "humans/89" : "humans/0"))]
   }
 
@@ -449,7 +449,7 @@ struct HallCast {
       humans = previous.humans
     } else {
       humans = try (female ? [90,1] : [1,90]).map { id in
-        try HallHuman(device, directory: root.appendingPathComponent("humans/\(id)"), ride: true)
+        try HallHuman(device, directory: RealPeople.home(root).appendingPathComponent("humans/\(id)"), ride: true)
       }
     }
     actors = try Set(needed).sorted().map { id in

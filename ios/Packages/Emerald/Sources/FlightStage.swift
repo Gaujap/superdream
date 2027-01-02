@@ -25,7 +25,7 @@ private struct FlightMesh {
   init?(_ device: MTLDevice, root: URL, crew: FlyMap.Crew, human: Bool) {
     let graphic = crew.girl ? 92 : 2
     let dex = "dex/\(crew.species)" + (crew.shiny ? "-shiny" : "")
-    let folder = root.appendingPathComponent(human ? "humans/\(graphic)" : dex)
+    let folder = (human ? RealPeople.home(root) : root).appendingPathComponent(human ? "humans/\(graphic)" : dex)
     guard let index = try? Data(contentsOf: folder.appendingPathComponent("scene.json")),
       let scene = try? JSONDecoder().decode(Index.self, from: index),
       let first = scene.chunks.first, scene.bytes > 0, scene.bytes <= 64 << 20,

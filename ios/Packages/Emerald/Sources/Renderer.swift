@@ -1456,6 +1456,7 @@ final class Renderer {
                 b += chunk.stride * (1 + (k + 1) % n)
                 draw.pose.w = frameIndex - floor(frameIndex)
               }
+              RealPeople.run(p, vertex: chunk.vertex, start: chunk.start, stride: chunk.stride, poses: chunk.poses, &a, &b, &draw)
             }
           } else {
             if casting && [1, 6, 7].contains(chunk.material) { continue }
@@ -1734,6 +1735,7 @@ final class Renderer {
       playerPitch = nil
       if let femalePitch, let port = gameReadFrame()?.pointee,
         HumanCatalog.femalePlayer(port) { playerPitch = femalePitch }
+      playerPitch = RealPeople.pitcher(playerPitch) { try? TownAssets(gpu.queue.device, root: $0, lighting: town) }
       if let grip = playerPitch?.scene.grip ?? rescue?.scene.grip {
         if game.pair.rendersBattle { game.pair.stageThrow(grip, &poses) }
         else { profile?.encounter.stageThrow(grip, &poses) }

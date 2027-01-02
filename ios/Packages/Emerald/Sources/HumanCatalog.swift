@@ -34,7 +34,7 @@ enum HumanCatalog {
   }
   #if EMERALD_PACKAGE
   private static let availableCache = GenerationValue(loadAvailable)
-  private static var available: [Int32: URL] { availableCache.value(at: content) }
+  private static var available: [Int32: URL] { RealPeople.over(availableCache.value(at: content)) }
   #else
   private static let available = loadAvailable(content)
   #endif
