@@ -701,8 +701,8 @@ bool fieldScriptLabels(char *labels, size_t capacity) {
       unsigned letter = byte(label + j);
       // The cartridge aligns the price on the right with CLEAR_TO.
       if (menu == menuVending && letter == 0xfc && j + 3 < 32 &&
-          byte(label + j + 1) == 0x13 && byte(label + j + 2) == 72 &&
-          byte(label + j + 3) == 0xb7) {
+          byte(label + j + 1) == 0x13 && (gameLanguageActive() || byte(label + j + 2) == 72 &&
+          byte(label + j + 3) == 0xb7)) {
         letter = 0;
         j += 2;
       }
