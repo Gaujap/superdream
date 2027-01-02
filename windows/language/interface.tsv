@@ -32,6 +32,7 @@ Keep all four moves.	Garder les quatre capacités.
 Keep moves	Garder
 Gives up learning *.	Renonce à apprendre *.
 Try learning * again.	Réessayer d’apprendre *.
+FORGET *	OUBLIER *
 Learn *	Apprendre *
 Forget *	Oublier *
 Teach *	Apprendre *
@@ -125,6 +126,7 @@ Max. HP	PV max.
 Exp. Points	Points Exp.
 Next Lv.	Niv. suiv.
 Lv. *	N. *
+Lv *   ·   Learn *?	N. *   ·   Apprendre * ?
 Lv *	N. *
 *   Lv. *	*   N. *
 * PP	* PP
@@ -687,3 +689,5 @@ The place was not saved	La sauvegarde rapide a échoué
 The place was not loaded	Le chargement a échoué
 More options  ›	Plus d’options  ›
 ‹  Back	‹  Retour
+*’s TRAINER CARD	CARTE DE *
+*'s TRAINER CARD	CARTE DE *

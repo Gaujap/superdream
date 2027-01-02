@@ -179,7 +179,7 @@ final class Session {
     guard !original, profile != nil else { unknownTicks = 0; stranded = false; return }
     if knownPage || field { unknownTicks = 0; stranded = false } else {
       unknownTicks += 1
-      if unknownTicks >= 24 { stranded = true }
+      if unknownTicks >= 90 { stranded = true }  // Closing the PokéNav takes about 50.
     }
   }
   private var knownPage: Bool {
