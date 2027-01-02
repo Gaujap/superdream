@@ -123,8 +123,12 @@ def build(job):
     for name, options in CLIPS.items():
         for file, entry in options:
             c = packs.setdefault(file, gf.container(g[b + file])); x = gf.motion(c[entry]) if entry < len(c) else None
-            if x and len(x["bones"]) > 1: motions[name] = x; break
+            if x and x["bones"]: motions[name] = x; break
     bind = pose(bones)[0]; undo = np.linalg.inv(bind); idle = pose(bones, motions.get("idle"))[0]; P = idle @ undo
+    # A folded wing may be a mesh of its own, and the open one shrunk to nothing. Such joints stand as the nearest sound one.
+    at = {x["name"]: i for i, x in enumerate(bones)}; parent = [at.get(x["parent"], -1) for x in bones]; gone = np.linalg.det(P[:, :3, :3]) < .03; gone |= np.linalg.svd(P[:, :3, :3], compute_uv=False)[:, -1] < .12
+    for i in range(len(bones)):
+        if gone[i] and parent[i] >= 0: P[i] = P[parent[i]]; idle[i] = P[i] @ bind[i]
     # Only parts that show in the standing pose. An open mouth replaces the closed one when a motion asks for it.
     shown = motions["idle"]["visible"] if "idle" in motions else {}; ever = {n for x in motions.values() for n, v in x["visible"].items() if v.any()}
     mats = {x["name"]: x for x in m["materials"]}; parts = []; lift = .004 * float(np.ptp(np.concatenate([y["position"] for y in m["meshes"]])[:, 1]))
@@ -142,14 +146,19 @@ def build(job):
         if k == "body" and blended(mat): p = p + q * lift  # A decal lies on the skin.
         if x["material"].startswith("FireGeom"): x, p, q, c, B, w = puffs(x, p, B, w, rows[0]["national"], float(np.ptp(np.concatenate([y["position"] for y in m["meshes"]])[:, 1])))
         parts.append({"name": x["name"], "mat": mat, "p": p, "n": q, "c": c, "uv": atlas_uv(x["uv0"], mat["units"][0]), "i": x["indices"], "b": B, "w": w, "kind": k,
-                      "hidden": x["name"] in shown and not shown[x["name"]][0], "ever": x["name"] not in shown or x["name"] in ever})
+                      "hidden": x["name"] in shown and not shown[x["name"]][0] or (w * gone[B]).sum() > .6 * n, "ever": x["name"] not in shown or x["name"] in ever})
     parts = [x for x in parts if x["ever"]]; seen = [x for x in parts if not x["hidden"]] or parts
     every = np.concatenate([x["p"] for x in seen]); low, high = every.min(0), every.max(0); size = high - low; height = rows[0]["heightDm"]
-    tall = min(2.65, 1.12 * (height / 4) ** .43); scale = min(tall / size[1], max(2.55, tall * 1.85) / max(size[0], size[2])); center = np.array([(low[0]+high[0])/2, low[1], (low[2]+high[2])/2])
+    base = np.linalg.inv(idle); some = [x for x in seen if x["kind"] == "body"] or seen; n = sum(len(x["p"]) for x in some); pick = np.arange(0, n, max(1, n // 500)); sp = np.concatenate([x["p"] for x in some])[pick]
+    def four(v): return np.pad(v, ((0, 0), (0, 4 - v.shape[1])))
+    sb, sw = (np.concatenate([four(x[k]) for x in some])[pick] for k in ("b", "w")); moves = {k: pose(bones, x) @ base for k, x in motions.items()}; reach = {}
+    for k, W in moves.items(): y = np.einsum("nk,fnkj,nj->fn", sw, W[:, sb.astype(int), 1, :], np.pad(sp, ((0, 0), (0, 1)), constant_values=1)); reach[k] = y.min(1), y.max(1)
+    full = min(1.9 * size[1], max([size[1]] + [.8 * float((reach[k][1] - reach[k][0]).max()) for k in ("hurt",) if k in reach]))  # A coiled snake is longer than it looks.
+    tall = min(2.65, 1.12 * (height / 4) ** .43); scale = min(tall / full, max(2.55, tall * 1.85) / max(size[0], size[2])); guide = rows[0].get("bounds"); scale = min(scale, 1.1 * max(guide[1][k] - guide[0][k] for k in range(3)) / max(size)) if guide else scale; floats = min(max(0, low[1]), .35 * size[1]); center = np.array([(low[0]+high[0])/2, low[1] - floats, (low[2]+high[2])/2])
     # Bones that carry weight. Past 64 the lightest joins its parent.
     load = np.zeros(len(bones))
     for x in parts: np.add.at(load, x["b"], x["w"])
-    at = {x["name"]: i for i, x in enumerate(bones)}; parent = [at.get(x["parent"], -1) for x in bones]; into = list(range(len(bones)))
+    into = list(range(len(bones)))
     used = {i for i in range(len(bones)) if load[i] > 0}
     while len(used) > 63:
         i = min(used, key=lambda i: load[i] if parent[i] >= 0 else 1e9); q = parent[i]
@@ -169,10 +178,11 @@ def build(job):
         chunks.append({"vertex": start, "start": ind, "count": 3 if x["hidden"] else len(x["i"]) + 3, "stride": len(v) * 20, "poses": 1, "tex": order.index(key) + 1, "actor": rows[0]["actor"], "material": 8, "left": -20, "right": 36, "near": -20, "far": 36, "top": 20, "skin": skin})
         hidden.append(x["name"])
     # Motions, as the change from the standing pose, in the units of the engine.
-    C = np.eye(4); C[:3, :3] *= scale; C[:3, 3] = -center * scale; D = np.linalg.inv(C); base = np.linalg.inv(idle); clips = {}; blob = bytearray(); eye = next((x["name"] for x in m["materials"] if "Eye" in x["name"] and kind(x) == "body"), None); mouth = next((x["name"] for x in m["materials"] if "Mouth" in x["name"] and kind(x) == "body"), None)
+    C = np.eye(4); C[:3, :3] *= scale; C[:3, 3] = -center * scale; D = np.linalg.inv(C); clips = {}; blob = bytearray(); eye = next((x["name"] for x in m["materials"] if "Eye" in x["name"] and kind(x) == "body"), None); mouth = next((x["name"] for x in m["materials"] if "Mouth" in x["name"] and kind(x) == "body"), None)
     for name, x in motions.items():
-        M = (C @ pose(bones, x) @ base @ D)[:, names, :3]; M = M[:-1] if name in LOOPS and len(M) > 2 else M; f = len(M); peak = np.abs(M).max()
-        q = np.clip(np.round(M / STEP), -32767, 32767).astype("<i2"); faces = np.zeros((f, 4), "<f4")
+        M = (C @ moves[name] @ D)[:, names, :3]; M[:, :, 1, 3] += np.maximum(0, (center[1] - reach[name][0]) * scale - .015)[:, None]  # Nobody sinks into the ground.
+        M = M[:-1] if name in LOOPS and len(M) > 2 else M; f = len(M); peak = np.abs(M).max()
+        step = max(STEP, float(peak) / 32700); q = np.round(M / step).astype("<i2"); faces = np.zeros((f, 4), "<f4")
         for mn, unit, c in x["materials"]:
             for k, want in ((0, eye), (2, mouth)):
                 if mn == want and unit == 0:
@@ -180,15 +190,14 @@ def build(job):
                     if c[3] is not None: faces[:, k] = (rest["move"][0] - c[3][:f]) * (rest["scale"][0] / (2 if rest["wrap"][0] == 3 else 1))
                     if c[4] is not None: faces[:, k+1] = (c[4][:f] - rest["move"][1]) * (rest["scale"][1] / (2 if rest["wrap"][1] == 3 else 1))
         show = np.stack([x["visible"].get(n, np.ones(f + 1, "u1"))[:f] if n in x["visible"] else np.full(f, 1 if n not in shown else shown[n][0]) for n in hidden], 1).astype("u1")
-        clips[name] = {"frames": f, "loop": name in LOOPS, "matrices": len(blob)}; blob += q.tobytes(); blob += b"\0" * (-len(blob) % 4)
+        clips[name] = {"frames": f, "loop": name in LOOPS, "matrices": len(blob), "step": step}; blob += q.tobytes(); blob += b"\0" * (-len(blob) % 4)
         clips[name]["faces"] = len(blob); blob += faces.tobytes()
         if not show.all(): clips[name]["shown"] = len(blob); blob += show.tobytes(); blob += b"\0" * (-len(blob) % 4)
         if name in ("attack", "special"):
             # The blow lands where the head and the limbs are farthest forward, going fast.
             z = (M[..., 2, 3] + M[..., 2, 2] * ((idle[names, 2, 3] - center[2]) * scale) + M[..., 2, 1] * ((idle[names, 1, 3] - center[1]) * scale) + M[..., 2, 0] * ((idle[names, 0, 3] - center[0]) * scale)); clips[name]["hit"] = int(np.argmax(np.percentile(z, 90, axis=1)))
-        if peak / STEP > 32767: clips[name]["clipped"] = float(peak)
     out = pathlib.Path(out); md = out / "motion"; md.mkdir(parents=True, exist_ok=True); key0 = rows[0]["key"]
-    (md / f"{key0}.bin").write_bytes(blob); (md / f"{key0}.json").write_text(json.dumps({"joints": len(names), "step": STEP, "counts": [len(x["i"]) + 3 for x in parts], "clips": clips}))
+    (md / f"{key0}.bin").write_bytes(blob); (md / f"{key0}.json").write_text(json.dumps({"joints": len(names), "counts": [len(x["i"]) + 3 for x in parts], "clips": clips}))
     bounds = [((low - center) * scale).tolist(), ((high - center) * scale).tolist()]; done = []
     for row in rows:
         tex = sheets[1 if row["shiny"] else 0]; tex = {**sheets[0], **tex}; folder = out / row["key"]; folder.mkdir(parents=True, exist_ok=True); atlases = []; images = []

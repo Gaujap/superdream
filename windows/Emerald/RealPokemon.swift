@@ -4,8 +4,8 @@ import Foundation
 import simd
 
 final class RealMotion {
-  struct Clip: Decodable { let frames: Int; let loop: Bool; let matrices, faces: Int; let shown, hit: Int? }
-  private struct Index: Decodable { let joints: Int; let counts: [Int]; let step: Float; let clips: [String: Clip] }
+  struct Clip: Decodable { let frames: Int; let step: Float; let loop: Bool; let matrices, faces: Int; let shown, hit: Int? }
+  private struct Index: Decodable { let joints: Int; let counts: [Int]; let clips: [String: Clip] }
   private let index: Index, data: Data
   init?(_ base: URL) {
     guard let j = try? Data(contentsOf: base.appendingPathExtension("json")), let i = try? JSONDecoder().decode(Index.self, from: j),
@@ -41,7 +41,7 @@ final class RealMotion {
   private var clips = [String: [simd_float4x4]]()
   private func decoded(_ name: String, _ c: Clip) -> [simd_float4x4] {
     if let known = clips[name] { return known }
-    let count = c.frames * index.joints, step = index.step
+    let count = c.frames * index.joints, step = c.step
     let all = data.withUnsafeBytes { raw in
       (0..<count).map { i in
         func row(_ r: Int) -> SIMD4<Float> {
@@ -133,7 +133,8 @@ enum RealPokemon {
         return played(name, b.contact != nil ? hit + max(0, b.impact) / 2 : min(hit, hit + (b.performanceAge - ripe(b)) / 2))
       }
       if b.impact >= 0, !b.missed {
-        if b.knockout, let c = m.clip("faint") {
+        if b.knockout {
+          guard let c = m.clip("faint") else { return .init(name: "topple", frame: b.impact) }
           // The fall fits in the time the scene gives it.
           let start: Float = b.collapse ? 30 : 0, t = b.impact - start
           return .init(name: "faint", frame: min(Float(c.frames - 1), t * max(0.5, Float(c.frames) / (b.collapse ? 46 : 56))), weight: smooth(t, 0, 7))
@@ -150,7 +151,11 @@ enum RealPokemon {
 
   /// The joints of a fighter. A pure reading of the event, so the stage may also ask about moments to come.
   static func palette(_ m: RealMotion, _ id: Int32, _ event: Encounter) -> [simd_float4x4] {
-    m.palette(idle(id, event.tick), act(m, id, event))
+    let now = act(m, id, event)
+    guard let now, now.name == "topple" else { return m.palette(idle(id, event.tick), now) }
+    // A body without a fall of its own rolls over.
+    let t = smooth(now.frame, 6, 34), roll = simd_float4x4(simd_quatf(angle: 1.5 * t * t, axis: SIMD3(0, 0, 1)))
+    return m.palette(.init(name: "idle", frame: 0), nil).map { var a = roll * $0; a[3].y += 0.3 * t; return a }
   }
   static func play(_ slot: Int32, _ m: RealMotion, _ id: Int32, _ event: Encounter) -> [simd_float4x4] {
     acts[slot] = (m, act(m, id, event) ?? idle(id, event.tick))
@@ -166,7 +171,7 @@ enum RealPokemon {
   static func forget() { if !acts.isEmpty { acts.removeAll(keepingCapacity: true) } }
   /// The expression drawn for a motion. Nil while the fighter only stands: the engine makes it blink.
   static func face(_ pack: URL, _ id: Int32, _ event: Encounter, mouth: Bool) -> SIMD2<Float>? {
-    guard let m = motion(pack), let now = act(m, id, event) else { return nil }
+    guard let m = motion(pack), let now = act(m, id, event), m.clip(now.name) != nil else { return nil }
     return m.face(now, mouth: mouth)
   }
   /// Mouths come as separate parts, open or closed. A hidden part keeps one empty triangle.
