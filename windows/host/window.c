@@ -52,6 +52,10 @@ void hostEnd(void) {
   SDL_Quit();
 }
 
+// Background work may still draw when ExitProcess unloads the graphics driver, and that crashed now and then. Nothing is left to do here
+// that needs the unload.
+void hostExit(int code) { TerminateProcess(GetCurrentProcess(), (UINT)code); }
+
 void *hostInstance(void) { return GetModuleHandleW(NULL); }
 void *hostHandle(void) {
   return window ? SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL) : NULL;
