@@ -20,6 +20,7 @@ enum RealPeople {
     merged = nil
   }
 
+  static var active: Bool { on }
   static func over(_ packs: [Int32: URL]) -> [Int32: URL] {
     guard on else { return packs }
     if let merged, merged.base == content { return merged.packs }
@@ -32,6 +33,7 @@ enum RealPeople {
   static func home(_ root: URL) -> URL { on ? folder! : root }
   /// They lean over the back of a mount, where the riders of the project sit upright.
   static var seat: Float { on ? 0.15 : 0 }
+  static var fighters: URL? { on ? folder?.appendingPathComponent("humans", isDirectory: true) : nil }
   /// Wally, learning to catch.
   static var student: URL? { on ? folder?.appendingPathComponent("humans/wallyPitch", isDirectory: true) : nil }
 

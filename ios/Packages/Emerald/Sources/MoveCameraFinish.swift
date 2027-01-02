@@ -44,7 +44,7 @@ struct MoveFinish {
   private init(_ battle: BattleFrame) {
     won = battle.outcome == BattleWon
     trainer = battle.opponent.id
-    cast = Self.portraits[battle.opponent.portrait] ?? []
+    cast = Self.portraits[battle.opponent.portrait] ?? RealOpponent.cast(battle)
     frame = battle.frame
   }
 

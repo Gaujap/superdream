@@ -22,6 +22,12 @@ CAST = {5: 245, 6: 272, 7: 41, 8: 39, 9: 45, 10: 305, 11: 336, 12: 337, 13: 343,
 SAME = {136: 11, 139: 30, 227: 58, 100: 0, 101: 1, 102: 63, 103: 2, 104: 3, 105: 89, 106: 90, 107: 91, 108: 92, 109: 93, 191: 0, 192: 89, 193: 0, 194: 89, 216: 0, 217: 89, 235: 0, 236: 89}
 # The heroes have more costumes: (body of Brendan, of May, kind).
 HEROES = {"walk": (0, 89), "mach": (1, 90), "acro": (63, 91), "surf": (2, 92), "call": (3, 93), "dive": (111, 112), "fish": (137, 138), "pitch": ("brendanPitch", "mayPitch")}
+# Picture of an opponent in Emerald: field graphic of that opponent. Who has a large body of their own comes first.
+LARGE = {13: 50, 70: 35, 71: 25, 72: 20, 76: 45, 81: 40, 91: 25, 92: 20}
+OPPONENTS = {0: 55, 1: 117, 2: 20, 3: 33, 4: 66, 5: 39, 6: 118, 7: 42, 8: 119, 9: 21, 10: 117, 11: 44, 12: 118, 14: 40, 15: 20, 16: 55, 18: 53, 19: 54, 20: 34, 21: 20, 22: 45, 23: 15, 24: 22, 25: 39, 26: 120, 27: 66, 28: 66, 29: 31, 30: 32,
+             31: 39, 32: 65, 33: 37, 34: 47, 35: 48, 36: 121, 37: 122, 38: 123, 39: 124, 40: 125, 41: 126, 42: 127, 43: 128, 44: 129, 45: 130, 48: 38, 49: 14, 50: 47, 51: 25, 52: 18, 53: 35, 54: 133, 55: 50, 58: 51, 59: 52, 60: 42, 61: 43,
+             62: 33, 63: 5, 64: 14, 65: 34, 66: 43, 68: 49, 69: 119, 73: 36, 74: 31, 75: 32, 77: 47}
+WOMEN = {14, 18, 20, 22, 32, 34, 40, 43, 45, 47, 52, 53, 118, 120, 122, 123, 125, 128, 130}; BOYS = {5, 15, 31, 35, 36, 37, 38, 54}  # They move like May and like Brendan, the men like Steven.
 HEIGHT = 1.53  # of Brendan, in the engine. Everyone else keeps their size next to him.
 WATER = {42: .97, 43: .97, 213: .72}  # How deep the engine sinks the swimmers. Theirs float at zero.
 HIDDEN = {"sw_parts01", "sw_parts03", "sw_parts04", "sw_parts05"}  # Bracelet, goggles, diving mask, other shoes.
@@ -108,16 +114,29 @@ def student(b, scale):
     return out, {"frames": frames, "run": run, "grip": grip}
 
 
+def opponent(b, by):
+    """Waiting in a loop, then the throw, then back. `by` moves the same way and is often the same body."""
+    for x in b.m["meshes"]:  # Nobody throws with a rod or a net in hand.
+        held = [k for k, n in enumerate(x["palette"]) if b.names[n] in ("FishingRod", "ButterflyNet")]
+        if held: t = x["indices"].reshape(-1, 3); grip = (np.isin(x["bones"][:, :1], held) if len(x["palette"]) > 1 else np.ones((len(x["position"]), 1), bool))[:, 0]; x["indices"] = t[~grip[t].any(1)].reshape(-1)
+    b.m["meshes"] = [x for x in b.m["meshes"] if len(x["indices"])]; seen = used(b); wait, end = (by.motions[n]["frames"] for n in (0, 1)); pose = lambda n, t: bch.pose(by.m["bones"], by.motions[n], t)
+    reach = {s: np.array([by.joint(pose(1, t), s + "HandEX")[2] for t in range(0, end, 2)]) for s in "RL"}; side = max("RL", key=lambda s: reach[s].max() - reach[s].min()); go = 4 + int(np.argmax(np.diff(reach[side][4:]))) + 1
+    def shape(n, t): W = pose(n, t); W = W if b is by else bch.borrowed(b.m["bones"], by.m["bones"], W); p, q = skin(b.m, W); low = p[seen, 1].min(); return move((p, q), (0, -low, 0)), b.joint(W, side + ("HandEX" if side + "HandEX" in b.names else "Hand")) - [0, low, 0]
+    out = [shape(0, t) for t in range(0, wait, 3)]; act = [shape(1, t) for t in range(0, end, 2)]; idle, n = len(out), len(act)
+    for i in range(3): k = (i + 1) / 4; act[i] = (mix(out[0][0], act[i][0], k), act[i][1]); act[n-1-i] = (mix(out[0][0], act[n-1-i][0], k), act[n-1-i][1])
+    return [x for x, _ in out + act], {"idle": idle, "throw": n, "release": go}, [h for _, h in act]
+
+
 def used(b): return np.unique(np.concatenate([x["indices"] + o for x, o in zip(b.m["meshes"], np.cumsum([0] + [len(x["position"]) for x in b.m["meshes"]]))]))
 
 
-def write(folder, b, poses, scale, actor=1, count=None, extra=None, **more):
+def write(folder, b, poses, scale, actor=1, count=None, extra=None, light=None, **more):
     """`extra`: a part of its own with plain colours, one shape for each pose."""
-    folder.mkdir(parents=True, exist_ok=True); mats = b.m["materials"]; sheets = []; groups = {}; at = 0
+    light = light or (160 if actor > 1 else 146); folder.mkdir(parents=True, exist_ok=True); mats = b.m["materials"]; sheets = []; groups = {}; at = 0
     for x in b.m["meshes"]:
         u = b.unit(mats[x["material"]]); key = (u["texture"], tuple(w == 3 for w in u["wrap"]), bool(tested(mats[x["material"]]))); groups.setdefault(key, []).append((x, u, at)); at += len(x["position"])
     data = bytearray(); chunks = []; count = count or len(poses)
-    def chunk(uv, shapes, index, tex, tint=160 if actor > 1 else 146):
+    def chunk(uv, shapes, index, tex, tint=light):
         v = np.zeros(len(uv), dtype=[("p", "<i2", 3), ("uv", "<i2", 2), ("n", "u1", 3), ("z", "u1"), ("c", "u1", 3), ("y", "u1"), ("x", "u1", 2)]); v["uv"] = np.clip(np.floor(uv * 1024 + .5), -32768, 32767); v["c"] = tint; start = len(data)
         for p, n in shapes: v["p"] = np.round(p * scale * 768); v["n"] = np.clip(np.round(128 + 127 * n), 0, 255); data.extend(v.tobytes())
         chunks.append({"vertex": start, "start": len(data), "count": len(index), "stride": len(v) * 20, "poses": count, "tex": tex, "actor": actor, "material": 8, "left": -1, "right": 1, "near": -1, "far": 1.5, "top": 1.95}); data.extend(index.astype("<u4").tobytes())
@@ -135,6 +154,7 @@ def smoothed(t):
     a = np.clip(a + (a - soft) * .6, 0, 255).astype("u1"); return a[pad*k:-pad*k, pad*k:-pad*k]
 
 
+LARGE_HEIGHT = {35: 1.02, 40: 1.24, 45: 1.24, 50: 1.27}
 def fighter(fs, i): b = Body(fs, BATTLE, i); b.motions = bch.motions(gf.container(rom3ds.Garc(fs, BATTLE)[i + 2])[0])[1]; return b
 def tall(b): return skin(b.m, bch.pose(b.m["bones"]))[0][used(b), 1].max()
 
@@ -143,6 +163,10 @@ def build(job):
     kind, name, file, game, out = job; fs = rom3ds.RomFS(game); hero = Body(fs, FIELD, BRENDAN); scale = HEIGHT / hero.shape(0, 0)[0][:, 1].max(); out = pathlib.Path(out) / "humans" / str(name); more = {"graphics": name} if isinstance(name, int) else {}
     if kind == "person": b = Body(fs, FIELD, file, Body(fs, FIELD, 218)); up = (0, WATER.get(name, 0) / scale, 0); write(out, b, [move(x, up) for x in walker(b)], scale); return name
     if kind == "student": b = fighter(fs, file); size = HEIGHT * 1.02 / tall(b); poses, track = student(b, size); write(out, b, poses, size, actor=8135); (out / "grip.json").write_text(json.dumps(track)); return name
+    if kind == "opponent":
+        if name in LARGE: b = by = fighter(fs, file); size = HEIGHT * LARGE_HEIGHT.get(file, 1.06) / tall(b)
+        else: g = OPPONENTS[name]; by = fighter(fs, 20 if g in WOMEN else 25 if g in BOYS else 40); b = Body(fs, FIELD, file); size = scale
+        poses, act, hands = opponent(b, by); out = out.parent / f"fight{name}"; write(out, b, [poses[0], *poses], size, light=190); (out / "act.json").write_text(json.dumps({**act, "tall": float(poses[0][0][used(b), 1].max() * size), "hands": [(h * size).tolist() for h in hands]})); return out.name
     boy = file == BRENDAN; b = hero if boy else Body(fs, FIELD, MAY, hero)
     if kind == "walk": write(out, b, walker(b, True), scale, count=13, **more)
     elif kind in ("mach", "acro"): b = Body(fs, FIELD, 317 if boy else 316); write(out, b, rider(b, 4 if kind == "mach" else 2), scale, **more)
@@ -156,7 +180,7 @@ def build(job):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("--game", default="Alpha"); p.add_argument("--out", required=True); p.add_argument("--only", default=""); p.add_argument("--jobs", type=int, default=8); o = p.parse_args(); only = set(o.only.split(",")) - {""}
-    jobs = [("person", n, f, o.game, o.out) for n, f in CAST.items()] + [(k, pair[i], (BRENDAN, MAY)[i], o.game, o.out) for k, pair in HEROES.items() for i in (0, 1)] + [("student", "wallyPitch", 30, o.game, o.out)]; jobs = [j for j in jobs if not only or str(j[1]) in only]; bad = []
+    jobs = [("person", n, f, o.game, o.out) for n, f in CAST.items()] + [(k, pair[i], (BRENDAN, MAY)[i], o.game, o.out) for k, pair in HEROES.items() for i in (0, 1)] + [("student", "wallyPitch", 30, o.game, o.out)] + [("opponent", p, LARGE.get(p) or CAST[OPPONENTS[p]], o.game, o.out) for p in {**OPPONENTS, **LARGE}]; jobs = [j for j in jobs if not only or str(j[1]) in only or j[0] in only]; bad = []
     with ProcessPoolExecutor(o.jobs) as pool:
         for j, f in [(j, pool.submit(build, j)) for j in jobs]:
             try: f.result()
