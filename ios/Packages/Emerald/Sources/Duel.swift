@@ -302,7 +302,7 @@ struct Duel {
     let options = known(a)
     if f.menu == BattleMoveCursor && !options.indices.contains(Int(f.cursor)) { return 0 }
     guard Capture.sample(f, into: &capture) else { return 0 }
-    forecastTick = (a.species == 385 ? f.battlers.0.forecastTick : 0, b.species == 385 ? f.battlers.1.forecastTick : 0)
+    forecastTick = (f.battlers.0.forecastTick, f.battlers.1.forecastTick)
     MoveFinish.sample(f, into: &finish)
     rare.0.advance(f.battlers.0, frame: f.frame)
     rare.1.advance(f.battlers.1, frame: f.frame)

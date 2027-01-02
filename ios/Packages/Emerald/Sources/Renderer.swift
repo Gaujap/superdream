@@ -2284,6 +2284,9 @@ final class Renderer {
       frame.common.clip = ArtDirection.compose(
         frame.common.clip, lens: shotLensScale, rise: elevation)
       camera = frame.common.clip
+      #if os(Windows)
+      ExpansionBattles.face(&poses, &palettes, doubles == nil ? event?.duel.costumes : game.pairLooks, eye: frame.common.eye, time: time)
+      #endif
       if !stage, let profile, profile.tunnel.active {
         profile.tunnel.draw(&ink, quiet: quiet)
       } else if !stage, let profile, map?.indoor != true || profile.surf.waterVisible {
