@@ -44,7 +44,8 @@ enum ExpansionBattles {
 
   /// On the game thread. Nil: this battle stays in the game's own picture.
   static func look(_ id: Int32, shiny: Bool) -> SpeciesAppearance? {
-    let key = "\(id)/\(shiny)"
+    // The option for the models can change between two battles.
+    let key = "\(Duel.directory.path)/\(id)/\(shiny)"
     if let known = looks[key] { return known }
     let found = folder(id, shiny: shiny).flatMap(model) ?? board(id, shiny: shiny)
     looks.updateValue(found, forKey: key)
@@ -209,9 +210,12 @@ enum ExpansionBattles {
   }
 
   /// Once the graphics are there: tell the reader of evolutions which species have a body.
-  private static let announced: Void = {
-    for id in folders.keys where folder(id + Int32(ExpansionOwn), shiny: false) != nil { expansionModel(id) }
-  }()
+  private static var announced: URL?
+  private static func announce() {
+    guard announced != Duel.directory else { return }
+    announced = Duel.directory
+    for id in folders.keys { expansionModel(id, folder(id + Int32(ExpansionOwn), shiny: false) != nil) }
+  }
 
   // MARK: Drawing
 
@@ -219,7 +223,7 @@ enum ExpansionBattles {
   /// Once the camera stands: turn each picture to it, and show the one of the side that it sees.
   static func face(_ poses: inout [Int32: Pose], _ palettes: inout [Int32: [simd_float4x4]], _ looks: [Int32: SpeciesAppearance]?, eye: SIMD4<Float>, time: Double) {
     guard map != nil else { return }
-    _ = announced
+    announce()
     guard let looks else { return }
     for (slot, look) in looks where isBoard(look) {
       guard var pose = poses[slot] else { continue }

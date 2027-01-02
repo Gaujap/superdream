@@ -199,20 +199,20 @@ struct EvolutionMesh {
     #endif
     let rescue = root.appendingPathComponent("rescue")
     let key = String(species) + (shiny ? "-shiny" : "")
-    let useRescue = [277, 280, 283, 288].contains(species) && !shiny &&
+    let useRescue = [277, 280, 283, 288].contains(species) && !shiny && !RealPokemon.active &&
       FileManager.default.fileExists(atPath: rescue.appendingPathComponent("scene.bin").path)
-    let dir = directory ?? (useRescue ? rescue : root.appendingPathComponent("dex/\(key)"))
+    let dir = directory ?? (useRescue ? rescue : RealPokemon.dex(root).appendingPathComponent(key))
     let scene = try JSONDecoder().decode(Scene.self, from: Data(
       contentsOf: dir.appendingPathComponent("scene.json")))
     // A dex pack names its geometry channel. It is the species number only by chance.
     struct Label: Decodable { let actor, heightDm: Int; let source: String? }
     let label = try? JSONDecoder().decode(Label.self, from: Data(
-      contentsOf: (useRescue ? root.appendingPathComponent("dex/\(key)") : dir).appendingPathComponent("manifest.json")))
+      contentsOf: (useRescue ? RealPokemon.dex(root).appendingPathComponent(key) : dir).appendingPathComponent("manifest.json")))
     usesPackRig = label?.source == "appearance-v4/\(species)"
     stature = Float(label?.heightDm ?? 0)
     let channel = actor.map(Int.init) ?? (useRescue ? species : label?.actor ?? species)
     let bytes = try Packs.data(dir.appendingPathComponent("scene.bin"))
-    var rig = scene.rigs[String(channel)] ?? []
+    var rig = scene.rigs[String(channel)] ?? RealPokemon.joints(dir)
     // A skin whose joints were not kept stands in its bind pose.
     guard scene.bytes == bytes.count, rig.count <= 64,
       rig.enumerated().allSatisfy({ $0.element.parent < $0.offset })

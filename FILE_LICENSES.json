@@ -1864,7 +1864,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestGallery.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "de3bd5a3d6766b7ad1f946435af8d69817e8c07b838b17c0b1939c0cdf3f9f0f",
+      "sha256": "36a26c26fc571146f38648f1feb6c94381880168d9c894c4159ad761e5565da5",
       "source": "ios/Packages/Emerald/Sources/ContestGallery.swift"
     },
     "ios/Packages/Emerald/Sources/ContestPainting.c": {
@@ -1879,7 +1879,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestPainting.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "effc7a963e6d2774f41725bef69a9b053a78ad9ff65de32d77642fe9125ff437",
+      "sha256": "a7909490e32e5031d866db51a319b39b29ed06bff700d80079eed6d230bac196",
       "source": "ios/Packages/Emerald/Sources/ContestPainting.swift"
     },
     "ios/Packages/Emerald/Sources/ContestResults.c": {
@@ -2054,7 +2054,7 @@
     },
     "ios/Packages/Emerald/Sources/DexSize.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d39002bf0453c601f35ce086a873f9a496b0f550d4bc685296fbc7059309b511",
+      "sha256": "3ec8ae96e4c7176758b86e2ef6c6ac7928e2a64af6c5e47ae68377e9ba64f525",
       "source": "ios/Packages/Emerald/Sources/DexSize.swift"
     },
     "ios/Packages/Emerald/Sources/DexViewer.c": {
@@ -2164,7 +2164,7 @@
     },
     "ios/Packages/Emerald/Sources/Duel.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "12e92f64bed48e2f3d68a1bd07b27d71a5af7965910951f2c3867f9bb792652c",
+      "sha256": "d095b4d6df308fe7a597b4082337d12d292cf62ed68cb3c579b9fb792a1c9e8b",
       "source": "ios/Packages/Emerald/Sources/Duel.swift"
     },
     "ios/Packages/Emerald/Sources/DustoxRig.swift": {
@@ -2239,12 +2239,12 @@
     },
     "ios/Packages/Emerald/Sources/Evolution.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "0d92419a498607ad12365580852e4e2e7c03f8f049b336db3f0ca29b79eefc46",
+      "sha256": "3f5318e24808b372cc8ec2a9396d629c2cd7c027a18f8a468521526f8974a450",
       "source": "ios/Packages/Emerald/Sources/Evolution.swift"
     },
     "ios/Packages/Emerald/Sources/EvolutionPose.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "ed42bce2ad5ba0fae903e462b3da515a6b2c8ebfd8dba115cdeff50551c3edd0",
+      "sha256": "de2ab0ee5f48830155164aea4983099880291ba503779786cf5becc3686b4511",
       "source": "ios/Packages/Emerald/Sources/EvolutionPose.swift"
     },
     "ios/Packages/Emerald/Sources/EvolutionScene.swift": {
@@ -2354,7 +2354,7 @@
     },
     "ios/Packages/Emerald/Sources/FieldLegend.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "7582919c579521c05561012761f0beb5599afd65f7c80fc0c3019dce48467aa4",
+      "sha256": "b5a66ba5fb59f73d47da2a9d03601b53852f14dac677e66eb59f110e8660978a",
       "source": "ios/Packages/Emerald/Sources/FieldLegend.swift"
     },
     "ios/Packages/Emerald/Sources/FighterRigs.swift": {
@@ -2654,7 +2654,7 @@
     },
     "ios/Packages/Emerald/Sources/HallStage.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "96ff442e622f0eb25a6a9e2fbdd89bbf54be12aa0991628ccac97323495fdb19",
+      "sha256": "7eb4d0d3f96c7d5628aec032bd292fa24d7e7e1f603e460092373c8bffc075dd",
       "source": "ios/Packages/Emerald/Sources/HallStage.swift"
     },
     "ios/Packages/Emerald/Sources/HariyamaRig.swift": {
@@ -4359,7 +4359,7 @@
     },
     "ios/Packages/Emerald/Sources/Renderer.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4c20d1211fa64677ca8f15394803c78d02fc367a8fa67378dfd384240ba91a05",
+      "sha256": "5e9bc4254d164edfb0771524da5f7f78929c4267bed5d924e6b288923903c6e9",
       "source": "ios/Packages/Emerald/Sources/Renderer.swift"
     },
     "ios/Packages/Emerald/Sources/RescueRig.swift": {
@@ -7552,6 +7552,31 @@
       "sha256": "5635d83646186cb35ac64524324b1a14e75351ad2cfcdd638fca351d7191a9d4",
       "source": "website/wrangler.jsonc"
     },
+    "windows/Audio/GameSound.c": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "6422f25868009ef90cbfb30fe2dfe45d6002b6545d827c38da4e62b2f1290817",
+      "source": "windows/Audio/GameSound.c"
+    },
+    "windows/Audio/GameSound.h": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "c2950f91a9064f20191a6399ac53c98e67a58a96c0b41675a343b0218a7eabdc",
+      "source": "windows/Audio/GameSound.h"
+    },
+    "windows/Audio/README.md": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "f4bedcf619e90c0a55c4b9a09c4ab3ff3576785fe5b50fb42f8704087534e97b",
+      "source": "windows/Audio/README.md"
+    },
+    "windows/Audio/tests/build.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "bef6665a04d3a475a5d2b5037849c9ccd825e6344e6ac2f172c4ca40e92e5d8a",
+      "source": "windows/Audio/tests/build.py"
+    },
+    "windows/Audio/tests/play.c": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "f44707125add4c62ac8374a7a9bc26f30d6752a8b5bddf5516a4bd31b42d93d9",
+      "source": "windows/Audio/tests/play.c"
+    },
     "windows/CartridgeUI/GraphicsPack.swift": {
       "license": "MIT",
       "sha256": "5f77a7b17338b8f180405df8e0045dbb01ddcc2d0e9da5d66258c9662e3697ea",
@@ -7619,7 +7644,7 @@
     },
     "windows/Emerald/HostChoices.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "98fbfef1186aff134138f6a3102e94d54d481e7eb3761210ed40df764659912d",
+      "sha256": "ce9941fef8ddd12a774b5db8b5bcab25bbe00fe404b284d3ee4e22673aab7819",
       "source": "windows/Emerald/HostChoices.swift"
     },
     "windows/Emerald/Packs.c": {
@@ -7632,6 +7657,16 @@
       "sha256": "cf53ae31bf44cb25488bca2c261c59f1fbdeb6397a8b03b8a6aba063b2f66ccd",
       "source": "windows/Emerald/PausePanel.swift"
     },
+    "windows/Emerald/RealPokemon.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "e3cac698e07bfff1b41e15ead7f9c3bac3da4b8872f1eaebf9937fabdba6334a",
+      "source": "windows/Emerald/RealPokemon.swift"
+    },
+    "windows/Emerald/Sound.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "a4ab0af1eec58506ff05eb2a2ac0d70faaf7c28c0489aa3b2b26f914c69109be",
+      "source": "windows/Emerald/Sound.swift"
+    },
     "windows/Emerald/Windows.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
       "sha256": "dbd7db993f915327fc485c89cbf529251c6ece69c4c746e993b56b1d8499b08e",
@@ -7639,7 +7674,7 @@
     },
     "windows/Emerald/include/GameBridge.h": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "1082041ec3be62abf9ad256845feac8a601f4be128e87e5602881347371222e6",
+      "sha256": "438fdf76fff70b8f403546d96f8345ea44edd1d2bb0826ab8b93c4881256c2dd",
       "source": "windows/Emerald/include/GameBridge.h"
     },
     "windows/Emerald/tests/packs_test.c": {
@@ -7649,12 +7684,12 @@
     },
     "windows/INTEGRATION.md": {
       "license": "MIT",
-      "sha256": "105b4b05ca4aa0e33008dc2e0ba94691bc2712317bf6247365693ad19f03f671",
+      "sha256": "444a3bc930d2e4d5ee614a990eb9ad3bb6d8df30a98015deb001ba609dadfc01",
       "source": "windows/INTEGRATION.md"
     },
     "windows/README.md": {
       "license": "MIT",
-      "sha256": "c0f4acaa6a9f6ff5d489bcb0daf6a3c804902f2630ede1fe0b1b7becd9f0c4aa",
+      "sha256": "d1b79ae7b87425c31a2758363ac388614d866f36d948c0f166d514719905ccdb",
       "source": "windows/README.md"
     },
     "windows/Shims/AVFAudio/AVAudioEngine.swift": {
@@ -7904,7 +7939,7 @@
     },
     "windows/Shims/ImageIO/ImageIO.swift": {
       "license": "MIT",
-      "sha256": "3f8b52468e1a9e4dbee06c0c4c0795aec4a00de3d482ce447887b3496b9e077a",
+      "sha256": "3c684ec2112a23006ca3002d8f1266346ca658d30094e22c13132b4aef448975",
       "source": "windows/Shims/ImageIO/ImageIO.swift"
     },
     "windows/Shims/ImageIO/deps.txt": {
@@ -8324,7 +8359,7 @@
     },
     "windows/Shims/UIKit/UIImage.swift": {
       "license": "MIT",
-      "sha256": "011ea15f83506bfec5e56d95081f4602facf80a6a8836a50502e8d5c90f99320",
+      "sha256": "b24f89a08750f1dda3bdabcebc52d4f1804fc414e8d4ffc080cb12ae4d22c206",
       "source": "windows/Shims/UIKit/UIImage.swift"
     },
     "windows/Shims/UIKit/UIResponder.swift": {
@@ -8437,6 +8472,21 @@
       "sha256": "e64a50a1b793d090b05610ebdd48adc6fba8b997f40e03f2dde8f1e3ae469b9b",
       "source": "windows/Shims/simd/simd.swift"
     },
+    "windows/audio.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "870dff30833c6ebb1a2caea8787190c672bfbb2124438ba0fe40735bf19c11e1",
+      "source": "windows/audio.py"
+    },
+    "windows/audio_cries.tsv": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "d0a0b8c15fe0d3fdfa1aea08050289579613087ca8c6c9d7fd1cc89cc9456e61",
+      "source": "windows/audio_cries.tsv"
+    },
+    "windows/audio_songs.tsv": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "e9fafa744c0e25b39842afbb8728877d4bf5f1aa0610121c92d6086a3d03e844",
+      "source": "windows/audio_songs.tsv"
+    },
     "windows/avatar.py": {
       "license": "MIT",
       "sha256": "5b31c2d75a60d6a6fd685fefdccdd8ee69291cea3a4c9516064ed9fdc15c8566",
@@ -8444,7 +8494,7 @@
     },
     "windows/build.py": {
       "license": "MIT",
-      "sha256": "7c2841ac72b733c32e00b031e6fb15999135822879630fe1c91a3537981f3014",
+      "sha256": "a6788a5eb7939a37cb9105651adb12be84259075eb38e62dae643a0bb4b1eedb",
       "source": "windows/build.py"
     },
     "windows/draco.py": {
@@ -8479,7 +8529,7 @@
     },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "d9a9f0f7ee6fed952598aef80a5797c9352bf97da85927d3ba416f7d48606fa5",
+      "sha256": "3cc1f8b8b20d5ba472b31ba0ebc0e7e4cce472548849bd3719ceda7ded846961",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -8569,8 +8619,23 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "4cb53e3854b5a6681a504feba21c1ecd92571aa2d906449d9e413668b03d2c34",
+      "sha256": "72824012efd2cfba7d542040e323f2b49263c2c74baee9e8bd71eebee677cf73",
       "source": "windows/language/interface.tsv"
+    },
+    "windows/models/gf.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "ba8287079293adbe44fc9cb3f193c4cef2dda91088e438cd57743bb475bcb213",
+      "source": "windows/models/gf.py"
+    },
+    "windows/models/pokemon.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "5b4ae63086c467729d6c7c4f12aba04bbc1a815bb3b771d4bb0d4d5d9d66e7a5",
+      "source": "windows/models/pokemon.py"
+    },
+    "windows/models/rom3ds.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "5628b791be3b2f25801f27a7fc3fad83c6f0952ee40e9321c06ad56675332a60",
+      "source": "windows/models/rom3ds.py"
     },
     "windows/package.py": {
       "license": "MIT",

@@ -68,7 +68,8 @@ open class UIImage: NSObject, @unchecked Sendable {
     guard let s = CGImageSourceCreateWithData(data as CFData, nil), let i = CGImageSourceCreateImageAtIndex(s, 0, nil) else { return nil }
     self.init(i, nil, scale, .up)
   }
-  public convenience init?(contentsOfFile path: String) {
+  public convenience init?(contentsOfFile file: String) {
+    let path = hostPicture(file) ?? file
     guard let d = try? Data(contentsOf: URL(fileURLWithPath: path)) else { return nil }
     self.init(data: d, scale: path.contains("@3x.") ? 3 : path.contains("@2x.") ? 2 : 1)
   }

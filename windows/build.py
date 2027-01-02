@@ -83,7 +83,7 @@ def modules():
     core = IOS / "Platform/Core"
     mgba = LOCAL / "mgba/mgba-0.10.5"
     mgba_build = LOCAL / "mgba-build"
-    add("Driver", native=[IOS / "Console/Core.c"], include=[core],
+    add("Driver", native=[REPO / "windows/Audio/GameSound.c"], include=[core],
         cflags=["-I", mgba / "include", "-I", mgba_build / "include", "-DBUILD_STATIC", "-DHAVE_SETLOCALE", "-DHAVE_STRDUP", "-DM_CORE_GB", "-DM_CORE_GBA", "-DNOMINMAX", "-DUNICODE", "-D_UNICODE", "-DWIN32_LEAN_AND_MEAN"],
         link=[mgba_build / "mgba.lib", "ws2_32", "shlwapi", "shell32", "ole32", "uuid"])
     add("PlatformKit", sorted((IOS / "Platform/Engine").glob("*.swift")), deps=[s for s in shims if s in ("simd", "CryptoKit", "ImageIO", "CoreGraphics", "os")], include=[core])

@@ -79,6 +79,7 @@ final class EvolutionActor {
     }
     // A replacement body can have entirely different pivots and joint order.
     // Route it through the same joint-name solver as the battle renderer.
+    if let real = RealPokemon.evolving(mesh, act, event) { return real }
     if mesh.usesPackRig {
       let palette = AppearanceMotion(mesh.joints).palette(event, side: 1)
       return mesh.oneFace(act.leap == nil ? palette : home(palette, mesh))

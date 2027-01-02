@@ -128,3 +128,8 @@ Read [LICENSING.md](../LICENSING.md), [TRADEMARKS.md](../TRADEMARKS.md) and
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) first. The Emerald code and graphics are for noncommercial use,
 and the superdream name is reserved: a build that you pass on needs a name of its own.
 [INTEGRATION.md](INTEGRATION.md) explains how the iOS sources are adapted.
+
+## Music and cries of Alpha Sapphire
+
+`python windows/audio.py "Pokemon Alpha Sapphire.cci"` takes them from your own decrypted copy of the game. Then the pause menu offers them under
+**More options**. See [`Audio/README.md`](Audio/README.md).

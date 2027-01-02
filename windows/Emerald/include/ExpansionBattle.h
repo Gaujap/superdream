@@ -577,7 +577,7 @@ bool expansionPaired(PairedBattleFrame *out) {
 
 // An evolution after the battle. The task is that of Emerald but for its learning of moves, which stays in the game's picture.
 static uint8_t x_models[x_speciesCount];
-void expansionModel(int species) { if (species > 0 && species < x_speciesCount) x_models[species] = 1; }
+void expansionModel(int species, bool has) { if (species > 0 && species < x_speciesCount) x_models[species] = has; }
 bool expansionEvolution(EvolutionState *out) {
   GameReadPort port;
   Core *c = &port;
