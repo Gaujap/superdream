@@ -3,7 +3,6 @@ import CartridgeUI
 import Emerald
 import Foundation
 import HostNative
-import Metal
 
 @main struct Superdream {
   @MainActor static func main() {
@@ -19,15 +18,9 @@ import Metal
     } catch {
       print("superdream: \(error.localizedDescription)")
       if !automatic { _ = ask("superdream cannot continue", error.localizedDescription, icon: .error, ["Close"]) }
-      leave(1)
+      exit(1)
     }
-    leave(0)  // Background work of the title does not outlive its window.
-  }
-
-  private static func leave(_ code: Int32) {
-    metalWaitUntilIdle()
-    metalSavePipelineCache()
-    hostExit(code)
+    exit(0)  // Background work of the title does not outlive its window.
   }
 
   /// A game built from changed sources of Emerald, when a map of it lies in the folder "hacks". It keeps its saves apart and uses
