@@ -213,7 +213,7 @@ def build(job):
             elif "Patch" in mat["fragment"]: t = patch(t, mat, tex)
             elif blended(mat): thin = ((t[..., 3] > 8) & (t[..., 3] < 170)).mean() > .2; t[..., 3] = np.where((t[..., 3] > 24) | thin, 255, 0)
             if "Eye" in name: t = irises(t, mat, m, tex)
-            Image.fromarray(t).save(folder / f"t{i+1}.png", compress_level=4); images.append(t); stem = name.replace(".tga", "")
+            Image.fromarray(deepen(t) if k == "body" else t).save(folder / f"t{i+1}.png", compress_level=4); images.append(t); stem = name.replace(".tga", "")
             atlases.append({"file": f"t{i+1}.png", "source": i, "name": stem + ".png", "width": t.shape[1], "height": t.shape[0], "materials": ["eyes" if "Eye" in name and wrap[0] == 3 else "mouth" if "Mouth" in name else k]})
         (folder / "scene.bin").write_bytes(data); scene = {"bytes": len(data), "textures": len(order) + 1, "chunks": chunks, "rigs": {}}; (folder / "scene.json").write_text(json.dumps(scene))
         pack = {**{k: row[k] for k in ("key", "species", "national", "form", "shiny", "actor", "heightDm")}, "geometry": hashlib.sha256(bytes(data) + (b"shiny" if row["shiny"] else b"")).hexdigest(), "joints": 0, "source": source(row)}
@@ -235,6 +235,14 @@ def puffs(x, p, B, w, seed, tall):
     a = (np.arange(6)[:, None] * 11 + np.arange(10)).ravel(); f = np.concatenate([np.stack([a, a+1, a+11], 1), np.stack([a+1, a+12, a+11], 1)]); size = tall * .055 * rng.uniform(.7, 1.3, len(k))
     P = (p[k, None] + s * size[:, None, None]).reshape(-1, 3); v = (s[:, 1] * .3 + .5); uv = np.tile(np.stack([np.full(g, .5), v], 1), (len(k), 1)); i = (f[None] + np.arange(len(k))[:, None, None] * g).reshape(-1)
     return {**x, "uv0": uv, "indices": i}, P, np.tile(s, (len(k), 1)), np.ones((len(P), 3)), np.repeat(B[k], g, 0), np.repeat(w[k], g, 0)
+
+
+DEPTH = 1.5
+
+
+def deepen(t):
+    """The console tones these pictures down with its own light. Here the sun is brighter."""
+    o = t.copy(); c = t[..., :3] / 255; g = (c @ [.3, .59, .11])[..., None]; o[..., :3] = np.clip((g + (c - g) * (1 + .25 * (DEPTH - 1) / .4)), 0, 1) ** DEPTH * 255 + .5; return o
 
 
 def sheet(x):
