@@ -460,6 +460,11 @@ import UIKit
       let spent = Date().timeIntervalSince(start)
       if last > 60 { worst = max(worst, spent) }
     }
+    if let page = ProcessInfo.processInfo.environment["SD_PANEL"] {  // The last picture shows the pause menu, or with 2 its second page.
+      showMenu()
+      turn(page == "2")
+      for _ in 0..<10 { media += 1 / 60; _caMediaTimeOverride = media; step() }
+    }
     if let path = options.screenshot, !save(path) { throw Problem("Cannot write \(path)") }
     let seconds = Date().timeIntervalSince(begin)
     print(String(format: "frames %d in %.2f s (%.2f Hz), %d pictures (%.1f per second), longest %.1f ms, %dx%d at scale %.2f",
