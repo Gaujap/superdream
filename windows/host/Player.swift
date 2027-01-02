@@ -54,6 +54,7 @@ import UIKit
     }
     opened = quality.shadows
     quality.apply(opening: true)
+    HostChoices.load(Quality.folder.appendingPathComponent("choices.json"))
     scale = options.scale > 0 ? options.scale : Self.scale(for: size.height)
     var shelf: (() -> Void)?
     controller = EmeraldPackage.makeController(for: game, content: content) { shelf?() }
@@ -270,8 +271,17 @@ import UIKit
     try places.keep(place.keep, place: host?.hostPlace ?? "", battery: host?.hostBattery)
     described[place.keep] = nil
   }
-  private enum Row: CaseIterable { case go, keep, bring, look, detail, shadows, rate, volume, turbo, other, leave }
-  private var rows: [Row] { Row.allCases.filter { $0 != .other || !options.fullscreen } }
+  private enum Row: Equatable { case go, keep, bring, look, detail, shadows, rate, volume, turbo, more, other, leave, choice(Int), back }
+  private var second = false  // the page with the choices of HostChoices
+  private var rows: [Row] {
+    if second { return HostChoices.all.indices.map { .choice($0) } + [.back] }
+    return [.go, .keep, .bring, .look, .detail, .shadows, .rate, .volume, .turbo] + (HostChoices.all.isEmpty ? [] : [.more])
+      + (options.fullscreen ? [] : [.other]) + [.leave]
+  }
+  private func turn(_ page: Bool) {
+    second = page
+    if let panel { draw(panel, page ? 0 : rows.firstIndex(of: .more) ?? 0) }
+  }
 
   private func showMenu() {
     guard panel == nil else { return closeMenu() }
@@ -289,7 +299,7 @@ import UIKit
     }
     controller.view.addSubview(p)
     panel = p
-    (armed, done, described) = (nil, false, [:])
+    (armed, done, described, second) = (nil, false, [:], false)
     held = Int(hostMenuKeys())
     draw(p, 0)
   }
@@ -300,6 +310,7 @@ import UIKit
     panel = nil
     settings.save()
     quality.save()
+    HostChoices.save()
     settling = true  // The button that closed the menu is not meant for the game.
     if next != nil { return }
     // Shadow maps are made while a game opens.
@@ -323,6 +334,9 @@ import UIKit
       case .turbo: PauseItem(t("Fast forward"), "×\(quality.turbo)")
       case .other: PauseItem(t("Open another game…"))
       case .leave: PauseItem(t("Leave the game"))
+      case .more: PauseItem(t("More options  ›"))
+      case .back: PauseItem(t("‹  Back"))
+      case .choice(let i): PauseItem(t(HostChoices.all[i].title), t(HostChoices.all[i].values[HostChoices.value(HostChoices.all[i])]))
       }
     }, cursor: cursor)
   }
@@ -336,6 +350,8 @@ import UIKit
     }
     switch row {
     case .go: closeMenu()
+    case .more: turn(true)
+    case .back: turn(false)
     case .keep:
       guard !done, places.note(place.keep) == nil || confirmed() else { return }
       do { try keepPlace(); done = true; place.bring = place.keep } catch { _ = ask("The place was not saved", error.localizedDescription, icon: .warning, ["Close"]) }
@@ -369,6 +385,7 @@ import UIKit
     case .rate: quality.rate = step(quality.rate, Quality.rates.count)
     case .volume: quality.volume = max(0, min(100, quality.volume + 10 * by))
     case .turbo: quality.turbo = quality.turbo == 2 ? 4 : 2
+    case .choice(let i): HostChoices.step(HostChoices.all[i], by)
     default: return
     }
     quality.apply(opening: false)
@@ -383,7 +400,7 @@ import UIKit
     if fresh != 0 { repeatAt = now + 0.4 } else if keys & 15 != 0, keys == held, now >= repeatAt { (fresh, repeatAt) = (keys & 15, now + 0.11) }
     held = keys
     if fresh & 47 != 0 { armed = nil }
-    if fresh & 32 != 0 { return closeMenu() }
+    if fresh & 32 != 0 { return second ? turn(false) : closeMenu() }
     if fresh & 16 != 0 { return choose(rows[p.cursor]) }
     if fresh & 3 != 0 { draw(p, (p.cursor + (fresh & 2 != 0 ? 1 : rows.count - 1)) % rows.count) }
     if fresh & 12 != 0 { change(rows[p.cursor], fresh & 8 != 0 ? 1 : -1) }

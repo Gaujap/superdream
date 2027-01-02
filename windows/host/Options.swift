@@ -84,10 +84,9 @@ struct Quality: Codable {
   static let shades: [(name: String, value: Double)] = [("Normal", 1), ("Fine", 2), ("Finest", 2.56)]
   static let rates: [(name: String, value: Int)] = [("60 pictures/s", 60), ("120 pictures/s", 120), ("All the screen can show", 1000)]
 
-  private static var file: URL {
-    let base = ProcessInfo.processInfo.environment["SD_BASE"].map(Launcher.url) ?? Library.directory
-    return base.appendingPathComponent("picture.json")
-  }
+  /// Shared by all games: the data folder of Emerald.
+  static var folder: URL { ProcessInfo.processInfo.environment["SD_BASE"].map(Launcher.url) ?? Library.directory }
+  private static var file: URL { folder.appendingPathComponent("picture.json") }
   static func load() -> Quality {
     var q = (try? JSONDecoder().decode(Quality.self, from: Data(contentsOf: file))) ?? Quality()
     (q.detail, q.shadows, q.rate) = (min(max(q.detail, 0), 2), min(max(q.shadows, 0), 2), min(max(q.rate, 0), 2))
