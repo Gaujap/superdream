@@ -41,6 +41,7 @@ hardware directory, and local unpacked graphics directory (if not using the down
 | | Both programs |
 | --- | --- |
 | Arrows, WASD, D-pad, stick | Move |
+| Right stick, its click, triggers | While walking: turn the camera, bring it home, zoom |
 | X / Z | A / B. Gamepads follow the printed letters; without letters the right button is A |
 | Q / E, triggers, shoulders | L / R |
 | Enter, Backspace or right Shift | Start, Select |
@@ -58,7 +59,7 @@ keys: states (`F5`/`F9`, slots `F6`/`F7`, undo `Shift+F9`), fast forward (`Tab`)
 
 ## Gamepad only
 
-`superdream.exe game.gba --fullscreen` needs no keyboard. R3 changes between the original and the 3D picture, L3 toggles 4x
+`superdream.exe game.gba --fullscreen` needs no keyboard. R3 changes between the original and the 3D picture (held for that while the free camera is in use), L3 toggles 4x
 fast forward. Hold L1 + R1 + Select + Start, or the guide button with Start, for 0.6 s to leave. The guide button with Select, or the
 touchpad of a DualSense, opens a pause menu for the picture (sharpness, shadows, rate), the volume and the speed, and five places to save and load at any time. Dialogs answer to the D-pad, A and B. `--fullscreen` also hides the touch controls and
 gives the original picture the whole height. After a reset of the graphics card the program starts again where it was. `superdream.exe --install`

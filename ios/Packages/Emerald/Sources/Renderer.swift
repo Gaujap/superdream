@@ -2191,6 +2191,7 @@ final class Renderer {
       if !stage, let profile, profile.awakening.active {
         profile.awakening.camera(clip: &frame.common.clip, eye: &frame.common.eye, aspect: Float(width / height), quiet: quiet)
       }
+      if !stage { FreeCamera.turn(&frame.common, at: cameraTarget, map: map, parts: fieldParts.map { ($0.map, $0.vertices, $0.offset) }, profile: profile, poses: poses, time: time) }
       let road = !stage && map?.id == RoadDeck.map ? profile?.follow.road : nil
       road?.camera(at: poses[255]?.position ?? position, clip: &frame.common.clip, eye: &frame.common.eye)
       func extendView(_ clip: Mat) -> Mat {
@@ -2645,7 +2646,7 @@ extension Renderer {
   }
   /// Scenes that move their own ground or bend the view draw every shadow anew.
   fileprivate func keepsStill(_ frame: Frame, _ town: TownAssets, stage: Bool, active: Bool, ash: Bool) -> Bool {
-    guard !ash, court == nil, !transform.active, frame.dojo.w == 0, frame.falls.0.y <= 0,
+    guard !ash, court == nil, !FreeCamera.away, !transform.active, frame.dojo.w == 0, frame.falls.0.y <= 0,
       frame.falls.1.y <= 0, stillCopy != nil, stillAlways != nil
     else { return false }
     if stage {

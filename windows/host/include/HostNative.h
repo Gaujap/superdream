@@ -39,7 +39,8 @@ void hostWait(int milliseconds);
 // Called while Windows runs its own loop, because the user drags or resizes the window.
 void hostWhileResizing(void (*_Nullable draw)(void));
 // Game Boy Advance keys from keyboard and gamepads. Directions of analog sticks also go to x and y, at most unit length.
-int hostKeys(bool letters, float *_Nonnull x, float *_Nonnull y);
+int hostKeys(bool letters, bool triggers, float *_Nonnull x, float *_Nonnull y);
+bool hostCamera(float *x, float *y, float *zoom);
 bool hostTurbo(void);
 double hostTime(void);
 int hostPadChoice(bool begin);

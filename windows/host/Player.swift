@@ -165,14 +165,25 @@ import UIKit
 
   private func readDevices() {
     guard HostInput.script == nil || panel != nil else { return }
-    guard focused, panel == nil else { return HostInput.release() }
+    guard focused, panel == nil else { FreeCamera.input(.zero, zoom: 0); return HostInput.release() }
     var x: Float = 0, y: Float = 0
-    let keys = hostKeys(settings.letters, &x, &y)
+    camera()
+    let keys = hostKeys(settings.letters, !FreeCamera.takesInput, &x, &y)
     if settling {
       guard keys == 0 else { return HostInput.release() }
       settling = false
     }
     HostInput.set(keys, stick: SIMD2(x, y))
+  }
+
+  /// The right stick turns the view. Its click brings the view home, held it changes the picture as it does everywhere else.
+  private var clicked = 0.0
+  private func camera() {
+    var x: Float = 0, y: Float = 0, zoom: Float = 0
+    let down = hostCamera(&x, &y, &zoom)
+    FreeCamera.input(SIMD2(x, y), zoom: zoom)
+    if clicked > 0, !down { FreeCamera.home(); clicked = 0 }
+    if clicked > 0, hostTime() - clicked > 0.6 { clicked = 0; (controller as? HostGame)?.hostFlip() }
   }
 
   // MARK: Events
@@ -210,10 +221,11 @@ import UIKit
   }
 
   private func key(_ code: Int32, shift: Bool, control: Bool, alt: Bool) {
-    enum Code { static let f1: Int32 = 0x4000_003a, enter: Int32 = 13, escape: Int32 = 27, o: Int32 = 111 }
+    enum Code { static let f1: Int32 = 0x4000_003a, stick: Int32 = 0x4000_0069, enter: Int32 = 13, escape: Int32 = 27, o: Int32 = 111 }
     switch code {
     case Code.f1 where panel != nil: break
     case Code.f1: (controller as? HostGame)?.hostFlip()
+    case Code.stick: if panel == nil { if FreeCamera.takesInput { clicked = hostTime() } else { (controller as? HostGame)?.hostFlip() } }
     case Code.f1 + 1: settings.letters.toggle()
     case Code.f1 + 2: turboToggle.toggle()
     case Code.f1 + 7: settings.pauseUnfocused.toggle(); activity()
@@ -288,7 +300,7 @@ import UIKit
     HostInput.release()
     (controller as? HostGame)?.hostPause()
     let hint = options.fullscreen
-      ? "A: choose    Left and right: change    B: back to the game\nR3: original or 3D picture    L3: fast forward"
+      ? "A: choose    Left and right: change    B: back to the game\nR3: camera home, held: original or 3D picture    L3: fast forward"
       : "Enter: choose    Left and right: change    Esc: back to the game\nF1: original or 3D picture    F3: fast forward    F11: full screen    F12: screenshot"
     let p = PausePanel(InterfaceText.translate("Paused"), hint.split(separator: "\n").map { InterfaceText.translate(String($0)) }.joined(separator: "\n"))
     p.frame = controller.view.bounds

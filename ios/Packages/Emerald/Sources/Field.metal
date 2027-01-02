@@ -336,7 +336,7 @@ vertex Varyings fieldVertex(const device Vertex* frameA [[buffer(0)]],
             float2 rel=d.pose.xy-f.player.xy;
             float reach=(f.eye.z-f.player.y)/(f.eye.y-.6);
             float lane=abs(rel.y-2.1*reach);
-            float lower=(1-smoothstep(.6f,2.45f,abs(rel.x)))*
+            float lower=(1-smoothstep(.6f,2.45f,abs(rel.x-2.1*meadow::across(f.eye.xyz,f.player.xy,.6f))))*
                         (1-smoothstep(1.4f,4.3f,lane));
             p*=1-.68*lower;
         }

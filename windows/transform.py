@@ -32,9 +32,11 @@ PATCHES = {
         ("import SwiftUI\n", "import simd\n"),
         # windows/Emerald/Windows.swift reads it for the host.
         ("  private var game: Session?, renderer", "  private(set) var game: Session?, renderer"),
+        # A turning camera earns the pictures of a walk. See windows/Emerald/FreeCamera.swift.
+        ("moving: walking || strike,", "moving: walking || strike || FreeCamera.moving,"),
         # The Mac build merges a hardware keyboard here, after the touch pilot and before the tick.
         (KEYS, '''        var _k = game.pad.keys, _t = game.pad.taps, _s = game.pad.stick
-        HostInput.merge(&_k, &_t, &_s)
+        HostInput.merge(&_k, &_t, &_s); FreeCamera.steer(&_s, buttons: HostInput.digital, living: living, stage: stage, covered: covered, field: field)
         (game.pad.keys, game.pad.taps, game.pad.stick) = (_k, _t, _s)
 '''),
     ],
