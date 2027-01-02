@@ -7552,6 +7552,31 @@
       "sha256": "5635d83646186cb35ac64524324b1a14e75351ad2cfcdd638fca351d7191a9d4",
       "source": "website/wrangler.jsonc"
     },
+    "windows/Audio/GameSound.c": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "6422f25868009ef90cbfb30fe2dfe45d6002b6545d827c38da4e62b2f1290817",
+      "source": "windows/Audio/GameSound.c"
+    },
+    "windows/Audio/GameSound.h": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "c2950f91a9064f20191a6399ac53c98e67a58a96c0b41675a343b0218a7eabdc",
+      "source": "windows/Audio/GameSound.h"
+    },
+    "windows/Audio/README.md": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "f4bedcf619e90c0a55c4b9a09c4ab3ff3576785fe5b50fb42f8704087534e97b",
+      "source": "windows/Audio/README.md"
+    },
+    "windows/Audio/tests/build.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "bef6665a04d3a475a5d2b5037849c9ccd825e6344e6ac2f172c4ca40e92e5d8a",
+      "source": "windows/Audio/tests/build.py"
+    },
+    "windows/Audio/tests/play.c": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "f44707125add4c62ac8374a7a9bc26f30d6752a8b5bddf5516a4bd31b42d93d9",
+      "source": "windows/Audio/tests/play.c"
+    },
     "windows/CartridgeUI/GraphicsPack.swift": {
       "license": "MIT",
       "sha256": "5f77a7b17338b8f180405df8e0045dbb01ddcc2d0e9da5d66258c9662e3697ea",
@@ -7619,7 +7644,7 @@
     },
     "windows/Emerald/HostChoices.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d72f3d7f97b05263164bb995f0ead8dc7abf91c2df1abab57636b9d5738973b7",
+      "sha256": "ce9941fef8ddd12a774b5db8b5bcab25bbe00fe404b284d3ee4e22673aab7819",
       "source": "windows/Emerald/HostChoices.swift"
     },
     "windows/Emerald/Packs.c": {
@@ -7637,6 +7662,11 @@
       "sha256": "74ff5145aa10b73125a03579f7a686ceb73292d9fc7ddcf33dd680b5d3eea5bd",
       "source": "windows/Emerald/RealPokemon.swift"
     },
+    "windows/Emerald/Sound.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "a4ab0af1eec58506ff05eb2a2ac0d70faaf7c28c0489aa3b2b26f914c69109be",
+      "source": "windows/Emerald/Sound.swift"
+    },
     "windows/Emerald/Windows.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
       "sha256": "dbd7db993f915327fc485c89cbf529251c6ece69c4c746e993b56b1d8499b08e",
@@ -7644,7 +7674,7 @@
     },
     "windows/Emerald/include/GameBridge.h": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "1082041ec3be62abf9ad256845feac8a601f4be128e87e5602881347371222e6",
+      "sha256": "438fdf76fff70b8f403546d96f8345ea44edd1d2bb0826ab8b93c4881256c2dd",
       "source": "windows/Emerald/include/GameBridge.h"
     },
     "windows/Emerald/tests/packs_test.c": {
@@ -7654,12 +7684,12 @@
     },
     "windows/INTEGRATION.md": {
       "license": "MIT",
-      "sha256": "105b4b05ca4aa0e33008dc2e0ba94691bc2712317bf6247365693ad19f03f671",
+      "sha256": "444a3bc930d2e4d5ee614a990eb9ad3bb6d8df30a98015deb001ba609dadfc01",
       "source": "windows/INTEGRATION.md"
     },
     "windows/README.md": {
       "license": "MIT",
-      "sha256": "c0f4acaa6a9f6ff5d489bcb0daf6a3c804902f2630ede1fe0b1b7becd9f0c4aa",
+      "sha256": "d1b79ae7b87425c31a2758363ac388614d866f36d948c0f166d514719905ccdb",
       "source": "windows/README.md"
     },
     "windows/Shims/AVFAudio/AVAudioEngine.swift": {
@@ -8442,6 +8472,21 @@
       "sha256": "e64a50a1b793d090b05610ebdd48adc6fba8b997f40e03f2dde8f1e3ae469b9b",
       "source": "windows/Shims/simd/simd.swift"
     },
+    "windows/audio.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "870dff30833c6ebb1a2caea8787190c672bfbb2124438ba0fe40735bf19c11e1",
+      "source": "windows/audio.py"
+    },
+    "windows/audio_cries.tsv": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "d0a0b8c15fe0d3fdfa1aea08050289579613087ca8c6c9d7fd1cc89cc9456e61",
+      "source": "windows/audio_cries.tsv"
+    },
+    "windows/audio_songs.tsv": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "e9fafa744c0e25b39842afbb8728877d4bf5f1aa0610121c92d6086a3d03e844",
+      "source": "windows/audio_songs.tsv"
+    },
     "windows/avatar.py": {
       "license": "MIT",
       "sha256": "5b31c2d75a60d6a6fd685fefdccdd8ee69291cea3a4c9516064ed9fdc15c8566",
@@ -8449,7 +8494,7 @@
     },
     "windows/build.py": {
       "license": "MIT",
-      "sha256": "7c2841ac72b733c32e00b031e6fb15999135822879630fe1c91a3537981f3014",
+      "sha256": "a6788a5eb7939a37cb9105651adb12be84259075eb38e62dae643a0bb4b1eedb",
       "source": "windows/build.py"
     },
     "windows/draco.py": {
@@ -8574,7 +8619,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "a19fac0cadb57db2a5dbc4723e525154b6c232a017c407b5735c039527164ac1",
+      "sha256": "72824012efd2cfba7d542040e323f2b49263c2c74baee9e8bd71eebee677cf73",
       "source": "windows/language/interface.tsv"
     },
     "windows/models/gf.py": {

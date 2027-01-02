@@ -16,6 +16,7 @@ public struct HostChoice: Sendable {
   /// One line for each part, in the order of the menu.
   public static let all: [HostChoice] = [
     RealPokemon.choice,
+    ReplacedSound.music, ReplacedSound.cries,
   ]
 
   private static var chosen = [String: Int]()
