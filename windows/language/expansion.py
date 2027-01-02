@@ -50,7 +50,8 @@ CONTROL = {
       WaitForMonAnimAfterLoad CompleteOnHealthbarDone FreeMonSpriteAfterFaintAnim HideHealthboxAfterMonFaint
       FreeMonSpriteAfterSwitchOutAnim DoSwitchOutAnimation CompleteOnSpecialAnimDone DoHitAnimBlinkSpriteEffect
       CompleteOnFinishedStatusAnimation CompleteOnFinishedBattleAnimation PlayerDoMoveAnimation OpponentDoMoveAnimation
-      PlayerPartnerDoMoveAnimation HandleChooseActionAfterDma3 HandleChooseMoveAfterDma3 EndDrawPartyStatusSummary""",
+      PlayerPartnerDoMoveAnimation OpenBagAndChooseItem CompleteWhenChoseItem
+      OpenPartyMenuToChooseMon WaitForMonSelection HandleChooseActionAfterDma3 HandleChooseMoveAfterDma3 EndDrawPartyStatusSummary""",
 }
 # The move of Emerald whose scene suits a later move best. All others follow their type, see generic().
 LIKE = """ROOST:RECOVER WAKE_UP_SLAP:SMELLINGSALT HAMMER_ARM:DYNAMIC_PUNCH GYRO_BALL:RAPID_SPIN HEALING_WISH:WISH BRINE:WATER_GUN FEINT:QUICK_ATTACK

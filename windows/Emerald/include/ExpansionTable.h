@@ -141,6 +141,10 @@ static const XControl x_controls[] = {
   {0x0806e995, x_busy, 0},  // FreeMonSpriteAfterFaintAnim
   {0x0806ea31, x_busy, 0},  // FreeMonSpriteAfterSwitchOutAnim
   {0x0806eaa1, x_print, 0},  // CompleteOnInactiveTextPrinter2
+  {0x0806eab9, x_busy, 0},  // OpenPartyMenuToChooseMon
+  {0x0806eb15, x_busy, 0},  // WaitForMonSelection
+  {0x0806eb95, x_busy, 0},  // OpenBagAndChooseItem
+  {0x0806ebd1, x_busy, 0},  // CompleteWhenChoseItem
   {0x0806ec0d, x_busy, 0},  // CompleteOnSpecialAnimDone
   {0x0806ec49, x_busy, 0},  // DoHitAnimBlinkSpriteEffect
   {0x0806ecc5, x_yesno, 0},  // PlayerHandleYesNoInput

@@ -5,6 +5,7 @@
 #include "Expansion.h"
 #include "ExpansionTable.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 enum {
   x_mon = 96, x_party = 100, x_trainer = 40, x_moveSize = 20, x_info = 36, x_bufferA = 28, x_levelBefore = 16,
@@ -27,6 +28,15 @@ static bool xPort(GameReadPort *c) { return gameReadHack(c) && c->advanced && c-
 bool expansionGame(void) { GameReadPort p; return xPort(&p); }
 bool expansionActive(void) { return !x_state.off && expansionGame(); }
 
+// SD_BATTLE_LOG=1 tells in which line a battle stopped being understood.
+static bool xNo(int line) {
+  static int last, on = -1;
+  if (on < 0) on = getenv("SD_BATTLE_LOG") != NULL;
+  if (on && line != last) fprintf(stderr, "battle: line %d\n", line);
+  last = line;
+  return false;
+}
+#define X_NO return xNo(__LINE__)
 static bool xPointer(unsigned p, unsigned room) { return p >= 0x02000000 && p <= 0x02040000 - room && !(p & 3); }
 static int xBody(int id) { return id <= 0 || id >= x_speciesCount ? 0 : x_body[id] ? x_body[id] : ExpansionOwn + id; }
 int expansionSpecies(int id) {
@@ -118,11 +128,11 @@ static bool xRun(Core *c, BattleFrame *f, unsigned battle) {
   f->opcode = -1;
   f->levelBox.slot = -1;
   for (size_t i = 0; i < sizeof x_mains / sizeof *x_mains; ++i) if (x_mains[i].here == live) f->mainFunction = x_mains[i].emerald;
-  if (!f->mainFunction) return false;
+  if (!f->mainFunction) X_NO;
   if (f->mainFunction == 0x0803af81) f->mainFunction = xIntro(byte(c, battle + x_introState));
   if (f->mainFunction != 0x0803e08d && f->mainFunction != 0x0803d819 && f->mainFunction != 0x0803dcd9 && f->mainFunction != 0x0803e019) return true;
   if (!pc) return true;
-  if (pc < 0x08000000 || pc > 0x09fffffc) return false;
+  if (pc < 0x08000000 || pc > 0x09fffffc) X_NO;
   f->script = xScript(c, pc);
   f->opcode = byte(c, pc);
   unsigned step = byte(c, x_gBattleCommunication);
@@ -145,7 +155,7 @@ static bool xRun(Core *c, BattleFrame *f, unsigned battle) {
     BattleLevelBox *box = &f->levelBox;
     unsigned resources = word(c, x_gBattleResources), old = xPointer(resources, 0x1100) ? word(c, resources + x_levelBefore) : 0;
     int slot = byte(c, battle + x_expOwner);
-    if (!xPointer(old, 12) || slot >= BattleSlots) return false;
+    if (!xPointer(old, 12) || slot >= BattleSlots) X_NO;
     box->slot = slot;
     box->step = byte(c, x_gBattleScripting + 30);
     box->ready = box->step == 6 || box->step == 8;
@@ -176,13 +186,13 @@ static bool xBattler(Core *c, BattleFrame *f, int id, unsigned battle) {
   BattleBattler *b = &f->battlers[id];
   unsigned p = x_gBattleMons + x_mon * id, sprites = word(c, x_gBattleSpritesDataPtr);
   b->position = byte(c, x_gBattlerPositions + id);
-  if (b->position != id) return false;
+  if (b->position != id) X_NO;
   b->side = id & 1;
   b->absent = byte(c, x_gAbsentBattlerFlags) >> id & 1;
   b->partyIndex = half(c, x_gBattlerPartyIndexes + 2 * id);
   b->stringID = b->animation = b->shownHP = -1;
   b->command = BattleIdle;
-  if (b->partyIndex >= BattleSlots) return false;
+  if (b->partyIndex >= BattleSlots) X_NO;
   BattleMon *m = &b->mon;
   m->personality = word(c, p + 76);
   m->trainerID = word(c, p + 88);
@@ -206,9 +216,9 @@ static bool xBattler(Core *c, BattleFrame *f, int id, unsigned battle) {
   b->ability = half(c, p + 32);
   b->type1 = byte(c, p + 34);
   b->type2 = byte(c, p + 35);
-  for (int i = 0; i < 8; ++i) if ((b->stages[i] = byte(c, p + 24 + i)) > 12) return false;
+  for (int i = 0; i < 8; ++i) if ((b->stages[i] = byte(c, p + 24 + i)) > 12) X_NO;
   for (int i = 0; i < BattleMoves; ++i) xMove(c, &m->moves[i], half(c, p + 12 + 2 * i), byte(c, p + 37 + i), byte(c, p + 61) >> 2 * i);
-  if (!m->species || m->level < 1 || m->level > 100 || !m->maxHP || m->maxHP > 999 || m->hp > m->maxHP) return false;
+  if (!m->species || m->level < 1 || m->level > 100 || !m->maxHP || m->maxHP > 999 || m->hp > m->maxHP) X_NO;
   if (m->species == 385) b->visualForm = id2 >= x_sunnyCastform && id2 < x_sunnyCastform + 3 ? id2 - x_sunnyCastform + 1 : 0;
   if (xPointer(sprites, 16)) {
     unsigned info = word(c, sprites), boxes = word(c, sprites + 4), bars = word(c, sprites + 12);
@@ -252,11 +262,9 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
   for (size_t i = 0; i < sizeof x_controls / sizeof *x_controls; ++i) if (x_controls[i].here == fn) k = &x_controls[i];
   b->controller = k && k->kind == x_idle ? 0x08057459 : fn;
   if (!(f->executing >> id & 1)) { b->shownHP = -1; return true; }
-  if (!k) return false;  // the bag, the team and whatever else has a screen of its own
+  if (!k) X_NO;
   int cmd = b->command = byte(c, p);
-  bool own = battlePlayerControls(f, id);
   if (cmd != BattleHealthBar) b->shownHP = -1;
-  if (own && (cmd == BattleChooseItem || cmd == BattleChooseParty)) return false;
   switch (cmd) {
   case BattlePrint:
   case BattlePrintSelection: b->stringID = half(c, p + 2); break;
@@ -264,7 +272,7 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
   case BattleAnimateMove:
     b->animation = xMoveScene(packed16(c, p + 1));
     b->argument = byte(c, p + 3);
-    if (!b->animation) return false;
+    if (!b->animation) X_NO;
     break;
   case BattleAnimation:
     b->animation = byte(c, p + 1) <= 22 ? byte(c, p + 1) : 1;
@@ -284,7 +292,7 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
   case x_spread:
   case x_target: {
     unsigned slot = byte(c, x_gMoveSelectionCursor + id), to = byte(c, x_gMultiUsePlayerCursor);
-    if (cmd != BattleChooseMove || slot >= 4) return false;
+    if (cmd != BattleChooseMove || slot >= 4) X_NO;
     for (int i = 0; i < 4; ++i) {
       BattleMove *m = &b->mon.moves[i];
       int offered = half(c, p + 4 + 2 * i), pp = byte(c, p + 12 + i), most = byte(c, p + 16 + i);
@@ -292,11 +300,11 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
       m->pp = pp;
       if (most) m->maxPP = most;
     }
-    if (!b->mon.moves[slot].id) return false;
+    if (!b->mon.moves[slot].id) X_NO;
     f->moveSlot = slot;
     if (k->kind == x_target) return f->count == 4 && to < 4 && cursor(f, BattleTargetCursor, id, to, f->count);
     if (k->kind != x_swap) return cursor(f, BattleMoveCursor, id, slot, 4);
-    if (to >= 4 || !b->mon.moves[to].id || !cursor(f, BattleMoveCursor, id, to, 4)) return false;
+    if (to >= 4 || !b->mon.moves[to].id || !cursor(f, BattleMoveCursor, id, to, 4)) X_NO;
     f->reorder = (BattleReorder){.active = true, .frame = f->frame, .flags = f->flags, .owner = id, .from = slot, .to = to};
     for (int i = 0; i < 4; ++i) f->reorder.moves[i] = b->mon.moves[i].id;
   }
@@ -332,7 +340,10 @@ static bool xPage(Core *c, unsigned text, unsigned end, unsigned step, char *out
 // The page that is printed, up to the letter that the printer has reached.
 static bool xCaption(Core *c, BattleFrame *f) {
   enum { room = 400 };
-  if (f->menu == BattleMoveCursor || f->menu == BattleTargetCursor) return true;
+  if (f->menu == BattleMoveCursor || f->menu == BattleTargetCursor) {
+    if (expansionMega()) strcpy(f->text, "Mega");  // never shown, but the menu notices the change
+    return true;
+  }
   unsigned end = word(c, x_gTextPrinters), text = x_gDisplayedStringBattle;
   unsigned step = byte(c, x_gTextPrinters + 28);
   bool active = byte(c, x_gTextPrinters + 27) == 1, owned = f->printerOwner >= 0;
@@ -359,15 +370,15 @@ static void xTrainer(Core *c, int id, BattleTrainer *t) {
 
 static bool xFrame(Core *c, BattleFrame *f) {
   unsigned raw = word(c, x_gBattleTypeFlags), battle = word(c, x_gBattleStruct), resources = word(c, x_gBattleResources);
-  if (raw & x_foreign || (raw & x_team && (raw & x_team) != x_team) || !xPointer(battle, 1200) || !xPointer(resources, 0x1000)) return false;
+  if (raw & x_foreign || (raw & x_team && (raw & x_team) != x_team) || !xPointer(battle, 1200) || !xPointer(resources, 0x1000)) X_NO;
   f->trainer = raw & x_trainerBit;
   f->count = byte(c, x_gBattlersCount);
-  if (f->count != (raw & x_pair ? 4 : 2) || (!f->trainer && f->count == 4)) return false;
+  if (f->count != (raw & x_pair ? 4 : 2) || (!f->trainer && f->count == 4)) X_NO;
   f->flags = !f->trainer ? 4 : f->count == 2 ? 12 : raw & x_team ? BattleStevenTeam : raw & x_two ? BattleTwoTrainers : BattleTrainerDouble;
   f->frame = c->frame;
   f->executing = word(c, x_gBattleControllerExecFlags);
   f->outcome = byte(c, x_gBattleOutcome) & 0x7f;
-  if (f->executing >> f->count || f->outcome > BattleFoeTeleported) return false;
+  if (f->executing >> f->count || f->outcome > BattleFoeTeleported) X_NO;
   static const uint8_t ground[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 6, 7, 9, 5, 5, 9, 7, 7, 7, 7, 7};
   unsigned terrain = byte(c, x_gBattleTerrain);
   f->terrain = terrain < sizeof ground ? ground[terrain] : 9;
@@ -380,7 +391,7 @@ static bool xFrame(Core *c, BattleFrame *f) {
   if (f->trainer) {
     int a = half(c, x_gTrainerBattleOpponent_A), b = half(c, x_gTrainerBattleOpponent_B);
     bool second = f->flags == BattleTwoTrainers || (f->flags == BattleStevenTeam && raw & x_two);
-    if (a < 1 || a >= 855 || (second && (b < 1 || b >= 855))) return false;
+    if (a < 1 || a >= 855 || (second && (b < 1 || b >= 855))) X_NO;
     xTrainer(c, a, &f->opponent);
     if (second) xTrainer(c, b, &f->opponentB);
     if (f->flags == BattleStevenTeam) {
@@ -388,7 +399,7 @@ static bool xFrame(Core *c, BattleFrame *f) {
       if (!second) f->opponentB = f->opponent;
       f->partner = (BattleTrainer){.id = half(c, x_gPartnerTrainerId), .partySize = BattleSlots / 2};
       xLabel(c, x_gBattleMons + 2 * x_mon + 62, 8, f->partner.name, sizeof f->partner.name);
-      if (!f->partner.name[0]) return false;
+      if (!f->partner.name[0]) X_NO;
     }
   }
   for (int side = 0; side < 2; ++side) {
@@ -396,8 +407,8 @@ static bool xFrame(Core *c, BattleFrame *f) {
       if (xMember(c, side, i)) { f->parties[side].slots[i] = x_state.party[side][i]; f->parties[side].count = i + 1; }
     f->parties[side].conditions = half(c, x_gSideStatuses + 4 * side);
   }
-  if (!xRun(c, f, battle)) return false;
-  for (int i = 0; i < f->count; ++i) if (!xBattler(c, f, i, battle) || !xControl(c, f, i, resources)) return false;
+  if (!xRun(c, f, battle)) X_NO;
+  for (int i = 0; i < f->count; ++i) if (!xBattler(c, f, i, battle) || !xControl(c, f, i, resources)) X_NO;
   f->attacker = byte(c, x_gBattlerAttacker);
   f->target = byte(c, x_gBattlerTarget);
   if (f->attacker >= f->count) f->attacker = -1;
@@ -409,7 +420,7 @@ static bool xFrame(Core *c, BattleFrame *f) {
   f->criticalMultiplier = 1 + (byte(c, x_gIsCriticalHit) & 1);
   f->hitMarker = word(c, x_gHitMarker);
   f->damage = (int)word(c, x_gBattleMoveDamage);
-  if (!xCaption(c, f)) return false;
+  if (!xCaption(c, f)) X_NO;
   // The sign of an ability stands between two lines. Say it in their place.
   unsigned signs = byte(c, battle + x_popups);
   for (int i = 0; i < f->count; ++i) {
@@ -489,7 +500,7 @@ bool expansionMarks(int species, uint32_t personality, uint32_t experience, int 
 // Four fighters. The rules are those of PairedBattle.c, on the records of this game.
 static bool xPair(Core *c, PairedBattleFrame *p) {
   BattleFrame *f = &p->battle;
-  if (!expansionRead(f) || f->count != 4 || !f->trainer) return false;
+  if (!expansionRead(f) || f->count != 4 || !f->trainer) X_NO;
   unsigned battle = word(c, x_gBattleStruct);
   p->selectedTarget = p->source = p->target = -1;
   for (int i = 0; i < 4; ++i) {
@@ -507,7 +518,7 @@ static bool xPair(Core *c, PairedBattleFrame *p) {
     bool announce = f->printerOwner == i && b->stringID == usedMoveString;
     if ((announce || b->command == BattleAnimateMove) && f->attacker >= 0 && f->target >= 0 && p->source < 0 && !f->menu) {
       int move = announce ? f->move : b->animation;
-      if (move < 1) return false;
+      if (move < 1) X_NO;
       p->source = f->attacker;
       p->move = move;
       p->target = f->target;
@@ -529,7 +540,7 @@ static bool xPair(Core *c, PairedBattleFrame *p) {
   if (f->outcome == BattleWon && (f->opponentB.partySize || f->mainFunction == 0x0803dcd9)) p->sprites &= 5;
   if (f->menu == BattleNoCursor || f->menu == BattleYesNoCursor) return true;
   int id = f->owner;
-  if (!(p->controlled & p->alive & 1u << id)) return false;
+  if (!(p->controlled & p->alive & 1u << id)) X_NO;
   // What the first of the two was told to do.
   if (id == 2 && !battleSplitSide(f->flags, 0) && byte(c, x_gBattleCommunication) == 5 && p->alive & 1) {
     PairedOrder *o = &p->orders[0];
@@ -550,7 +561,7 @@ static bool xPair(Core *c, PairedBattleFrame *p) {
     return true;
   }
   p->selectable = p->alive & ~(m->target == 2 ? 0 : 1u << id);
-  if (!(p->selectable & 1u << f->cursor)) return false;
+  if (!(p->selectable & 1u << f->cursor)) X_NO;
   p->selectedTarget = f->cursor;
   p->preview = 1u << f->cursor;
   return true;
