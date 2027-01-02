@@ -214,7 +214,7 @@ struct SurfRide {
     time += 1
     let deep = state.phase == 5
     let girl = [89, 92, 93, 112].contains(Int(hero.graphic))
-    let angle = Pose.angle(hero.face)
+    let angle = FreeWalk.course ?? Pose.angle(hero.face)
     if previous == nil { heading = angle }
     if let course = current.sample(state, hero: hero, map: id, heading: heading) {
       heading = course
@@ -231,9 +231,9 @@ struct SurfRide {
       if state.partner != 0 && calling < 26 { calling = 26 }
       calling += 1
     }
-    var center = current.center ?? V2(hero.x, hero.z)
+    var center = FreeWalk.boat(hero, current: current.center)
     if callingNow { center = target + forward }
-    if jumping { center = entered ? target : target - forward }
+    if jumping { center = (entered ? target : target - forward) + FreeWalk.slip }
     let step = distance(center, previous ?? center)
     if step > 1.75 { wake = SurfWake() }
     let speed: Float = step < 0.5 && (state.phase == 3 || deep) ? min(1, 8 * step) : 0
@@ -287,7 +287,7 @@ struct SurfRide {
       let arc =
         seat < 1 ? 5 * seat : 5 + 12 * stroke.truncatingRemainder(dividingBy: 2 * .pi) / (2 * .pi)
       trainer.phase = arc * (2 * .pi / 18)
-      trainer.position = jumping ? target - forward * (1 - progress) : center
+      trainer.position = jumping ? target - forward * (1 - progress) + FreeWalk.slip : center
       trainer.tilt = seat * 0.026 * cos(stroke) + 0.189 * flight * (1 - 2 * progress)
       trainer.lift =
         0.79 * flight + (flotation + (marill ? -0.072 : -0.085) - 0.027 * motion) * seat

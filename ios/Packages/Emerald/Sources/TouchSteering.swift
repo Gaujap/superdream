@@ -17,7 +17,7 @@ struct TouchSteering {
   // Ask for the next step as soon as releasing the stick would finish it.
   // That gives a held direction a head start without committing an extra tile.
   func destination(from position: V2) -> V2? {
-    guard enabled, !settling else { return nil }
+    guard enabled, !settling else { return FreeWalk.goal(self) }
     return position + heading * 0.24
   }
 
@@ -36,6 +36,7 @@ extension Follow {
     let r = simd_length(pad.stick)
     let taps = r > TouchSteering.live && pad.keys & 2 != 0 ? pad.taps & ~2 : pad.taps
     if taps != 0 { pending = taps }
+    if taps & 1 != 0 { FreeWalk.aim(&self, from: hero) }
     guard r > TouchSteering.live, pending == 0 else {
       touch.held = 0
       return settle()
@@ -43,9 +44,10 @@ extension Follow {
     let d = pad.stick / r
     let old = face
     aim(d)
+    FreeWalk.look(d, self)
     touch.held = touch.held > 0 ? touch.held + 1 : old == face ? 6 : 1
     // Give a flick five frames to be only a turn, as on the cartridge.
-    guard r >= TouchSteering.turn, touch.held > 5 else {
+    guard r >= TouchSteering.turn, touch.held > 5 || FreeWalk.quick(r) else {
       touch.heading = .zero
       portal = nil
       return settle()
@@ -66,10 +68,10 @@ extension Follow {
     guard portal == nil else { return }
     touch.settling = true
     if touch.rest == nil {
-      touch.rest = haven()
+      touch.rest = FreeWalk.tile(self) ?? haven()
       touch.waiting = 0
     }
-    if let rest = touch.rest { position = touch.reach(for: rest, from: position) }
+    if let rest = touch.rest { position = FreeWalk.on ? FreeWalk.coast(self, rest) : touch.reach(for: rest, from: position) }
     if pending == 0 { touch.heading = .zero }
   }
 

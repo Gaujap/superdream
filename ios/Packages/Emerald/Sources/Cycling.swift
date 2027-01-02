@@ -58,7 +58,7 @@ extension Pose {
     let hop = acro && (112...123).contains(a.action)
     let jump = hop || sideHop || a.vaulting
     let air: Float = jump ? max(0, 4 * a.phase * (1 - a.phase)) : 0
-    let turn = Self.angle(facing) - yaw
+    let turn = ((a.id == 255 ? FreeWalk.course : nil) ?? Self.angle(facing)) - yaw
     yaw += atan2(sin(turn), cos(turn)) * (sideHop ? 0.18 : 0.38)
     cycling.wheelie += ((trick ? 1 : 0) - cycling.wheelie) * 0.22
     // Rotate about the rear hub rather than putting the tire through the road.
