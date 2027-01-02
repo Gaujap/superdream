@@ -4,4 +4,5 @@
 // windows/Emerald/Windows.swift).
 #include "Game.h"
 #include "CartridgeText.h"
+#include "Expansion.h"
 #include "../../Audio/GameSound.h"

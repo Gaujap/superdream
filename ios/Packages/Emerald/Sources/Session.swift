@@ -308,7 +308,7 @@ final class Session {
   private func samplePair(_ profile: GameProfile) -> Bool {
     guard !original, !pairStage.isEmpty, let field = profile as? EmeraldProfile,
       field.encounter.available, !field.encounter.inBattle,
-      pair.sample(available: Duel.installed.contains) else {
+      pair.sample(available: { Duel.installed.contains($0) || $0 >= 30000 }) else {
       if pair.active { pair.reset() }
       return false
     }

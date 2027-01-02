@@ -183,6 +183,9 @@ struct SpeciesAppearance {
     // Omission means normal. Stay on cartridge video while that state is unknown.
     func lookup(_ id: Int32, personality: UInt32? = nil, weather: Int? = nil,
                 shiny: Bool = false, form: String? = nil) -> SpeciesAppearance? {
+      #if os(Windows)
+      if ExpansionBattles.own(id) { return ExpansionBattles.look(id, shiny: shiny) }
+      #endif
       guard index.internalToNational.indices.contains(Int(id)),
         let n = index.internalToNational[Int(id)], let species = index.nationalToInternal[Int(n)]
       else { return nil }

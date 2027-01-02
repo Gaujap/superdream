@@ -4,6 +4,9 @@
 #include "SlateportTent.h"
 #include <string.h>
 #include "Accents.h"
+#ifdef _WIN32
+#include "Expansion.h"  // a changed game, see windows/Emerald
+#endif
 
 typedef const GameReadPort Core;
 
@@ -107,6 +110,9 @@ bool battleReadMove(int id, BattleMove *out) {
   if (!out)
     return false;
   *out = (BattleMove){0};
+#ifdef _WIN32
+  if (expansionActive()) return expansionMoveInfo(id, out);
+#endif
   Core *c = gameReadFrame();
   if (!c || !c->advanced || c->crc32 != 0x1f1c08fb || id < 1 || id > 354 ||
       word(c, callback2) != 0x08038421)
@@ -1566,9 +1572,15 @@ bool rescueResultActive(void) {
            word(&p, callback2) == 0x08038421 && word(&p, battleType) == 20;
 }
 
+#ifdef _WIN32
+#include "ExpansionBattle.h"
+#endif
 bool battleRead(BattleFrame *out) {
     if (!out) return false;
     *out = (BattleFrame){0};
+#ifdef _WIN32
+    if (expansionActive()) return expansionRead(out);
+#endif
     GameReadPort port;
     Core *c = &port;
     if (!gameReadPort(&port) || !c->advanced || word(c, callback2) != 0x08038421) return false;

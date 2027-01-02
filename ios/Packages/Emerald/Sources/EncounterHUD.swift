@@ -630,6 +630,9 @@ final class EncounterHUD: UIView {
       actor.text = beat.side > 0 ? e.name.uppercased() : e.opponentName.uppercased()
       actor.textColor = ink(beat.side > 0 ? 0x83ffd3 : 0xffc08d)
       move.text = beat.move.rawValue.uppercased()
+      #if os(Windows)
+      move.text = ExpansionBattles.title(beat)
+      #endif
     } else if e.sending {
       banner.alpha = 1
       actor.text = "GO!"
@@ -662,6 +665,9 @@ final class EncounterHUD: UIView {
         options = safari?.actions ?? ["Fight", "Bag", "Pokémon", "Run"]
       case 5:
         title.text = "Choose a move"
+        #if os(Windows)
+        title.text = ExpansionBattles.moveMenu
+        #endif
         if e.duel.active {
           options = e.duel.moves.map { $0.name }
         } else {

@@ -310,6 +310,9 @@ final class PairedBattle {
                       symbol: "", type: Int(m.type))
       }
       var prompt = "Choose a move"
+      #if os(Windows)
+      prompt = ExpansionBattles.moveMenu
+      #endif
       if f.reorder.active, let held = moves.first(where: { $0.index == Int(f.moveSlot) }) {
         prompt = "Swap \(held.title) with…"
       }
