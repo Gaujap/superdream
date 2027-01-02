@@ -441,6 +441,15 @@ static const ScriptChoice *choiceWindow(void) {
       script = word(pc - 4) == 0x2701f425 && byte(0x03001127) == 0xff;
     else
       script = byte(pc - 5) == 0x6f && byte(pc - 2) == row->list;
+    // Longer words make a wider window, and one that may start further left. Window 1 holds it (2 beside the wallet).
+    if (gameLanguageActive()) {
+      static ScriptChoice wide;
+      unsigned window = 0x02020004 + 12 * (row->kind == menuVending ? 2 : 1);
+      wide = *row;
+      wide.left = byte(window + 1) - 1;
+      wide.width = byte(window + 3);
+      if (wide.width >= row->width && wide.left + wide.width < 29) row = &wide;
+    }
     unsigned count = choiceCount(row);
     if (!script || count < 2 || count > (12 - row->top) / 2 ||
         (unsigned short)half(bg0 + 64 * row->top + 2 * row->left) != 0xe214 ||
@@ -692,8 +701,8 @@ bool fieldScriptLabels(char *labels, size_t capacity) {
       unsigned letter = byte(label + j);
       // The cartridge aligns the price on the right with CLEAR_TO.
       if (menu == menuVending && letter == 0xfc && j + 3 < 32 &&
-          byte(label + j + 1) == 0x13 && byte(label + j + 2) == 72 &&
-          byte(label + j + 3) == 0xb7) {
+          byte(label + j + 1) == 0x13 && (gameLanguageActive() || byte(label + j + 2) == 72 &&
+          byte(label + j + 3) == 0xb7)) {
         letter = 0;
         j += 2;
       }

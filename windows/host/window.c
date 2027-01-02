@@ -52,10 +52,6 @@ void hostEnd(void) {
   SDL_Quit();
 }
 
-// ExitProcess first kills the other threads and then unloads the graphics driver, which sometimes never returns: a dead
-// process stays, and with it the claim on the saves. Nothing is left to do here that needs the unload.
-void hostExit(int code) { TerminateProcess(GetCurrentProcess(), (UINT)code); }
-
 void *hostInstance(void) { return GetModuleHandleW(NULL); }
 void *hostHandle(void) {
   return window ? SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL) : NULL;
