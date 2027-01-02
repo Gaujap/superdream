@@ -2199,7 +2199,7 @@
     },
     "ios/Packages/Emerald/Sources/Emerald.c": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "ed622a6487a0b5cc6ed9010613e199c0aef84057c601f9d4aff54a2fed69e1b0",
+      "sha256": "e501cb747c20240c7dcd9bd32aaec1c59e14fa9c79f1c1ebdc6ff2f1291a3b6e",
       "source": "ios/Packages/Emerald/Sources/Emerald.c"
     },
     "ios/Packages/Emerald/Sources/EmeraldPanels.swift": {
@@ -7909,7 +7909,7 @@
     },
     "windows/Shims/CoreText/Translation.swift": {
       "license": "MIT",
-      "sha256": "08b2150a643fd3644da11c4e24644befe92c5b0e245333ed4ec1a3002c3ed0ca",
+      "sha256": "213be9b41f04bd3e6ef4b43e136454a039a434484effb5429e128f73236b0c36",
       "source": "windows/Shims/CoreText/Translation.swift"
     },
     "windows/Shims/CoreText/deps.txt": {
@@ -8564,7 +8564,7 @@
     },
     "windows/host/Main.swift": {
       "license": "MIT",
-      "sha256": "46cb5e4f17f31e7671d267eff6d50bf3b42bf639ffce32e70276fd5469d0121c",
+      "sha256": "e920fffddcee3cd75c3f63da2c40292af982e99d3c71558bba9cdb79db1941a5",
       "source": "windows/host/Main.swift"
     },
     "windows/host/Options.swift": {
@@ -8624,7 +8624,7 @@
     },
     "windows/host/include/HostNative.h": {
       "license": "MIT",
-      "sha256": "305dfe3f07a4ccc3f0f8dbde0c76ae718a6b828e8cd33e90b9576d21855cf743",
+      "sha256": "75d0b30ef2ddc49043e4aa73b6f9944ac13af930e438c4ac88e71f7a2608f942",
       "source": "windows/host/include/HostNative.h"
     },
     "windows/host/include/module.modulemap": {
@@ -8654,7 +8654,7 @@
     },
     "windows/host/window.c": {
       "license": "MIT",
-      "sha256": "42ed3407f2a1131c2f18af93956039db766d09adb81a7e313d2c812eebe82a9e",
+      "sha256": "243d16b2dcd8008a149d6eaa035a142d527883941a53f5b4806f10ba381bf00a",
       "source": "windows/host/window.c"
     },
     "windows/language/expansion.py": {
@@ -8674,7 +8674,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "ade9661659c9aeece556929078006086a24da7307b495a1da3cada70c3cea18b",
+      "sha256": "8bb6cd7cfce571b6b3ce8d9465bd4d8ae9e97ad1245cc6d5b765449f52d3de96",
       "source": "windows/language/interface.tsv"
     },
     "windows/models/bch.py": {
