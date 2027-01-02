@@ -200,3 +200,23 @@ def skinned(m, W):
         w = w / np.maximum(w.sum(1, keepdims=True), 1e-9); S = np.einsum("nk,nkij->nij", w, M[B]); p = np.einsum("nij,nj->ni", S[:, :3, :3], x["position"]) + S[:, :3, 3]; q = np.einsum("nij,nj->ni", S[:, :3, :3], x["normal"][:, :3])
         out.append((p, q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9)))
     return out
+
+
+LIMBS = {"Shoulder": "ArmA", "ArmA": "ForeArm", "ForeArm": "Hand", "Thigh": "Leg", "Leg": "Foot"}
+
+
+def borrowed(mine, theirs, W):
+    """The pose of one body on another: every bone turns as much as theirs, counted from limbs that point the same way."""
+    a, b = ({x["name"]: i for i, x in enumerate(k)} for k in (mine, theirs)); A, B = ([np.linalg.inv(x["inverse"]) for x in k] for k in (mine, theirs)); turn = {}; out = []
+    size = A[a["Waist"]][1, 3] / B[b["Waist"]][1, 3]
+    for n in (s + k for s in "LR" for k in LIMBS):
+        e = n[0] + LIMBS[n[1:]]
+        if not all(k in d for k in (n, e) for d in (a, b)): continue
+        p, q = (M[d[e]][:3, 3] - M[d[n]][:3, 3] for M, d in ((A, a), (B, b))); p, q = p / np.linalg.norm(p), q / np.linalg.norm(q); w = np.cross(p, q); K = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]]); turn[n] = np.eye(3) + K + K @ K / (1 + p @ q)
+    for s in "LR": turn[s + "Hand"] = turn.get(s + "ForeArm", np.eye(3))
+    for i, x in enumerate(mine):
+        n, up = x["name"], x["parent"]; m = (out[up] if up >= 0 else np.eye(4)) @ place(x["rotation"], x["translation"], x["scale"])
+        if n in b: m[:3, :3] = W[b[n]][:3, :3] @ B[b[n]][:3, :3].T @ turn.get(n, np.eye(3)) @ A[i][:3, :3]
+        if n == "Waist": m[:3, 3] = A[i][:3, 3] + (W[b[n]][:3, 3] - B[b[n]][:3, 3]) * size
+        out.append(m)
+    return np.array(out)

@@ -51,7 +51,7 @@ extension Encounter {
       // Ease across the pitch while the trainer announces their lead.
       // The Go! line brings us back to the existing animated grip socket.
       let drift = smooth(Float(entrance), 0, 224)
-      let travel = smooth(Float(entrance), 218, 334) * (1 - smooth(Float(releaseFrame), 0, 63))
+      let travel = RealOpponent.pan(smooth(Float(entrance), 218, 334)) * (1 - smooth(Float(releaseFrame), 0, 63))
       let ready = V3(7.29, 1.19, 15.56)
       let ball = V3(11.16, 0.82, 14.18)
       center = ready + (ball - ready) * travel
@@ -60,6 +60,7 @@ extension Encounter {
       size = frame + 0.67 * sin(.pi * travel) + 0.28 * travel
       theta = 0.51 - 0.47 * travel - 0.18 * (1 - drift)
       slope = 0.10 + 0.18 * travel
+      RealOpponent.frame(travel, &center, &size)
     } else if let age = foeThrow, age >= 0, releaseFrame == 149 {
       // Only the second and subsequent opponents use the reverse insert.
       let t = Float(age)

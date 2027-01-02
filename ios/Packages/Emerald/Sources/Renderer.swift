@@ -1805,6 +1805,7 @@ final class Renderer {
         event.duel.stage(&poses, ally: event.allySlot, foe: event.foeSlot,
                          pitchAvailable: chunk?.actor == 8135 && chunk?.poses == 13)
         event.wallyIntro?.stage(&poses)
+        RealOpponent.stage(event, &poses)
       }
       // The camera and the strokes read the authored lane. Everything drawn
       // stands on the longer one.
@@ -1869,6 +1870,7 @@ final class Renderer {
         if !stage, let act = Companion.stage(profile, &poses, regions.ground, time: time, ready: { companionReady($0, town) }) {
           (props[Companion.id], palettes[Companion.id], expressions[Companion.id]) = (act.pack, act.bones, act.faces.map(FacialPose.atlas))
         }
+        if stage, let pack = RealOpponent.pack { props[8135] = pack }
         for id in poses.keys where !stage || id == 8135 || id == 8136 {
           let pitching = id == 8135 && (event?.duel.capture?.wallyPitch != nil || event?.wallyIntro?.usesPitch == true)
           guard let url = (pitching ? WallyThrow.directory : props[id]) ?? HumanCatalog.url(for: id, map: profile.mapID, live: poses[id]?.graphic),
