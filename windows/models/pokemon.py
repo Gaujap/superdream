@@ -208,8 +208,8 @@ def build(job):
         for i, (name, wrap, k, which) in enumerate(order):
             mat = mats[which] if which else next(x for x in m["materials"] if x["units"] and x["units"][0]["texture"] == name and tuple(x["units"][0]["wrap"]) == wrap and kind(x) == k and not dropped(x)); t = unroll(tex.get(name, np.full((8, 8, 4), 200, "u1")), wrap).copy()
             if k == "fire": f = flame(mat, m["materials"], tex, which.startswith("FireGeom")); t = unroll(f, wrap) if f is not None else t
-            elif not blended(mat) and not tested(mat): t[..., 3] = 255
             elif "Abetbeton" in mat["fragment"]: k2 = t[..., :1] / 255; t[..., :3] = (np.array([70, 138, 112]) * (1 - k2) + np.array([236, 214, 96]) * k2).astype("u1"); t[..., 3] = 255
+            elif not blended(mat) and not tested(mat): t[..., 3] = 255
             elif "Patch" in mat["fragment"]: t = patch(t, mat, tex)
             elif blended(mat): thin = ((t[..., 3] > 8) & (t[..., 3] < 170)).mean() > .2; t[..., 3] = np.where((t[..., 3] > 24) | thin, 255, 0)
             if "Eye" in name: t = irises(t, mat, m, tex)
@@ -317,7 +317,7 @@ def hack(o, ix, only):
     for r in rows:
         if not r[0].isdigit(): out.append("\t".join(r)); continue
         n, name = int(r[1]), r[2]; known = (r + ["", ""])[3]; form = None
-        if 0 < n <= 807 and not known.strip("x").split("-")[0].isdigit() or known.startswith("x"):
+        if 0 < n <= 807 and n != 442 and not known.strip("x").split("-")[0].isdigit() or known.startswith("x") and n != 442:
             start, count, kind = struct.unpack_from("<HBB", ix, 4 * (n - 1)); first = 1 + (kind >> 1 & 1); more = kind & 4; at = kin[n].index(name) + (n < 387)
             if "galarian" in name or "hisuian" in name or "paldean" in name: form = None
             elif name.endswith("_mega_y"): form = first + 1 if more else None
@@ -326,7 +326,7 @@ def hack(o, ix, only):
             elif name.endswith("_female"): form = 1 if kind & 2 else 0
             elif at == 0 or name.endswith(("_own_tempo", "_active")): form = 0
             elif more and at < count - (kind >> 1 & 1): form = first + at - 1
-        if form is None: out.append("\t".join(r)); continue
+        if form is None: out.append("\t".join(r if n != 442 else r[:3] + [""])); continue
         key = f"x{r[0]}"; out.append("\t".join([r[0], r[1], name, key, key + "-shiny"]))
         if only and n not in only: continue
         row = {"species": n, "national": n, "form": "normal", "actor": 256, "heightDm": 0}; jobs.append((n, name, start + form, [{**row, "key": key, "shiny": False}, {**row, "key": key + "-shiny", "shiny": True}], o.game, o.content, o.out))
