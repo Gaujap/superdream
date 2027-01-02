@@ -1,5 +1,8 @@
 #include "GameRead.h"
 #include "HitResult.h"
+#ifdef _WIN32
+#include "Expansion.h"
+#endif
 #include "BattleReader.h"
 #include <string.h>
 
@@ -33,6 +36,9 @@ static int message(const GameReadPort *c, const BattleFrame *f) {
     // during the script's timed hold. Outside this wait the packet is stale,
     // even when the display buffer still contains the entire previous line.
     if (f->executing || f->printing || f->textOffset <= 0) return 0;
+#ifdef _WIN32
+    if (expansionActive()) return expansionPacket(f->attacker);
+#endif
     unsigned packet = 0x02023064 + 512 * f->attacker;
     return c->byte(packet) == BattlePrint ? c->half(packet + 2) : 0;
 }

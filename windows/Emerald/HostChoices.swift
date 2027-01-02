@@ -17,7 +17,7 @@ public struct HostChoice: Sendable {
   public static let all: [HostChoice] = [
     RealPokemon.choice, Companion.choice,
     ReplacedSound.music, ReplacedSound.cries,
-  ]
+  ] + ExpansionBattles.choices
 
   private static var chosen = [String: Int]()
   private static var file: URL?

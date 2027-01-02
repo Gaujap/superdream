@@ -195,7 +195,7 @@ private struct OpeningNotices {
 
 private struct OpeningPage {
   let notices: OpeningNotices
-  var categoryText: String { decoded(state.category) + " " + notices.suffix }
+  var categoryText: String { Speech.french ? notices.suffix + " " + decoded(state.category) : decoded(state.category) + " " + notices.suffix }
   let state: OpeningState
   let text: String
   let letters: [String]

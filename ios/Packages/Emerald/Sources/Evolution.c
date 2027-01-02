@@ -4,6 +4,9 @@
 #include "PartyName.h"
 #include "PartyRoster.h"
 #include "Accents.h"
+#ifdef _WIN32
+#include "Expansion.h"
+#endif
 
 static unsigned byte(const GameReadPort *c, unsigned p) { return c->byte(p); }
 static unsigned half(const GameReadPort *c, unsigned p) { return c->half(p); }
@@ -137,6 +140,9 @@ static int element(const GameReadPort *c, unsigned id) {
 bool evolutionRead(EvolutionState *out) {
     if (!out) return false;
     *out = (EvolutionState){0};
+#ifdef _WIN32
+    if (expansionActive()) return expansionEvolution(out);
+#endif
     const GameReadPort *c = gameReadFrame();
     if (!c || !c->advanced)
       return false;

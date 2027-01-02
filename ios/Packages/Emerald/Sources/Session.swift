@@ -179,7 +179,7 @@ final class Session {
     guard !original, profile != nil else { unknownTicks = 0; stranded = false; return }
     if knownPage || field { unknownTicks = 0; stranded = false } else {
       unknownTicks += 1
-      if unknownTicks >= 24 { stranded = true }
+      if unknownTicks >= (ProcessInfo.processInfo.environment["SD_HACK"] == nil ? 56 : 24) { stranded = true }  // Closing the PokéNav takes about 50, and App gives up at 60.
     }
   }
   private var knownPage: Bool {
@@ -308,7 +308,7 @@ final class Session {
   private func samplePair(_ profile: GameProfile) -> Bool {
     guard !original, !pairStage.isEmpty, let field = profile as? EmeraldProfile,
       field.encounter.available, !field.encounter.inBattle,
-      pair.sample(available: Duel.installed.contains) else {
+      pair.sample(available: { Duel.installed.contains($0) || $0 >= 30000 }) else {
       if pair.active { pair.reset() }
       return false
     }

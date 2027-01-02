@@ -143,3 +143,13 @@ static unsigned hackRead32(uint32_t a) {
       return hackRead8(a) | hackRead8(a + 1) << 8 | hackRead8(a + 2) << 16 | hackRead8(a + 3) << 24;
   return at ? hackPointer(languagePointer(core->busRead32(core, at))) : 0;
 }
+// For a reader that knows the running game itself. See windows/Emerald/include/ExpansionBattle.h.
+static unsigned hackRaw8(unsigned a) { return core->busRead8(core, a); }
+static unsigned hackRaw16(unsigned a) { return a & 1 ? hackRaw8(a) | hackRaw8(a + 1) << 8 : core->busRead16(core, a); }
+static unsigned hackRaw32(unsigned a) { return a & 3 ? hackRaw16(a) | hackRaw16(a + 2) << 16 : core->busRead32(core, a); }
+bool gameReadHack(GameReadPort *out) {
+  if (!core || !out || !hack.active) return false;
+  *out = (GameReadPort){.advanced = core->platform(core) == mPLATFORM_GBA, .frame = core->frameCounter(core), .byte = hackRaw8, .half = hackRaw16, .word = hackRaw32};
+  core->checksum(core, &out->crc32, mCHECKSUM_CRC32);
+  return true;
+}
