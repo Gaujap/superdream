@@ -65,8 +65,8 @@ struct Duel {
     pose.lift += 0.35 * charge + 0.39 * focus
     pose.flash = max(pose.flash, min(1, 1.45 * focus))
   }
-  static let builtIn: Set<Int32> = [277, 280, 283, 288]
-  static var directory: URL { content.appendingPathComponent("dex", isDirectory: true) }
+  static var builtIn: Set<Int32> { RealPokemon.active ? [] : [277, 280, 283, 288] }
+  static var directory: URL { RealPokemon.dex(content) }
   #if EMERALD_PACKAGE
   private static let installedCache = GenerationValue(loadInstalled)
   static var installed: Set<Int32> { installedCache.value(at: directory) }

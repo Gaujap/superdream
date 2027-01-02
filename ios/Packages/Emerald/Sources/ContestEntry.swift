@@ -64,7 +64,7 @@ final class ContestEntry {
       let needed = Set(rows.map(\.species))
       faces = faces.filter { needed.contains($0.key) }
       for id in needed where id > 0 && id != 412 && faces[id] == nil {
-        let url = directory.appendingPathComponent("dex/\(id)/face.png")
+        let url = RealPokemon.dex(directory).appendingPathComponent("\(id)/face.png")
         if let source = CGImageSourceCreateWithURL(url as CFURL, nil),
           let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         {

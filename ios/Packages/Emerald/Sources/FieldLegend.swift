@@ -43,7 +43,7 @@ struct FieldLegend {
       id = key
     default: return nil
     }
-    guard let pose = poses[key], let look = Duel.catalog?.lookup(species) else { return nil }
+    guard let pose = poses[key], let look = RealPokemon.authored?.lookup(species) else { return nil }
     appearance = look
     base = pose
     awake = species == 406 ? key == 1002 : key == 1001 && !event.active

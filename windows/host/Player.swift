@@ -421,14 +421,14 @@ import UIKit
   // MARK: Automated runs
 
   private func rehearse() throws {
-    let begin = Date()
+    let begin = Date(), rate = Double(ProcessInfo.processInfo.environment["SD_RATE"] ?? "") ?? 60  // Pictures a second.
     var media = CACurrentMediaTime(), last = HostInput.ticks, moved = Date(), worst = 0.0, pictures = 0
     while HostInput.ticks < options.frames {
       let start = Date()
       var event = HostEvent()
       while hostPoll(&event) { if Int(event.kind) == HostQuit { throw Problem("Closed after \(HostInput.ticks) frames") } }
       if !options.windowed {
-        media += 1 / 60
+        media += 1 / rate
         _caMediaTimeOverride = media
       }
       step()

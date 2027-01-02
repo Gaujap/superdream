@@ -1844,7 +1844,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestEntry.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d1edec90070dbf92d184bb52f23b46f98f0b7faf17eda4d6497b27d807b8eb60",
+      "sha256": "f57e60872198409b97f2a05c6a236383dc936db151a368567f4c8c0703fdb3c8",
       "source": "ios/Packages/Emerald/Sources/ContestEntry.swift"
     },
     "ios/Packages/Emerald/Sources/ContestEntryHUD.swift": {
@@ -1864,7 +1864,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestGallery.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "de3bd5a3d6766b7ad1f946435af8d69817e8c07b838b17c0b1939c0cdf3f9f0f",
+      "sha256": "36a26c26fc571146f38648f1feb6c94381880168d9c894c4159ad761e5565da5",
       "source": "ios/Packages/Emerald/Sources/ContestGallery.swift"
     },
     "ios/Packages/Emerald/Sources/ContestPainting.c": {
@@ -1879,7 +1879,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestPainting.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "effc7a963e6d2774f41725bef69a9b053a78ad9ff65de32d77642fe9125ff437",
+      "sha256": "a7909490e32e5031d866db51a319b39b29ed06bff700d80079eed6d230bac196",
       "source": "ios/Packages/Emerald/Sources/ContestPainting.swift"
     },
     "ios/Packages/Emerald/Sources/ContestResults.c": {
@@ -2024,7 +2024,7 @@
     },
     "ios/Packages/Emerald/Sources/DexEntry.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4566330268f58277acea52b8fcc824eecd0363ac0020b6d76f46332c1545d345",
+      "sha256": "fad7fc11bd4eff14504ef2f782063cab71e836f623fcf1fd9a66685279770452",
       "source": "ios/Packages/Emerald/Sources/DexEntry.swift"
     },
     "ios/Packages/Emerald/Sources/DexSearch.c": {
@@ -2054,7 +2054,7 @@
     },
     "ios/Packages/Emerald/Sources/DexSize.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d39002bf0453c601f35ce086a873f9a496b0f550d4bc685296fbc7059309b511",
+      "sha256": "3ec8ae96e4c7176758b86e2ef6c6ac7928e2a64af6c5e47ae68377e9ba64f525",
       "source": "ios/Packages/Emerald/Sources/DexSize.swift"
     },
     "ios/Packages/Emerald/Sources/DexViewer.c": {
@@ -2164,7 +2164,7 @@
     },
     "ios/Packages/Emerald/Sources/Duel.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "12e92f64bed48e2f3d68a1bd07b27d71a5af7965910951f2c3867f9bb792652c",
+      "sha256": "d095b4d6df308fe7a597b4082337d12d292cf62ed68cb3c579b9fb792a1c9e8b",
       "source": "ios/Packages/Emerald/Sources/Duel.swift"
     },
     "ios/Packages/Emerald/Sources/DustoxRig.swift": {
@@ -2239,12 +2239,12 @@
     },
     "ios/Packages/Emerald/Sources/Evolution.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "0d92419a498607ad12365580852e4e2e7c03f8f049b336db3f0ca29b79eefc46",
+      "sha256": "3f5318e24808b372cc8ec2a9396d629c2cd7c027a18f8a468521526f8974a450",
       "source": "ios/Packages/Emerald/Sources/Evolution.swift"
     },
     "ios/Packages/Emerald/Sources/EvolutionPose.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "ed42bce2ad5ba0fae903e462b3da515a6b2c8ebfd8dba115cdeff50551c3edd0",
+      "sha256": "de2ab0ee5f48830155164aea4983099880291ba503779786cf5becc3686b4511",
       "source": "ios/Packages/Emerald/Sources/EvolutionPose.swift"
     },
     "ios/Packages/Emerald/Sources/EvolutionScene.swift": {
@@ -2354,7 +2354,7 @@
     },
     "ios/Packages/Emerald/Sources/FieldLegend.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "7582919c579521c05561012761f0beb5599afd65f7c80fc0c3019dce48467aa4",
+      "sha256": "b5a66ba5fb59f73d47da2a9d03601b53852f14dac677e66eb59f110e8660978a",
       "source": "ios/Packages/Emerald/Sources/FieldLegend.swift"
     },
     "ios/Packages/Emerald/Sources/FighterRigs.swift": {
@@ -2654,7 +2654,7 @@
     },
     "ios/Packages/Emerald/Sources/HallStage.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "96ff442e622f0eb25a6a9e2fbdd89bbf54be12aa0991628ccac97323495fdb19",
+      "sha256": "7eb4d0d3f96c7d5628aec032bd292fa24d7e7e1f603e460092373c8bffc075dd",
       "source": "ios/Packages/Emerald/Sources/HallStage.swift"
     },
     "ios/Packages/Emerald/Sources/HariyamaRig.swift": {
@@ -3944,7 +3944,7 @@
     },
     "ios/Packages/Emerald/Sources/NPCTradeHUD.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "22c6bd3f967f4b0528e516a7a83daa99232be6785b63ce6b66d691a4c4d98f4b",
+      "sha256": "3dc1ff88be236db42038087e497dc5622621cfd5e84a95f37560c47858694bcd",
       "source": "ios/Packages/Emerald/Sources/NPCTradeHUD.swift"
     },
     "ios/Packages/Emerald/Sources/NPCTradeScene.swift": {
@@ -4359,7 +4359,7 @@
     },
     "ios/Packages/Emerald/Sources/Renderer.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "4c20d1211fa64677ca8f15394803c78d02fc367a8fa67378dfd384240ba91a05",
+      "sha256": "5e9bc4254d164edfb0771524da5f7f78929c4267bed5d924e6b288923903c6e9",
       "source": "ios/Packages/Emerald/Sources/Renderer.swift"
     },
     "ios/Packages/Emerald/Sources/RescueRig.swift": {
@@ -7619,7 +7619,7 @@
     },
     "windows/Emerald/HostChoices.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "98fbfef1186aff134138f6a3102e94d54d481e7eb3761210ed40df764659912d",
+      "sha256": "d72f3d7f97b05263164bb995f0ead8dc7abf91c2df1abab57636b9d5738973b7",
       "source": "windows/Emerald/HostChoices.swift"
     },
     "windows/Emerald/Packs.c": {
@@ -7631,6 +7631,11 @@
       "license": "PolyForm-Noncommercial-1.0.0",
       "sha256": "cf53ae31bf44cb25488bca2c261c59f1fbdeb6397a8b03b8a6aba063b2f66ccd",
       "source": "windows/Emerald/PausePanel.swift"
+    },
+    "windows/Emerald/RealPokemon.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "74ff5145aa10b73125a03579f7a686ceb73292d9fc7ddcf33dd680b5d3eea5bd",
+      "source": "windows/Emerald/RealPokemon.swift"
     },
     "windows/Emerald/Windows.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -8479,7 +8484,7 @@
     },
     "windows/host/Player.swift": {
       "license": "MIT",
-      "sha256": "d9a9f0f7ee6fed952598aef80a5797c9352bf97da85927d3ba416f7d48606fa5",
+      "sha256": "3cc1f8b8b20d5ba472b31ba0ebc0e7e4cce472548849bd3719ceda7ded846961",
       "source": "windows/host/Player.swift"
     },
     "windows/host/classic/classic.c": {
@@ -8569,8 +8574,23 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "4cb53e3854b5a6681a504feba21c1ecd92571aa2d906449d9e413668b03d2c34",
+      "sha256": "a19fac0cadb57db2a5dbc4723e525154b6c232a017c407b5735c039527164ac1",
       "source": "windows/language/interface.tsv"
+    },
+    "windows/models/gf.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "ba8287079293adbe44fc9cb3f193c4cef2dda91088e438cd57743bb475bcb213",
+      "source": "windows/models/gf.py"
+    },
+    "windows/models/pokemon.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "75961f0e950190d5a86e6bb44da0ec88d946e078c9e9e588c1fa8af3574795b7",
+      "source": "windows/models/pokemon.py"
+    },
+    "windows/models/rom3ds.py": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "5628b791be3b2f25801f27a7fc3fad83c6f0952ee40e9321c06ad56675332a60",
+      "source": "windows/models/rom3ds.py"
     },
     "windows/package.py": {
       "license": "MIT",

@@ -420,7 +420,7 @@ struct HallCast {
   fileprivate let catalog: SpeciesAppearance.Catalog
 
   init(_ device: MTLDevice, root: URL, page: HallPage) throws {
-    guard let catalog = SpeciesAppearance.Catalog(directory: root.appendingPathComponent("dex")),
+    guard let catalog = SpeciesAppearance.Catalog(directory: RealPokemon.dex(root)),
       !page.team.isEmpty else { throw HallError.pack }
     self.catalog = catalog
     var loaded = [URL: Actor]()
@@ -442,7 +442,7 @@ struct HallCast {
   // Construct on the session's serial load queue. Keep the existing
   // riders and common meshes while prefetching the next few portraits.
   init(_ device: MTLDevice, root: URL, female: Bool, needed: [Int32], previous: HallCast?) throws {
-    guard let catalog = previous?.catalog ?? SpeciesAppearance.Catalog(directory: root.appendingPathComponent("dex"))
+    guard let catalog = previous?.catalog ?? SpeciesAppearance.Catalog(directory: RealPokemon.dex(root))
     else { throw HallError.pack }
     self.catalog = catalog
     if let previous, previous.humans.count == 2 {
@@ -465,6 +465,7 @@ struct HallCast {
 // Per-joint victory idles in bind space. Salute on the actual cry, ease
 // into a group portrait, and keep offset wing, tail and ear follow-through.
 private func hallRig(_ mesh: EvolutionMesh, time t: Float, salute: Float) -> [simd_float4x4] {
+  if let real = RealPokemon.saluting(mesh, t, salute) { return real }
   var result = [simd_float4x4]()
   for (i, joint) in mesh.joints.enumerated() {
     let side: Float = joint.name.hasPrefix("L") ? 1 : -1

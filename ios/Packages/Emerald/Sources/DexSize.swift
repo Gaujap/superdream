@@ -91,7 +91,7 @@ final class DexSize {
     {
       if source != root {
         source = root
-        catalog = SpeciesAppearance.Catalog(directory: root.appendingPathComponent("dex"))
+        catalog = SpeciesAppearance.Catalog(directory: RealPokemon.dex(root))
       }
       species = state.species
       personality = state.comparison.personality

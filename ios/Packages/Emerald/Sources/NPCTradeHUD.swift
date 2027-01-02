@@ -119,9 +119,9 @@
         // has chosen or committed a slot on the way back from the roster.
         if last?.pair != page.pair || last?.state.offer != true {
           portrait.image = UIImage(
-            contentsOfFile: content.appendingPathComponent("dex/\(s.source)/face.png").path)
+            contentsOfFile: RealPokemon.dex(content).appendingPathComponent("\(s.source)/face.png").path)
           partner.image = UIImage(
-            contentsOfFile: content.appendingPathComponent("dex/\(s.target)/face.png").path)
+            contentsOfFile: RealPokemon.dex(content).appendingPathComponent("\(s.target)/face.png").path)
           speech.first.text = page.before + "   ⇄   " + page.after
           speech.second.text = nil
           speech.accessibilityLabel = speech.first.text
@@ -156,7 +156,7 @@
           let shiny = page.receiving ? s.receivedShiny : s.shiny
           let key = String(id) + (shiny ? "-shiny" : "")
           portrait.image = UIImage(
-            contentsOfFile: content.appendingPathComponent("dex/\(key)/face.png").path)
+            contentsOfFile: RealPokemon.dex(content).appendingPathComponent("\(key)/face.png").path)
           portrait.isHidden = false
         }
       }
