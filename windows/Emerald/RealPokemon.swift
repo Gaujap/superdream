@@ -69,7 +69,7 @@ final class RealMotion {
   func count(_ part: Int, _ m: Moment) -> Int? { index.counts.indices.contains(part) ? shows(part, m) ? index.counts[part] : 3 : nil }
   private func shows(_ part: Int, _ m: Moment) -> Bool {
     guard part < index.counts.count, let c = index.clips[m.name], let s = c.shown else { return true }
-    return data.withUnsafeBytes { $0[s + frames(c, m.frame).0 * index.counts.count + part] != 0 }
+    return data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in raw[s + frames(c, m.frame).0 * index.counts.count + part] != 0 }
   }
 }
 
