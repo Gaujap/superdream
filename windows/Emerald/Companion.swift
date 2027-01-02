@@ -81,7 +81,7 @@ enum Companion {
 
   // MARK: Who walks
 
-  private struct Lead: Equatable { var species: Int32, personality: UInt32, shiny: Bool }
+  private struct Lead: Equatable { var species: Int32, personality: UInt32, shiny: Bool, later = false }
   private static let forced: [Lead] = (ProcessInfo.processInfo.environment["SD_FOLLOW"] ?? "").split(separator: ",").compactMap { t in
     Int32(t.filter(\.isNumber)).map { Lead(species: $0, personality: 0, shiny: t.hasSuffix("s")) }
   }
@@ -97,6 +97,16 @@ enum Companion {
     }
     return order!.list.indices.contains(Int(species)) ? order!.list[Int(species)] : nil
   }
+  private static func appearance(_ l: Lead) -> SpeciesAppearance? {
+    guard l.later else { return Duel.catalog?.lookup(l.species, personality: l.personality, shiny: l.shiny) }
+    // pokemon.py names the species that Emerald does not have by their number in the changed game.
+    for key in ["x\(l.species)" + (l.shiny ? "-shiny" : ""), "x\(l.species)"] {
+      let place = Duel.directory.appendingPathComponent(key)
+      guard let data = try? Data(contentsOf: place.appendingPathComponent("manifest.json")), let pack = try? JSONDecoder().decode(SpeciesAppearance.Pack.self, from: data) else { continue }
+      if let look = SpeciesAppearance(pack: pack, directory: place) { return look }
+    }
+    return nil
+  }
   private static let growth: [Int] = [0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3]
   private static let misc: [Int] = [3, 2, 3, 2, 1, 1, 3, 2, 3, 2, 1, 1, 3, 2, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0]
   private static func lead(_ time: Double) -> Lead? {
@@ -107,8 +117,9 @@ enum Companion {
       let p: UInt32 = 0x0202_44ec + 100 * slot, personality = g.word(p), key = personality ^ g.word(p + 4), k = Int(personality % 24)
       guard g.byte(p + 19) & 7 == 2, g.half(p + 86) > 0 else { continue }  // A sound record, no egg, able to fight.
       guard (g.word(p + at(misc[k]) + 4) ^ key) >> 30 & 1 == 0 else { continue }
-      guard let species = own(Int32((g.word(p + at(growth[k])) ^ key) & 0xffff)), species > 0 else { return nil }
-      return Lead(species: species, personality: personality, shiny: SpeciesAppearance.isShiny(personality: personality, trainerID: g.word(p + 4)))
+      let species = Int32((g.word(p + at(growth[k])) ^ key) & 0xffff), known = own(species)
+      guard species > 0 else { return nil }
+      return Lead(species: known ?? species, personality: personality, shiny: SpeciesAppearance.isShiny(personality: personality, trainerID: g.word(p + 4)), later: known == nil)
     }
     return nil
   }
@@ -123,16 +134,21 @@ enum Companion {
     227: 70, 230: 43, 233: 52, 249: 9, 251: 62, 267: 25, 269: 50, 277: 90, 278: 99, 279: 42, 284: 71, 291: 55, 292: 56, 318: 35, 319: 11, 320: 31, 329: 99,
     330: 15, 333: 47, 334: 89, 337: 42, 338: 34, 339: 99, 340: 72, 344: 23, 349: 60, 351: 73, 353: 59, 355: 42, 357: 58, 358: 30, 362: 31, 367: 96, 368: 65,
     369: 37, 370: 34, 373: 24, 374: 99, 375: 23, 380: 65, 381: 50, 382: 55, 384: 12, 385: 71,
+    397: 36, 398: 84, 414: 42, 415: 99, 416: 28, 425: 40, 426: 22, 429: 27, 430: 64, 436: 88, 437: 32, 455: 27, 456: 42, 457: 24, 458: 99, 462: 23,
+    468: 31, 469: 96, 472: 9, 474: 47, 476: 28, 477: 37, 478: 22, 479: 80, 480: 56, 481: 38, 482: 55, 488: 20, 489: 48, 491: 17, 517: 89, 518: 14,
+    520: 51, 521: 23, 527: 55, 528: 36, 535: 92, 546: 76, 550: 60, 561: 23, 562: 40, 563: 10, 567: 9, 577: 94, 578: 49, 579: 56, 581: 43, 582: 30,
+    583: 16, 584: 18, 589: 32, 592: 30, 593: 23, 594: 22, 599: 49, 600: 27, 601: 36, 602: 99, 603: 32, 604: 98, 605: 45, 606: 43, 608: 11, 609: 32,
+    615: 29, 628: 53, 630: 47, 635: 9, 637: 13, 641: 19, 642: 18, 645: 21, 662: 48, 663: 49, 666: 39, 669: 30, 670: 63, 679: 58, 680: 45, 682: 55,
+    686: 57, 690: 22, 693: 47, 703: 52, 707: 65, 708: 54, 710: 34, 714: 35, 715: 15, 717: 30, 719: 20, 720: 48, 732: 30, 738: 62, 742: 99, 743: 99,
+    746: 99, 764: 26, 779: 63, 787: 13, 788: 22, 789: 54, 790: 99, 793: 19, 798: 43, 800: 9, 803: 82, 804: 17,
   ]
-  /// A size of its own, only where the rule gives a poor one.
-  private static let sizes: [Int32: Float] = [:]
   private struct Frame { var scale: Float, hover: Float, radius: Float, gap: Float }
   private static func frame(_ size: SIMD3<Float>, national: Int32) -> Frame {
-    var s = sizes[national] ?? 0.6
-    s = max(s, min(1, 0.5 / max(0.1, size.max())))  // The smallest can still be seen.
-    s = min(s, 1.38 / size.y, 1.7 / size.z, 1.7 / size.x)  // The largest still fit in a house.
+    var s = max(0.6, min(1, 0.5 / max(0.1, size.max())))  // The smallest can still be seen.
+    let thin = max(size.x, size.y) < 0.5 * size.z
+    s = min(s, 1.38 / size.y, (thin ? 2.4 : 1.7) / size.z, 1.7 / size.x)  // The largest still fit in a house.
     let hover = floats[national].map { min(0.55, max(0.1, $0 / 100 * size.y * s)) } ?? 0
-    return Frame(scale: s, hover: hover, radius: min(0.7, max(0.2, 0.22 * (size.x + size.z) * s)), gap: min(1.45, max(1, 0.5 + 0.5 * size.z * s)))
+    return Frame(scale: s, hover: hover, radius: min(0.7, max(0.2, 0.22 * (size.x + size.z) * s)), gap: min(1.6, max(1, 0.5 + 0.5 * size.z * s)))
   }
 
   // MARK: The walk
@@ -211,7 +227,7 @@ enum Companion {
     }
     if s.coming != s.lead, s.shown <= 0 {  // The one that walks now goes back first.
       s.lead = s.coming
-      look = s.lead.flatMap { Duel.catalog?.lookup($0.species, personality: $0.personality, shiny: $0.shiny) }
+      look = s.lead.flatMap(appearance)
       if let look {
         if body?.url != look.directory { body = CompanionBody(look.directory, motion: folder.appendingPathComponent("motion/" + look.directory.lastPathComponent.replacingOccurrences(of: "-shiny", with: ""))) }
       } else { body = nil }
