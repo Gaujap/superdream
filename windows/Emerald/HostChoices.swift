@@ -15,6 +15,7 @@ public struct HostChoice: Sendable {
 @MainActor public enum HostChoices {
   /// One line for each part, in the order of the menu.
   public static let all: [HostChoice] = [
+    ReplacedSound.music, ReplacedSound.cries,
   ]
 
   private static var chosen = [String: Int]()

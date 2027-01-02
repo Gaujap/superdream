@@ -11,6 +11,7 @@ edited. A patch that no longer matches its source stops the build.
 | Entry point, window, clock, input, launcher | `windows/host/*.swift`, SDL and dialogs in `*.c` |
 | Classic player | `windows/host/classic` |
 | `CartridgeUI` | `windows/CartridgeUI` plus the originals `Package`, `InstalledContent`, `ContentStore`, `PackDownload`, `PersonalArtwork` and `Library/DeckShell` from `ios/Console` |
+| Music and cries of Alpha Sapphire | `windows/Audio`, which wraps `ios/Console/Core.c` in the Driver module |
 | Additions to the title | `windows/Emerald/*.swift`, compiled into the Emerald module |
 
 `superdream.exe`: `Launcher` finds the game and the graphics, `Player` opens the window, calls `metalAttachWindow`, then
