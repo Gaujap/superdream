@@ -13,7 +13,7 @@ enum {
 };
 enum { x_trainerBit = 8, x_pair = 1, x_two = 0x8000, x_team = 0x400040 };
 // Kinds of battle that the scene does not know in this game: link, multi, Safari, the tutorial and the Frontier.
-enum { x_foreign = 0x2 | 0x80 | 0x200 | 0x800 | 0x7f0000 | 0x100 | 0x800000 | 0x1000000 | 0x2000000 | 0x4000000 | 0x8000000 };
+enum { x_foreign = 0x2 | 0x80 | 0x200 | 0x800 | 0x3f0000 | 0x100 | 0x800000 | 0x1000000 | 0x2000000 | 0x4000000 | 0x8000000 };
 
 static struct {
   bool off, known;
