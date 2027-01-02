@@ -44,6 +44,11 @@ public enum InterfaceText {
       let p = out[r].split(whereSeparator: { "′″".contains($0) }).compactMap { Double($0) }
       out.replaceSubrange(r, with: String(format: "%.1f m", ((p[0] * 12 + p[1]) * 0.254).rounded() / 10).replacingOccurrences(of: ".", with: ","))
     }
+    // Berries are measured in inches alone.
+    while let r = out.range(of: #"[0-9]+\.[0-9]″"#, options: .regularExpression) {
+      let inches = Double(out[r].dropLast()) ?? 0
+      out.replaceSubrange(r, with: String(format: "%.1f cm", inches * 2.54).replacingOccurrences(of: ".", with: ","))
+    }
     while let r = out.range(of: #"[0-9]+\.[0-9] lbs\.?"#, options: .regularExpression) {
       let pounds = Double(out[r].prefix { $0.isNumber || $0 == "." }) ?? 0
       out.replaceSubrange(r, with: String(format: "%.1f kg", pounds * 0.45359237).replacingOccurrences(of: ".", with: ","))
