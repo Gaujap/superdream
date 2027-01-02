@@ -133,3 +133,7 @@ and the superdream name is reserved: a build that you pass on needs a name of it
 
 `python windows/audio.py "Pokemon Alpha Sapphire.cci"` takes them from your own decrypted copy of the game. Then the pause menu offers them under
 **More options**. See [`Audio/README.md`](Audio/README.md).
+
+`python windows/models/people.py --game "Pokemon Alpha Sapphire.cci" --out <data folder>/People` does the same for the people: the two heroes
+with their own walk, run, bicycles, surfing, fishing and throw, and everyone in Hoenn who has a counterpart. The pause menu then offers them under
+"Characters". Who has none keeps the model of the project.

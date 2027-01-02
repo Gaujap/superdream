@@ -73,7 +73,8 @@ struct SurfRide {
     var saddle = false
 
     static func fit(_ species: Int32) -> Contact {
-      switch species {
+      let species = RealPokemon.active && species == 0 ? 313 : species
+      switch RealPokemon.active ? -1 : species {
       case 183: return Contact(scale: 1.045, submerged: 0.307)
       case 184: return Contact(scale: 1.08, submerged: 0.307)
       case 0, 313: return Contact(scale: 0.535, submerged: 0.622)
@@ -119,7 +120,7 @@ struct SurfRide {
       // 0.085 below the surface. Keep broad, low bodies in the water.
       let depth = top * scale - 0.555
       return Contact(
-        scale: scale, submerged: max(0.03, depth), seatAdjustment: min(0, depth - 0.03))
+        scale: scale, submerged: max(0.03, depth), seatAdjustment: min(0, depth - 0.03) + RealPeople.seat)
     }
   }
 

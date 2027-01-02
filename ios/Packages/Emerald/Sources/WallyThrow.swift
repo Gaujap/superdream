@@ -4,7 +4,7 @@ import simd
 // One draw's unmodified Duel stance, shared by the doll, shell and trail.
 // Capture owns the clock and the result. Never advance the throw on draw.
 struct WallyThrow {
-  static var directory: URL { content.appendingPathComponent("humans/wallyPitch", isDirectory: true) }
+  static var directory: URL { RealPeople.student ?? content.appendingPathComponent("humans/wallyPitch", isDirectory: true) }
   private typealias V = SIMD3<Float>
   private struct Track: Decodable {
     let frames, run: [Float]
