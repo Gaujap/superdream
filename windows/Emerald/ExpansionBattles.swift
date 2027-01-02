@@ -29,6 +29,15 @@ enum ExpansionBattles {
     }
     return out
   }()
+  /// The model of a species that Emerald does not have, from any thread.
+  static func folder(_ id: Int32, shiny: Bool) -> URL? {
+    guard own(id) else { return nil }
+    let names = folders[id - Int32(ExpansionOwn)] ?? [], roots = [Duel.directory] + (home.map { [$0.appendingPathComponent("Dex")] } ?? [])
+    for name in shiny ? names.reversed() : Array(names.prefix(1)) where !name.isEmpty && !name.contains("..") {
+      for root in roots where FileManager.default.fileExists(atPath: root.appendingPathComponent("\(name)/manifest.json").path) { return root.appendingPathComponent(name) }
+    }
+    return nil
+  }
   private static var looks = [String: SpeciesAppearance?]()
 
   static func own(_ id: Int32) -> Bool { id >= Int32(ExpansionOwn) }
@@ -37,12 +46,7 @@ enum ExpansionBattles {
   static func look(_ id: Int32, shiny: Bool) -> SpeciesAppearance? {
     let key = "\(id)/\(shiny)"
     if let known = looks[key] { return known }
-    let names = folders[id - Int32(ExpansionOwn)] ?? []
-    var found: SpeciesAppearance?
-    for name in (shiny ? names.reversed() : Array(names.prefix(1))) where found == nil && !name.isEmpty && !name.contains("..") {
-      found = model(Duel.directory.appendingPathComponent(name)) ?? home.flatMap { model($0.appendingPathComponent("Dex/\(name)")) }
-    }
-    found = found ?? board(id, shiny: shiny)
+    let found = folder(id, shiny: shiny).flatMap(model) ?? board(id, shiny: shiny)
     looks.updateValue(found, forKey: key)
     return found
   }
@@ -204,12 +208,19 @@ enum ExpansionBattles {
     guard CGImageDestinationFinalize(file) else { throw CocoaError(.fileWriteUnknown) }
   }
 
+  /// Once the graphics are there: tell the reader of evolutions which species have a body.
+  private static let announced: Void = {
+    for id in folders.keys where folder(id + Int32(ExpansionOwn), shiny: false) != nil { expansionModel(id) }
+  }()
+
   // MARK: Drawing
 
   private static var behind = [Int32: Bool]()
   /// Once the camera stands: turn each picture to it, and show the one of the side that it sees.
   static func face(_ poses: inout [Int32: Pose], _ palettes: inout [Int32: [simd_float4x4]], _ looks: [Int32: SpeciesAppearance]?, eye: SIMD4<Float>, time: Double) {
-    guard map != nil, let looks else { return }
+    guard map != nil else { return }
+    _ = announced
+    guard let looks else { return }
     for (slot, look) in looks where isBoard(look) {
       guard var pose = poses[slot] else { continue }
       let to = V2(eye.x, eye.z) - pose.position
@@ -234,5 +245,7 @@ enum ExpansionBattles {
     var name = [CChar](repeating: 0, count: 64)
     return expansionMoveName(id, &name, 64) ? String(cString: name).uppercased() : beat.move.rawValue.uppercased()
   }
+  /// Effects follow the number. A name in another language, or of a later move, says nothing to them.
+  static func style(_ move: Int32) -> BattleBeat.Move? { expansionActive() ? BattleBeat.Move.cartridge(move) : nil }
   static var moveMenu: String { expansionMega() ? "Mega Evolution is ready" : "Choose a move" }
 }

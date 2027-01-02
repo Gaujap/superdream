@@ -4,14 +4,15 @@
 #pragma once
 #include "Expansion.h"
 #include "ExpansionTable.h"
+#include <stdio.h>
 
 enum {
   x_mon = 96, x_party = 100, x_trainer = 40, x_moveSize = 20, x_info = 36, x_bufferA = 28, x_levelBefore = 16,
   x_expOwner = 20, x_switchTo = 98, x_chosenSlot = 133, x_popups = 675, x_megaSelect = 719, x_introState = 729, x_illusion = 768
 };
-enum { x_trainerBit = 8, x_pair = 1, x_two = 0x8000 };
+enum { x_trainerBit = 8, x_pair = 1, x_two = 0x8000, x_team = 0x400040 };
 // Kinds of battle that the scene does not know in this game: link, multi, Safari, the tutorial and the Frontier.
-enum { x_foreign = 0x2 | 0x40 | 0x80 | 0x200 | 0x800 | 0x7f0000 | 0x100 | 0x800000 | 0x1000000 | 0x2000000 | 0x4000000 | 0x8000000 };
+enum { x_foreign = 0x2 | 0x80 | 0x200 | 0x800 | 0x7f0000 | 0x100 | 0x800000 | 0x1000000 | 0x2000000 | 0x4000000 | 0x8000000 };
 
 static struct {
   bool off, known;
@@ -253,7 +254,7 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
   if (!(f->executing >> id & 1)) { b->shownHP = -1; return true; }
   if (!k) return false;  // the bag, the team and whatever else has a screen of its own
   int cmd = b->command = byte(c, p);
-  bool own = !b->side;
+  bool own = battlePlayerControls(f, id);
   if (cmd != BattleHealthBar) b->shownHP = -1;
   if (own && (cmd == BattleChooseItem || cmd == BattleChooseParty)) return false;
   switch (cmd) {
@@ -303,6 +304,31 @@ static bool xControl(Core *c, BattleFrame *f, int id, unsigned resources) {
   return true;
 }
 
+// What the printer has shown of its page, up to `end`. False if another text lies there now.
+static bool xPage(Core *c, unsigned text, unsigned end, unsigned step, char *out, size_t room) {
+  size_t used = 0;
+  for (unsigned p = text; p < end;) {
+    unsigned ch = byte(c, p++);
+    if (ch == 0xff) { if (p != end) { out[0] = 0; return false; } break; }
+    if (ch == 0xfb) { if (p < end || step != 2) used = 0; continue; }
+    if (ch == 0xfa) {
+      if (p == end && (step == 3 || step == 4)) continue;
+      char *line = memchr(out, '\n', used);
+      if (line) { size_t drop = (size_t)(line - out) + 1; used -= drop; memmove(out, out + drop, used); }
+      ch = 0xfe;
+    }
+    if (ch == 0xfc) {
+      static const uint8_t skip[32] = {[1] = 1, [2] = 1, [3] = 1, [4] = 3, [5] = 1, [6] = 1, [8] = 1, [11] = 2, [12] = 1, [13] = 1, [14] = 1, [16] = 2, [17] = 1, [18] = 1, [19] = 1, [20] = 1};
+      unsigned kind = p < end ? byte(c, p++) : 0;
+      p += skip[kind & 31];
+      continue;
+    }
+    (void)glyph(ch, out, room, &used);
+  }
+  out[used] = 0;
+  return true;
+}
+
 // The page that is printed, up to the letter that the printer has reached.
 static bool xCaption(Core *c, BattleFrame *f) {
   enum { room = 400 };
@@ -315,26 +341,7 @@ static bool xCaption(Core *c, BattleFrame *f) {
   // Choosing orders reuses the buffer for types and counts.
   if (!owned && f->mainFunction == 0x0803be75) return true;
   if (!owned && (active || byte(c, end - 1) != 0xff || half(c, text) == 0x02fc)) return true;
-  size_t used = 0;
-  for (unsigned p = text; p < end;) {
-    unsigned ch = byte(c, p++);
-    if (ch == 0xff) { if (p != end) { f->text[0] = 0; return true; } break; }
-    if (ch == 0xfb) { if (p < end || step != 2) used = 0; continue; }
-    if (ch == 0xfa) {
-      if (p == end && (step == 3 || step == 4)) continue;
-      char *line = memchr(f->text, '\n', used);
-      if (line) { size_t drop = (size_t)(line - f->text) + 1; used -= drop; memmove(f->text, f->text + drop, used); }
-      ch = 0xfe;
-    }
-    if (ch == 0xfc) {
-      static const uint8_t skip[32] = {[1] = 1, [2] = 1, [3] = 1, [4] = 3, [5] = 1, [6] = 1, [8] = 1, [11] = 2, [12] = 1, [13] = 1, [14] = 1, [16] = 2, [17] = 1, [18] = 1, [19] = 1, [20] = 1};
-      unsigned kind = p < end ? byte(c, p++) : 0;
-      p += skip[kind & 31];
-      continue;
-    }
-    (void)glyph(ch, f->text, sizeof f->text, &used);
-  }
-  f->text[used] = 0;
+  if (!xPage(c, text, end, step, f->text, sizeof f->text)) return true;
   f->textOffset = end - text;
   while (f->textLength < room && byte(c, text + f->textLength) != 0xff) ++f->textLength;
   f->printerStep = step;
@@ -352,11 +359,11 @@ static void xTrainer(Core *c, int id, BattleTrainer *t) {
 
 static bool xFrame(Core *c, BattleFrame *f) {
   unsigned raw = word(c, x_gBattleTypeFlags), battle = word(c, x_gBattleStruct), resources = word(c, x_gBattleResources);
-  if (raw & x_foreign || raw & 0x400000 || !xPointer(battle, 1200) || !xPointer(resources, 0x1000)) return false;
+  if (raw & x_foreign || (raw & x_team && (raw & x_team) != x_team) || !xPointer(battle, 1200) || !xPointer(resources, 0x1000)) return false;
   f->trainer = raw & x_trainerBit;
   f->count = byte(c, x_gBattlersCount);
   if (f->count != (raw & x_pair ? 4 : 2) || (!f->trainer && f->count == 4)) return false;
-  f->flags = !f->trainer ? 4 : f->count == 2 ? 12 : raw & x_two ? BattleTwoTrainers : BattleTrainerDouble;
+  f->flags = !f->trainer ? 4 : f->count == 2 ? 12 : raw & x_team ? BattleStevenTeam : raw & x_two ? BattleTwoTrainers : BattleTrainerDouble;
   f->frame = c->frame;
   f->executing = word(c, x_gBattleControllerExecFlags);
   f->outcome = byte(c, x_gBattleOutcome) & 0x7f;
@@ -372,9 +379,17 @@ static bool xFrame(Core *c, BattleFrame *f) {
   f->owner = f->cursor = f->moveSlot = f->printerOwner = -1;
   if (f->trainer) {
     int a = half(c, x_gTrainerBattleOpponent_A), b = half(c, x_gTrainerBattleOpponent_B);
-    if (a < 1 || a >= 855 || (f->flags == BattleTwoTrainers && (b < 1 || b >= 855))) return false;
+    bool second = f->flags == BattleTwoTrainers || (f->flags == BattleStevenTeam && raw & x_two);
+    if (a < 1 || a >= 855 || (second && (b < 1 || b >= 855))) return false;
     xTrainer(c, a, &f->opponent);
-    if (f->flags == BattleTwoTrainers) xTrainer(c, b, &f->opponentB);
+    if (second) xTrainer(c, b, &f->opponentB);
+    if (f->flags == BattleStevenTeam) {
+      // A comrade can come from several lists. Every creature knows its trainer's name.
+      if (!second) f->opponentB = f->opponent;
+      f->partner = (BattleTrainer){.id = half(c, x_gPartnerTrainerId), .partySize = BattleSlots / 2};
+      xLabel(c, x_gBattleMons + 2 * x_mon + 62, 8, f->partner.name, sizeof f->partner.name);
+      if (!f->partner.name[0]) return false;
+    }
   }
   for (int side = 0; side < 2; ++side) {
     for (int i = 0; i < BattleSlots; ++i)
@@ -394,7 +409,19 @@ static bool xFrame(Core *c, BattleFrame *f) {
   f->criticalMultiplier = 1 + (byte(c, x_gIsCriticalHit) & 1);
   f->hitMarker = word(c, x_gHitMarker);
   f->damage = (int)word(c, x_gBattleMoveDamage);
-  return xCaption(c, f);
+  if (!xCaption(c, f)) return false;
+  // The sign of an ability stands between two lines. Say it in their place.
+  unsigned signs = byte(c, battle + x_popups);
+  for (int i = 0; i < f->count; ++i) {
+    if (!(signs >> i & 1) || f->menu || f->printerOwner >= 0) continue;
+    int ability = half(c, x_gBattleScripting + 52);
+    char name[32];
+    xLabel(c, x_gAbilityNames + 13 * (ability ? ability : f->battlers[i].ability), 13, name, sizeof name);
+    const BattleMon *m = &f->battlers[i].mon;
+    snprintf(f->text, sizeof f->text, "%s : %s", i & 1 || !m->nickname[0] ? m->name : m->nickname, name);
+    f->textOffset = f->textLength = (int)strlen(f->text);
+  }
+  return true;
 }
 
 static bool expansionRead(BattleFrame *out) {
@@ -469,7 +496,7 @@ static bool xPair(Core *c, PairedBattleFrame *p) {
     const BattleBattler *b = &f->battlers[i];
     unsigned bit = 1u << i, sprite = byte(c, x_gBattlerSpriteIds + i);
     p->orders[i] = (PairedOrder){.moveSlot = -1, .target = -1, .switchSlot = -1};
-    if (!(i & 1)) p->controlled |= bit;
+    if (battlePlayerControls(f, i)) p->controlled |= bit;
     if (b->absent) continue;
     if (b->mon.hp) p->alive |= bit;
     if (b->command == BattleThrowMon) p->entering |= battleSplitSide(f->flags, b->side) ? bit : 5u << b->side;
@@ -504,7 +531,7 @@ static bool xPair(Core *c, PairedBattleFrame *p) {
   int id = f->owner;
   if (!(p->controlled & p->alive & 1u << id)) return false;
   // What the first of the two was told to do.
-  if (id == 2 && byte(c, x_gBattleCommunication) == 5 && p->alive & 1) {
+  if (id == 2 && !battleSplitSide(f->flags, 0) && byte(c, x_gBattleCommunication) == 5 && p->alive & 1) {
     PairedOrder *o = &p->orders[0];
     int slot = byte(c, battle + x_chosenSlot), to = half(c, battle + 12), next = byte(c, battle + x_switchTo);
     switch (byte(c, x_gChosenActionByBattler)) {
@@ -535,6 +562,53 @@ bool expansionPaired(PairedBattleFrame *out) {
   if (expansionActive() && xPort(&c) && word(&c, x_gBattleTypeFlags) & 1 && xPair(&c, out)) return true;
   *out = (PairedBattleFrame){0};
   return false;
+}
+
+// An evolution after the battle. The task is that of Emerald but for its learning of moves, which stays in the game's picture.
+static uint8_t x_models[x_speciesCount];
+void expansionModel(int species) { if (species > 0 && species < x_speciesCount) x_models[species] = 1; }
+bool expansionEvolution(EvolutionState *out) {
+  GameReadPort port;
+  Core *c = &port;
+  if (!xPort(&port) || word(c, x_gMain + 4) != x_CB2_EvolutionSceneUpdate) return false;
+  unsigned t = 0, effect = 0;
+  for (unsigned a = x_gTasks; a < x_gTasks + 16 * 40; a += 40) {
+    if (byte(c, a + 4) != 1) continue;
+    if (word(c, a) == x_Task_EvolutionScene) t = a;
+    if (word(c, a) == x_Task_UpdateBgPalette) effect = half(c, a + 18);
+  }
+  if (!t) return false;
+  int phase = half(c, t + 8), from = half(c, t + 10), to = half(c, t + 12), slot = half(c, t + 28);
+  if (phase < 1 || phase > 19 || (half(c, t + 14) & ~1u) || slot >= BattleSlots || from == to || from <= 0 || to <= 0 || from >= x_speciesCount || to >= x_speciesCount) return false;
+  if ((!x_body[from] && !x_models[from]) || (!x_body[to] && !x_models[to])) return false;
+  unsigned mon = x_gPlayerParty + x_party * slot, id = word(c, mon) ^ word(c, mon + 4);
+  EvolutionState s = {.frame = word(c, x_gMain + 32), .phase = phase, .source = xBody(from), .target = xBody(to), .slot = slot, .level = byte(c, mon + 84),
+                      .effect = effect, .held = half(c, x_gMain + 44), .shiny = ((id & 0xffff) ^ id >> 16) < 8};
+  xLabel(c, mon + 8, 10, s.nickname, sizeof s.nickname);
+  xLabel(c, x_gSpeciesNames + 11 * from, 11, s.before, sizeof s.before);
+  xLabel(c, x_gSpeciesNames + 11 * to, 11, s.after, sizeof s.after);
+  unsigned first = byte(c, x_gBaseStats + x_info * to + 6), other = byte(c, x_gBaseStats + x_info * to + 7);
+  s.element = !first || (first == 4 && other == 16) ? other : first;
+  if (s.element == 18) s.element = 14;  // no light of its own for Fairy
+  s.cancelled = (phase >= 17 && phase <= 19) || half(c, t + 26) == 1;
+  s.transformed = phase >= 9 && !s.cancelled;
+  unsigned end = word(c, x_gTextPrinters), step = byte(c, x_gTextPrinters + 28), length = 0;
+  while (length < 160 && byte(c, x_gStringVar4 + length) != 0xff) ++length;
+  if (phase > 1 && end > x_gStringVar4 && end <= x_gStringVar4 + length + 1) {
+    bool active = byte(c, x_gTextPrinters + 27) == 1;
+    (void)xPage(c, x_gStringVar4, end, step, s.text, sizeof s.text);
+    s.printing = active && step == 0;
+    s.waiting = active && step >= 1 && step <= 3;
+  }
+  if (phase == 16 && s.transformed && !s.waiting && !s.printing) {
+    unsigned blend = half(c, x_gPaletteFade + 4);
+    if (blend >> 11 == 16 && (blend >> 6 & 31) <= 16) s.fade = blend >> 6 & 31;
+  }
+  unsigned a = x_gTasks + 40 * byte(c, x_gBattleCommunication + 2);
+  if (phase == 8 && half(c, t + 14) & 1 && a < x_gTasks + 640 && byte(c, a + 4) == 1)
+    s.canCancel = word(c, a) == x_Task_CycleEvolutionMonSprite_TryEnd || word(c, a) == x_Task_CycleEvolutionMonSprite_UpdateSize;
+  *out = s;
+  return true;
 }
 
 // The picture that the cartridge draws, as 64 x 64 colours of the palette. Front only if `back` is false.

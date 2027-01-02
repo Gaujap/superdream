@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "Game.h"
 #include "PairedBattle.h"
+#include "Evolution.h"
 
 // Species that Emerald does not have keep their own number above this one.
 enum { ExpansionOwn = 30000 };
@@ -20,5 +21,7 @@ bool expansionMarks(int species, uint32_t personality, uint32_t experience, int 
 bool expansionMoveName(int scene, char *out, int capacity);
 bool expansionMega(void);         // the player has asked for a mega evolution
 int expansionPacket(int battler); // number of the line that is held on the screen
+bool expansionEvolution(EvolutionState *out);
+void expansionModel(int species);  // a number of the running game that has a body of its own
 // 64 x 64 numbers of colours, and 16 colours of 15 bits. Colour 0 is clear.
 bool expansionPicture(int species, bool back, bool shiny, uint8_t *pixels, uint16_t *colors);

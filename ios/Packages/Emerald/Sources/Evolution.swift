@@ -194,6 +194,9 @@ struct EvolutionMesh {
   init(_ device: MTLDevice, root: URL, species: Int, shiny: Bool,
        directory: URL? = nil, actor: UInt32? = nil) throws {
     self.species = species
+    #if os(Windows)
+    let directory = directory ?? ExpansionBattles.folder(Int32(species), shiny: shiny)
+    #endif
     let rescue = root.appendingPathComponent("rescue")
     let key = String(species) + (shiny ? "-shiny" : "")
     let useRescue = [277, 280, 283, 288].contains(species) && !shiny &&
