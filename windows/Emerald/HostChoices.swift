@@ -15,8 +15,7 @@ public struct HostChoice: Sendable {
 @MainActor public enum HostChoices {
   /// One line for each part, in the order of the menu.
   public static let all: [HostChoice] = [
-    RealPokemon.choice, Companion.choice,
-    RealPokemon.choice, RealPeople.choice,
+    RealPokemon.choice, Companion.choice, RealPeople.choice,
     ReplacedSound.music, ReplacedSound.cries,
   ] + ExpansionBattles.choices
 
