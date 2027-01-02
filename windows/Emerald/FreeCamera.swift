@@ -41,6 +41,8 @@ public enum FreeCamera {
 
   // MARK: Each tick of the cartridge
   nonisolated(unsafe) private static var walking = false, special = false, covered = false, idle = 0, quarter: Float = 0
+  /// How far the picture is turned.
+  static var angle: Float { now.yaw * blend }
   /// Called after the pad is put together. Directions follow the picture: freely on foot, in quarter turns where the
   /// cartridge only knows four directions.
   @MainActor static func steer(_ pad: inout V2, buttons: Bool, living: Bool, stage: TouchPilot.Stage, covered hidden: Bool, field: EmeraldProfile?) {

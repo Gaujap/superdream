@@ -36,7 +36,7 @@ PATCHES = {
         ("moving: walking || strike,", "moving: walking || strike || FreeCamera.moving,"),
         # The Mac build merges a hardware keyboard here, after the touch pilot and before the tick.
         (KEYS, '''        var _k = game.pad.keys, _t = game.pad.taps, _s = game.pad.stick
-        HostInput.merge(&_k, &_t, &_s); FreeCamera.steer(&_s, buttons: HostInput.digital, living: living, stage: stage, covered: covered, field: field)
+        HostInput.merge(&_k, &_t, &_s); FreeWalk.read(&_s); FreeCamera.steer(&_s, buttons: HostInput.digital, living: living, stage: stage, covered: covered, field: field); FreeWalk.steer(&_k, &_t, &_s, living: living, stage: stage, field: field)
         (game.pad.keys, game.pad.taps, game.pad.stick) = (_k, _t, _s)
 '''),
     ],

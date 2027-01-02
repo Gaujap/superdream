@@ -130,6 +130,7 @@ struct Follow {
     let tiles: Float = sprint ? 1 / 8 : 1 / 16
     let pressure = min(1, max(0, (r - 0.13) / 0.87))
     var delta = d * (tiles * pressure / (abs(d.x) + abs(d.y)))
+    delta = FreeWalk.pace(delta, d, tiles, sprint: sprint, from: hero)
     let offset = position - V2(hero.x, hero.z)
     let gap = simd_length(offset)
     // A step in progress cannot reverse in the ROM. Spend the remaining
@@ -695,7 +696,7 @@ final class EmeraldProfile: GameProfile {
       return
     }
     handoff.foundPlayer()
-    if player == nil || (wasLocked && !locked) { follow.reset(hero, map: region) }
+    if player == nil || (wasLocked && !locked) { follow.reset(hero, map: region); FreeWalk.resume(&follow, settle, known: player != nil) }
     if let point = carried {
       let far = simd_distance(point, V2(hero.x, hero.z))
       if analog, !locked, !hero.surfing, !hero.cycling, !hero.vaulting, far < 1.3 {
@@ -721,7 +722,7 @@ final class EmeraldProfile: GameProfile {
       || hero.surfing || player?.surfing == true || hero.vaulting || player?.vaulting == true
       || simd_distance(follow.position, real) > 1.95
     {
-      settle *= 0.75
+      settle *= FreeWalk.hold(hero, settle, locked: locked, others: follow.others)
       (ran, pace, follow.entryFace) = (0, .zero, nil)
       follow.position = real + settle
       follow.face = hero.face
@@ -729,6 +730,7 @@ final class EmeraldProfile: GameProfile {
       follow.pending = 0
       approachFrames = 0
     }
+    FreeWalk.sample(&follow, hero, locked: locked || crossing || !analog, map: id)
     player = hero
     follow.others = actors.prefix(n).filter { $0.id != 255 && !$0.distant && !follow.road.separates($0) }
     var next = [Int32: Pose]()
@@ -809,8 +811,8 @@ final class EmeraldProfile: GameProfile {
         pose.tilt = a.id == 255 ? 0.10 : -0.045 * sin(.pi * a.phase)
       } else if !pose.ride(a, toward: p, facing: face, from: previousGraphic) {
         let yaw = pose.yaw
-        pose.stride(a, toward: p, facing: face)
-        if id == 255 && follow.touch.settling { pose.settle(from: yaw, facing: face) }
+        pose.stride(FreeWalk.gait(a), toward: p, facing: face)
+        if id == 255, !FreeWalk.face(&pose, from: yaw, follow), follow.touch.settling { pose.settle(from: yaw, facing: face) }
         if id == 255 && gates.active { pose.tilt += gates.lean }
       }
       let way = Pose.angle(face)
@@ -852,7 +854,7 @@ final class EmeraldProfile: GameProfile {
       surf.sample(water, hero: hero, map: id, field: follow, poses: &next)
     }
     fishing?.stage(&next)
-    if !arriving, let point = surf.current.center { follow.position = point }
+    if !arriving, let point = surf.current.center { follow.position = point + FreeWalk.slip }
     ferry.sample(boat, aboard: avatar == nil, field: region, poses: &next)
     if passenger != nil {
       next[255]?.scale = FieldScale.person
@@ -927,7 +929,7 @@ final class EmeraldProfile: GameProfile {
         follow.advance(pad, from: hero, running: ran > 0)
         (pace, stride) = (follow.position - start, follow.face)
         command = follow.command(hero)
-        if command & 0xf0 != 0 && follow.walking != 0 { command |= pad.keys & 2 }
+        if command & 0xf0 != 0 && follow.walking != 0 { command |= pad.keys & 2 | FreeWalk.hurry }
       }
       gameStep(command)
     } else {

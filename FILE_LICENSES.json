@@ -1949,7 +1949,7 @@
     },
     "ios/Packages/Emerald/Sources/Cycling.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "80bbe06e1cb52bc41e0a935cd15e80859b38f06538b1e4a8a4d63984b5505302",
+      "sha256": "59559445e888718e24cf5e5a7f32a1514f82d7fcb4b16d12c206bb79be93670c",
       "source": "ios/Packages/Emerald/Sources/Cycling.swift"
     },
     "ios/Packages/Emerald/Sources/DayCare.c": {
@@ -2209,7 +2209,7 @@
     },
     "ios/Packages/Emerald/Sources/EmeraldProfile.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "94699d86b7906d7b68c42aa87e8e05f34e66ffbe739d545688c90fba5bc0374e",
+      "sha256": "946df3a39a393f81bcad6d90355b578701432365241e6f3d1a384fc7910f159f",
       "source": "ios/Packages/Emerald/Sources/EmeraldProfile.swift"
     },
     "ios/Packages/Emerald/Sources/Encounter.swift": {
@@ -4739,7 +4739,7 @@
     },
     "ios/Packages/Emerald/Sources/SurfRide.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d079a7b9d9359a0769ac0def3700056db2b589be2a87937dbf53048194a2d65a",
+      "sha256": "0843b11a5515fac6a129b9c9b258d3e1b0c59a5d3ae5bffc66036080567e80bc",
       "source": "ios/Packages/Emerald/Sources/SurfRide.swift"
     },
     "ios/Packages/Emerald/Sources/SurfTake.swift": {
@@ -4884,7 +4884,7 @@
     },
     "ios/Packages/Emerald/Sources/TouchSteering.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "05ee680aae5e6b887a10df44f92b4e227cf458b5fb2bf095830c4b2ed87e2b37",
+      "sha256": "a750e522eba2a43d88fb9a174731231b6de89bc4540bc4348c434d2e9d6a74c0",
       "source": "ios/Packages/Emerald/Sources/TouchSteering.swift"
     },
     "ios/Packages/Emerald/Sources/TowerMultiParty.h": {
@@ -7664,12 +7664,17 @@
     },
     "windows/Emerald/FreeCamera.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "d06d814fe83df6e0c8511d96e74b03a1474eccede645e0ca72897446e0095564",
+      "sha256": "9e29b66f7e3758d96fb4940c29bd01269e0712893f0d21d42eccc2a62e79d18b",
       "source": "windows/Emerald/FreeCamera.swift"
+    },
+    "windows/Emerald/FreeWalk.swift": {
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "sha256": "6825f9adafe40b7d37c47b6a937c34703785af8ae439c447cfbce97c6f0f457f",
+      "source": "windows/Emerald/FreeWalk.swift"
     },
     "windows/Emerald/HostChoices.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "6647340339fdf761738411ed5d9f9c129ae1bcfb84cadb8618f5e1aafcba1309",
+      "sha256": "6b8622e46feaac669dcaaf8ec702313c5fac14c09a94e51892e9ff1e04b35370",
       "source": "windows/Emerald/HostChoices.swift"
     },
     "windows/Emerald/Packs.c": {
@@ -8674,7 +8679,7 @@
     },
     "windows/language/interface.tsv": {
       "license": "MIT",
-      "sha256": "8bb6cd7cfce571b6b3ce8d9465bd4d8ae9e97ad1245cc6d5b765449f52d3de96",
+      "sha256": "d1c6dd3805c20d62f69979edd8fb02d1556b603d03a0613c64263a5b3133d10d",
       "source": "windows/language/interface.tsv"
     },
     "windows/models/README.md": {
@@ -8869,7 +8874,7 @@
     },
     "windows/transform.py": {
       "license": "MIT",
-      "sha256": "7ac27bdb492c82872b801ab971cab3f37502cc62eee92f62429ccd6bc5cac0ec",
+      "sha256": "ae508f8839e0e9f7a27fe46bd3294f6e234f29ddb4de65c56f433c99df0dd010",
       "source": "windows/transform.py"
     }
   },
