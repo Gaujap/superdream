@@ -73,7 +73,7 @@ final class DexEntry {
         paths.append(look.directory.appendingPathComponent("face.png"))
       }
     } else {
-      paths.append(RealPokemon.dex(content).appendingPathComponent("\(id)/face.png"))
+      paths.append(content.appendingPathComponent("dex/\(id)/face.png"))
       paths.append(content.appendingPathComponent("rescue/face\(id).png"))
     }
     for url in paths where FileManager.default.fileExists(atPath: url.path) {

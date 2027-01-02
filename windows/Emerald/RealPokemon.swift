@@ -1,6 +1,7 @@
 // The Pokemon of the player's own 3DS game, made by windows/models/pokemon.py: packs like those of `dex`, and motions next to them.
 // The engine asks here first. Without the folder, or with the option off, everything is as in the original project.
 import Foundation
+import ImageIO
 import simd
 
 final class RealMotion {
@@ -81,8 +82,17 @@ enum RealPokemon {
 
   static let choice = HostChoice("pokemon", "3D Pokémon", ["Superdream", "Real models"], standard: 1) { n in
     on = n == 1 && folder.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent("manifest.json").path) } == true
+    hostPicture = face
   }
   static var active: Bool { on }
+  /// Menus name the portraits of the content by their path: dex/25/face.png or rescue/face25.png.
+  private static func face(_ path: String) -> String? {
+    guard on, let folder, path.hasSuffix(".png") else { return nil }
+    let parts = path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).suffix(3), last = parts.last ?? "", up = parts.dropLast().last ?? ""
+    let key = last == "face.png" && parts.first == "dex" ? String(up) : up == "rescue" && last.hasPrefix("face") ? String(last.dropFirst(4).dropLast(4)) : ""
+    let mine = folder.appendingPathComponent(key + "/face.png").path
+    return !key.isEmpty && mine != path && FileManager.default.fileExists(atPath: mine) ? mine : nil
+  }
   /// The folder with the packs of the species: this one, or the one of the content.
   static func dex(_ content: URL) -> URL { on ? folder! : content.appendingPathComponent("dex", isDirectory: true) }
 

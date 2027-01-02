@@ -1844,7 +1844,7 @@
     },
     "ios/Packages/Emerald/Sources/ContestEntry.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "f57e60872198409b97f2a05c6a236383dc936db151a368567f4c8c0703fdb3c8",
+      "sha256": "d1edec90070dbf92d184bb52f23b46f98f0b7faf17eda4d6497b27d807b8eb60",
       "source": "ios/Packages/Emerald/Sources/ContestEntry.swift"
     },
     "ios/Packages/Emerald/Sources/ContestEntryHUD.swift": {
@@ -2024,7 +2024,7 @@
     },
     "ios/Packages/Emerald/Sources/DexEntry.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "fad7fc11bd4eff14504ef2f782063cab71e836f623fcf1fd9a66685279770452",
+      "sha256": "4566330268f58277acea52b8fcc824eecd0363ac0020b6d76f46332c1545d345",
       "source": "ios/Packages/Emerald/Sources/DexEntry.swift"
     },
     "ios/Packages/Emerald/Sources/DexSearch.c": {
@@ -3944,7 +3944,7 @@
     },
     "ios/Packages/Emerald/Sources/NPCTradeHUD.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "3dc1ff88be236db42038087e497dc5622621cfd5e84a95f37560c47858694bcd",
+      "sha256": "22c6bd3f967f4b0528e516a7a83daa99232be6785b63ce6b66d691a4c4d98f4b",
       "source": "ios/Packages/Emerald/Sources/NPCTradeHUD.swift"
     },
     "ios/Packages/Emerald/Sources/NPCTradeScene.swift": {
@@ -7659,7 +7659,7 @@
     },
     "windows/Emerald/RealPokemon.swift": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "74ff5145aa10b73125a03579f7a686ceb73292d9fc7ddcf33dd680b5d3eea5bd",
+      "sha256": "e3cac698e07bfff1b41e15ead7f9c3bac3da4b8872f1eaebf9937fabdba6334a",
       "source": "windows/Emerald/RealPokemon.swift"
     },
     "windows/Emerald/Sound.swift": {
@@ -7939,7 +7939,7 @@
     },
     "windows/Shims/ImageIO/ImageIO.swift": {
       "license": "MIT",
-      "sha256": "3f8b52468e1a9e4dbee06c0c4c0795aec4a00de3d482ce447887b3496b9e077a",
+      "sha256": "3c684ec2112a23006ca3002d8f1266346ca658d30094e22c13132b4aef448975",
       "source": "windows/Shims/ImageIO/ImageIO.swift"
     },
     "windows/Shims/ImageIO/deps.txt": {
@@ -8359,7 +8359,7 @@
     },
     "windows/Shims/UIKit/UIImage.swift": {
       "license": "MIT",
-      "sha256": "011ea15f83506bfec5e56d95081f4602facf80a6a8836a50502e8d5c90f99320",
+      "sha256": "b24f89a08750f1dda3bdabcebc52d4f1804fc414e8d4ffc080cb12ae4d22c206",
       "source": "windows/Shims/UIKit/UIImage.swift"
     },
     "windows/Shims/UIKit/UIResponder.swift": {
@@ -8629,7 +8629,7 @@
     },
     "windows/models/pokemon.py": {
       "license": "PolyForm-Noncommercial-1.0.0",
-      "sha256": "75961f0e950190d5a86e6bb44da0ec88d946e078c9e9e588c1fa8af3574795b7",
+      "sha256": "5b4ae63086c467729d6c7c4f12aba04bbc1a815bb3b771d4bb0d4d5d9d66e7a5",
       "source": "windows/models/pokemon.py"
     },
     "windows/models/rom3ds.py": {
