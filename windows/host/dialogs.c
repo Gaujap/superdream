@@ -121,12 +121,18 @@ void hostAttachConsole(void) {
   freopen("CONOUT$", "w", stderr);
 }
 
+static HANDLE claims[4];
+// The graphics driver can hold a closing process back for good. The saves must be free by then.
+void hostUnclaim(void) {
+  for (int i = 0; i < 4; i++) if (claims[i]) { ReleaseMutex(claims[i]); CloseHandle(claims[i]); claims[i] = NULL; }
+}
 bool hostClaim(const char *name) {
   wchar_t *n = wide(name);
   HANDLE h = CreateMutexW(NULL, TRUE, n);  // released when the program ends
   DWORD error = GetLastError();
   free(n);
   if (h && error == ERROR_ALREADY_EXISTS) { CloseHandle(h); return false; }
+  for (int i = 0; i < 4; i++) if (!claims[i]) { claims[i] = h; break; }
   return true;
 }
 

@@ -25,6 +25,7 @@ import Metal
   }
 
   private static func leave(_ code: Int32) {
+    hostUnclaim()
     metalWaitUntilIdle()
     metalSavePipelineCache()
     hostExit(code)

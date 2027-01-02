@@ -26,6 +26,7 @@ void hostClose(void);
 void hostEnd(void);
 /// Ends the process without unloading its DLLs.
 void hostExit(int code);
+void hostUnclaim(void);
 void *_Nonnull hostInstance(void);
 void *_Nullable hostHandle(void);
 void hostSize(int *_Nonnull width, int *_Nonnull height);
