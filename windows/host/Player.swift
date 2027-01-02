@@ -133,7 +133,7 @@ import UIKit
   private func step() {
     fit()
     // The window may have moved to another display. Automated runs draw each cartridge frame once.
-    stage.maximumFramesPerSecond = automatic && !options.windowed ? 60 : Int(hostRefresh().rounded())
+    stage.maximumFramesPerSecond = automatic && !options.windowed ? Int(ProcessInfo.processInfo.environment["SD_RATE"] ?? "") ?? 60 : Int(hostRefresh().rounded())
     drain()
     if !automatic {
       let now = hostTime()

@@ -4,8 +4,8 @@ import Foundation
 import simd
 
 final class RealMotion {
-  struct Clip: Decodable { let frames: Int; let loop: Bool; let matrices, faces: Int; let shown, hit: Int? }
-  private struct Index: Decodable { let joints: Int; let counts: [Int]; let step: Float; let clips: [String: Clip] }
+  struct Clip: Decodable { let frames: Int; let step: Float; let loop: Bool; let matrices, faces: Int; let shown, hit: Int? }
+  private struct Index: Decodable { let joints: Int; let counts: [Int]; let clips: [String: Clip] }
   private let index: Index, data: Data
   init?(_ base: URL) {
     guard let j = try? Data(contentsOf: base.appendingPathExtension("json")), let i = try? JSONDecoder().decode(Index.self, from: j),
@@ -41,7 +41,7 @@ final class RealMotion {
   private var clips = [String: [simd_float4x4]]()
   private func decoded(_ name: String, _ c: Clip) -> [simd_float4x4] {
     if let known = clips[name] { return known }
-    let count = c.frames * index.joints, step = index.step
+    let count = c.frames * index.joints, step = c.step
     let all = data.withUnsafeBytes { raw in
       (0..<count).map { i in
         func row(_ r: Int) -> SIMD4<Float> {
@@ -59,6 +59,12 @@ final class RealMotion {
     let w = act.flatMap { index.clips[$0.name] == nil ? nil : $0.weight } ?? 0
     add(idle, 1 - w, &out)
     if let act { add(act, w, &out) }
+    return out
+  }
+  /// Several moments at once. Their weights add up to one.
+  func blend(_ moments: [Moment]) -> [simd_float4x4] {
+    var out = [simd_float4x4](repeating: simd_float4x4(diagonal: SIMD4(0, 0, 0, 1)), count: index.joints)
+    for m in moments { add(m, m.weight, &out) }
     return out
   }
   func face(_ m: Moment, mouth: Bool) -> SIMD2<Float> {
@@ -169,6 +175,8 @@ enum RealPokemon {
     guard let m = motion(pack), let now = act(m, id, event) else { return nil }
     return m.face(now, mouth: mouth)
   }
+  /// A body outside of a battle, with the moment that decides which of its parts show.
+  static func show(_ slot: Int32, _ m: RealMotion, _ now: RealMotion.Moment) { acts[slot] = (m, now) }
   /// Mouths come as separate parts, open or closed. A hidden part keeps one empty triangle.
   static func count(_ slot: Int32, _ part: Int, _ count: Int) -> Int {
     guard let a = acts[slot] else { return count }
